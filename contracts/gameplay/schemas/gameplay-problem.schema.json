@@ -17,7 +17,8 @@
         "not-your-turn",
         "stale-move-number",
         "point-off-board",
-        "point-occupied"
+        "point-occupied",
+        "self-capture"
       ]
     }
   }
