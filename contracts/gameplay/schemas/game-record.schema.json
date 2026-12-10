@@ -1,6 +1,6 @@
 {
   "title": "Game Record",
-  "description": "Who plays Black and White, the ordered moves, and how the game ended. The ending is absent while the game is in progress; no slice can end a game yet, so it is not defined here.",
+  "description": "The Color each Player plays and every Move of the Game, in the order they were made. No slice records a Pass or a Resignation yet, so every Move here is a Placement.",
   "type": "object",
   "required": [
     "gameId",

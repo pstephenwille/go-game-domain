@@ -101,7 +101,7 @@ components:
           schema:
             $ref: ./schemas/gameplay-problem.schema.json
     GameNotFound:
-      description: No such game yet (game-not-found). Right after an Invite is accepted the game may take a moment to appear, so retry.
+      description: No such game yet (game-not-found). Right after a Challenge is accepted the game may take a moment to appear, so retry.
       content:
         application/problem+json:
           schema:

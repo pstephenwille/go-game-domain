@@ -1,10 +1,10 @@
 {
-  "title": "Accepted Invite",
+  "title": "Accepted Challenge",
   "type": "object",
-  "required": ["inviteId", "status", "gameId", "color"],
+  "required": ["challengeId", "status", "gameId", "color"],
   "additionalProperties": false,
   "properties": {
-    "inviteId": { "type": "string", "minLength": 1 },
+    "challengeId": { "type": "string", "minLength": 1 },
     "status": { "const": "accepted" },
     "gameId": { "type": "string", "minLength": 1 },
     "color": {

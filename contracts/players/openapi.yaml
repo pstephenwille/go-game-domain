@@ -1,76 +1,76 @@
 openapi: 3.1.0
 info:
   title: Players
-  version: 0.1.0
-  description: Invite another Player to a friend game. Covers the walking skeleton only.
+  version: 0.2.0
+  description: Challenge another Player to a friend Game. Covers the walking skeleton only.
 security:
   - identityToken: []
 paths:
-  /invites:
+  /challenges:
     post:
-      operationId: createInvite
-      summary: Create an Invite
+      operationId: createChallenge
+      summary: Create a Challenge
       responses:
         "201":
-          description: The pending Invite
+          description: The pending Challenge
           content:
             application/json:
               schema:
-                $ref: ./schemas/invite.schema.json
+                $ref: ./schemas/challenge.schema.json
         "401":
           $ref: "#/components/responses/Unauthenticated"
-  /invites/{inviteId}:
+  /challenges/{challengeId}:
     parameters:
-      - $ref: "#/components/parameters/inviteId"
+      - $ref: "#/components/parameters/challengeId"
     get:
-      operationId: getInvite
-      summary: Read an Invite
-      description: For either of the Invite's Players. The inviter polls this to learn that the game has started.
+      operationId: getChallenge
+      summary: Read a Challenge
+      description: For either of the Challenge's Players. The Player who created it polls this to learn that the game has started.
       responses:
         "200":
-          description: The Invite
+          description: The Challenge
           content:
             application/json:
               schema:
-                $ref: ./schemas/invite.schema.json
+                $ref: ./schemas/challenge.schema.json
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
-          description: The caller is neither of the Invite's Players (not-your-invite)
+          description: The caller is neither of the Challenge's Players (not-your-challenge)
           content:
             application/problem+json:
               schema:
                 $ref: ./schemas/players-problem.schema.json
         "404":
-          $ref: "#/components/responses/InviteNotFound"
-  /invites/{inviteId}/acceptance:
+          $ref: "#/components/responses/ChallengeNotFound"
+  /challenges/{challengeId}/acceptance:
     parameters:
-      - $ref: "#/components/parameters/inviteId"
+      - $ref: "#/components/parameters/challengeId"
     post:
-      operationId: acceptInvite
-      summary: Accept an Invite
+      operationId: acceptChallenge
+      summary: Accept a Challenge
       description: Assigns colors and starts the game. Repeating it as the same Player returns the same game and color.
       responses:
         "200":
-          description: The accepted Invite
+          description: The accepted Challenge
           content:
             application/json:
               schema:
-                $ref: ./schemas/accepted-invite.schema.json
+                $ref: ./schemas/accepted-challenge.schema.json
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "404":
-          $ref: "#/components/responses/InviteNotFound"
+          $ref: "#/components/responses/ChallengeNotFound"
         "409":
-          description: A different Player already accepted it (invite-already-accepted), or it is the caller's own (own-invite)
+          description: A different Player already accepted it (challenge-already-accepted), or it is the caller's own (own-challenge)
           content:
             application/problem+json:
               schema:
                 $ref: ./schemas/players-problem.schema.json
 components:
   parameters:
-    inviteId:
-      name: inviteId
+    challengeId:
+      name: challengeId
       in: path
       required: true
       schema:
@@ -84,8 +84,8 @@ components:
   responses:
     Unauthenticated:
       description: No valid identity token (API Gateway may answer before the service, without a problem body)
-    InviteNotFound:
-      description: No such Invite (invite-not-found)
+    ChallengeNotFound:
+      description: No such Challenge (challenge-not-found)
       content:
         application/problem+json:
           schema:
