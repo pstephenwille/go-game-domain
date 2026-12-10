@@ -10,18 +10,18 @@ Each slice below ends in something deployed or published that the next slice bui
 
 ## 0. Setup done by a person
 
-- Create the GitHub repos: `go-game-domain`, `org-ai`, `go-game-engine` and `go-game-players`. Rename `go-game-be` to `go-game-gameplay`.
+- Create the GitHub repos: `go-game-domain`, `go-game-org-ai`, `go-game-engine` and `go-game-players`. Rename `go-game-be` to `go-game-gameplay`.
 - Create an AWS role that GitHub Actions assumes through OIDC to deploy the `dev` stage.
 - Create a GitHub App that can run workflows in `go-game-fe`, and store its credentials as secrets in both backend repos.
 - Give CI a token that can publish to GitHub Packages.
 
 ## 1. Org plugin with rules only
 
-`org-ai` becomes a marketplace with one plugin, `plugins/core`. That plugin has a SessionStart hook that prints the org rules file. The coding-style rules move from the personal global CLAUDE.md into that rules file.
+`go-game-org-ai` becomes a marketplace with one plugin, `plugins/core`. That plugin has a SessionStart hook that prints the org rules file. The coding-style rules move from the personal global CLAUDE.md into that rules file.
 
 Install `core` in `go-game-domain`.
 
-**Proves:** the hook's rules appear in a new session, in a repo other than `org-ai`.
+**Proves:** the hook's rules appear in a new session, in a repo other than `go-game-org-ai`.
 
 ## 2. Domain package v0.1
 
@@ -36,7 +36,7 @@ In `go-game-domain`:
 - Write a Game Record fixture containing one Placement.
 - Choose between Zod-first and spec-first contracts here (Q20).
 
-In `org-ai`:
+In `go-game-org-ai`:
 
 - Write the first version of the domain-package layout spec.
 - Write the layout validator and breaking-change diff as reusable workflows.
