@@ -2,6 +2,8 @@
 
 The skeleton is one path through every repo. An Invite is accepted, the game starts, Black places one stone, and White sees it live. It runs in the shared `dev` stage. It is done when the two-player Playwright test in `go-game-fe` passes against `dev`.
 
+Each slice from 2 onward starts as an OpenSpec change in the repo that owns the work, written just before the slice is built. The change is archived once the slice is deployed. Backend specs cover only what happens inside a service; at its boundaries they refer to a pinned contract version from `go-game-domain`. Slice 1 is small enough to build without a spec.
+
 Each slice below ends in something deployed or published that the next slice builds on. Every repo it touches gets the following in that same slice:
 
 - a thin CLAUDE.md (commands, bounded context and boundary rule, domain context);
