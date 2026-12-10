@@ -13,7 +13,6 @@
   "properties": {
     "gameId": { "type": "string", "minLength": 1 },
     "blackPlayerId": { "type": "string", "minLength": 1 },
-    "whitePlayerId": { "type": "string", "minLength": 1 },
     "boardSize": { "$ref": "./board-size.schema.json" },
     "moves": {
       "description": "Moves in the order they were made.",
