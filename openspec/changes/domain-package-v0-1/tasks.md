@@ -19,7 +19,7 @@
 
 ## 3. CI and publishing
 
-- [ ] 3.1 Add the pull request workflow using the tagged actions; verify it passes on this change's pull request
+- [x] 3.1 Add the pull request workflow using the tagged actions; verify it passes on this change's pull request
 - [x] 3.2 Add the publish workflow; verify a dry run packs exactly the intended files
 - [x] 3.3 Add commands to CLAUDE.md, and remove the publishing token from the plan and the slice 0 checklist; verify both agree with design.md
 

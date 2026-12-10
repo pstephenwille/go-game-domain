@@ -1,6 +1,6 @@
 {
   "title": "Color",
-  "description": "Which side a Player plays.",
+  "description": "Which stones a Player plays.",
   "type": "string",
   "enum": ["black", "white"]
 }

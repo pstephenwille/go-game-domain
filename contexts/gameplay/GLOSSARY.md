@@ -32,10 +32,10 @@ _Avoid_: Grid size, board dimensions
 
 **Point**:
 An intersection of two lines on the board, where a stone can be placed. It is named by its column and row, each counted from 1 at the board's top-left corner as both players see it.
-_Avoid_: Square, cell, intersection, coordinate
+_Avoid_: Square, cell, vertex
 
 **Color**:
-The side a player plays: Black or White. Black moves first.
+Which stones a player plays: Black or White. Black moves first.
 _Avoid_: Side, team
 
 ## Moves
