@@ -1,0 +1,14 @@
+{
+  "title": "Game started",
+  "description": "An accepted Invite started a game. Carries all that Gameplay needs to create it. The same event may arrive more than once; the game id identifies repeats.",
+  "type": "object",
+  "required": ["type", "gameId", "blackPlayerId", "whitePlayerId", "boardSize"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "GameStarted" },
+    "gameId": { "type": "string", "minLength": 1 },
+    "blackPlayerId": { "type": "string", "minLength": 1 },
+    "whitePlayerId": { "type": "string", "minLength": 1 },
+    "boardSize": { "type": "integer", "enum": [9] }
+  }
+}

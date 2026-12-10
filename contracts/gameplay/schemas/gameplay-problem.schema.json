@@ -1,0 +1,24 @@
+{
+  "title": "Gameplay Problem",
+  "description": "Why a request was rejected, as RFC 9457 problem details. Clients act on the code, not the wording.",
+  "type": "object",
+  "required": ["title", "status", "code"],
+  "properties": {
+    "title": { "type": "string" },
+    "status": { "type": "integer" },
+    "detail": { "type": "string" },
+    "code": {
+      "type": "string",
+      "enum": [
+        "unauthenticated",
+        "malformed-request",
+        "not-your-game",
+        "game-not-found",
+        "not-your-turn",
+        "stale-move-number",
+        "point-off-board",
+        "point-occupied"
+      ]
+    }
+  }
+}

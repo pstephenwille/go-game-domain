@@ -1,0 +1,6 @@
+{
+  "title": "Board Size",
+  "description": "The number of lines along each side of the board. Every game is 9x9.",
+  "type": "integer",
+  "enum": [9]
+}

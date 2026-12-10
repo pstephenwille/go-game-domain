@@ -15,7 +15,6 @@ Each slice below ends in something deployed or published that the next slice bui
 - Create the GitHub repos: `go-game-domain`, `go-game-org-ai`, `go-game-engine` and `go-game-players`. Rename `go-game-be` to `go-game-gameplay`.
 - Create an AWS role that GitHub Actions assumes through OIDC to deploy the `dev` stage.
 - Create a GitHub App that can run workflows in `go-game-fe`, and store its credentials as secrets in both backend repos.
-- Give CI a token that can publish to GitHub Packages.
 
 ## 1. Org plugin with rules only
 
@@ -36,12 +35,12 @@ In `go-game-domain`:
   - place a stone;
   - the stone-placed event.
 - Write a Game Record fixture containing one Placement.
-- Choose between Zod-first and spec-first contracts here (Q20).
+- Choose between Zod-first and spec-first contracts here (Q20). Decided: spec-first, ADR 0006.
 
 In `go-game-org-ai`:
 
 - Write the first version of the domain-package layout spec.
-- Write the layout validator and breaking-change diff as reusable workflows.
+- Write the layout validator and breaking-change diff as shared actions.
 
 Publish the package to GitHub Packages.
 
@@ -98,4 +97,3 @@ The Playwright test uses two browser contexts, one per player. It runs:
 
 - **The event transport between Players and Gameplay**, needed in slice 5. Proposed: EventBridge.
 - **Which repo owns the Cognito user pool**, needed in slice 5. Proposed: `go-game-players`, publishing the pool ids for Gameplay and the frontend to read.
-- **Zod-first versus spec-first contracts**, decided in slice 2 (Q20).

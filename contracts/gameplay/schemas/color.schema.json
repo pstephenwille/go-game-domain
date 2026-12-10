@@ -1,0 +1,6 @@
+{
+  "title": "Color",
+  "description": "Which side a Player plays.",
+  "type": "string",
+  "enum": ["black", "white"]
+}

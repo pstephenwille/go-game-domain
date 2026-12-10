@@ -1,0 +1,8 @@
+{
+  "name": "go-game",
+  "layoutVersion": 1,
+  "contexts": [
+    { "name": "gameplay", "subdomain": "core" },
+    { "name": "players", "subdomain": "supporting" }
+  ]
+}

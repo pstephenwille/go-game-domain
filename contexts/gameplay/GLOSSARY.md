@@ -30,6 +30,14 @@ _Avoid_: Self-capture, self-atari (a different thing)
 The number of lines along each side of the square board, fixed when the game is created. Every game is played on 9×9.
 _Avoid_: Grid size, board dimensions
 
+**Point**:
+An intersection of two lines on the board, where a stone can be placed. It is named by its column and row, each counted from 1 at the board's top-left corner as both players see it.
+_Avoid_: Square, cell, intersection, coordinate
+
+**Color**:
+The side a player plays: Black or White. Black moves first.
+_Avoid_: Side, team
+
 ## Moves
 
 **Move**:

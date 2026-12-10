@@ -1,0 +1,21 @@
+asyncapi: 3.0.0
+info:
+  title: Players events
+  version: 0.1.0
+  description: What Players tells other services. The transport is chosen in slice 5.
+defaultContentType: application/json
+channels:
+  gameStarts:
+    address: players.game-started
+    messages:
+      GameStarted:
+        title: Game started
+        payload:
+          $ref: ./schemas/game-started.schema.json
+operations:
+  announceGameStarted:
+    action: send
+    channel:
+      $ref: "#/channels/gameStarts"
+    messages:
+      - $ref: "#/channels/gameStarts/messages/GameStarted"
