@@ -1,0 +1,108 @@
+openapi: 3.1.0
+info:
+  title: Gameplay
+  version: 0.1.0
+  description: Play a game of Go. Covers the walking skeleton only.
+security:
+  - identityToken: []
+paths:
+  /games/{gameId}:
+    parameters:
+      - $ref: "#/components/parameters/gameId"
+    get:
+      operationId: getGame
+      summary: Read a game's Game Record
+      responses:
+        "200":
+          description: The Game Record
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/game-record.schema.json
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/NotYourGame"
+        "404":
+          $ref: "#/components/responses/GameNotFound"
+  /games/{gameId}/placements:
+    parameters:
+      - $ref: "#/components/parameters/gameId"
+    post:
+      operationId: placeStone
+      summary: Place a stone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [moveNumber, point]
+              additionalProperties: false
+              properties:
+                moveNumber:
+                  description: The move number the Player believes comes next, so a repeated request records nothing twice.
+                  type: integer
+                  minimum: 1
+                point:
+                  $ref: ./schemas/point.schema.json
+      responses:
+        "201":
+          description: The Placement was recorded
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/placement.schema.json
+        "400":
+          description: The request does not match this contract
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/gameplay-problem.schema.json
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/NotYourGame"
+        "404":
+          $ref: "#/components/responses/GameNotFound"
+        "409":
+          description: It is the other Player's turn (not-your-turn), or the move number is not the next one (stale-move-number)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/gameplay-problem.schema.json
+        "422":
+          description: The Placement is illegal (point-off-board or point-occupied)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/gameplay-problem.schema.json
+components:
+  parameters:
+    gameId:
+      name: gameId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+  securitySchemes:
+    identityToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Unauthenticated:
+      description: No valid identity token (API Gateway may answer before the service, without a problem body)
+    NotYourGame:
+      description: The caller is not a Player of this game (not-your-game)
+      content:
+        application/problem+json:
+          schema:
+            $ref: ./schemas/gameplay-problem.schema.json
+    GameNotFound:
+      description: No such game yet (game-not-found). Right after an Invite is accepted the game may take a moment to appear, so retry.
+      content:
+        application/problem+json:
+          schema:
+            $ref: ./schemas/gameplay-problem.schema.json

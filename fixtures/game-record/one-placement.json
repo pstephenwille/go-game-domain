@@ -1,0 +1,14 @@
+{
+  "gameId": "game-1",
+  "blackPlayerId": "player-1",
+  "whitePlayerId": "player-2",
+  "boardSize": 9,
+  "moves": [
+    {
+      "type": "placement",
+      "moveNumber": 1,
+      "color": "black",
+      "point": { "column": 5, "row": 5 }
+    }
+  ]
+}

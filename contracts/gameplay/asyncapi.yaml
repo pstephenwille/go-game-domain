@@ -1,0 +1,36 @@
+asyncapi: 3.0.0
+info:
+  title: Gameplay events
+  version: 0.1.0
+  description: What a connected Player is told while a game is played.
+defaultContentType: application/json
+channels:
+  game:
+    address: games/{gameId}
+    description: One game, sent to both of its connected Players.
+    parameters:
+      gameId:
+        description: The game's id
+    messages:
+      StonePlaced:
+        title: Stone placed
+        summary: A Placement was recorded. Carries all that is needed to draw the stone.
+        payload:
+          type: object
+          required: [type, gameId, placement]
+          additionalProperties: false
+          properties:
+            type:
+              const: StonePlaced
+            gameId:
+              type: string
+              minLength: 1
+            placement:
+              $ref: ./schemas/placement.schema.json
+operations:
+  announceStonePlaced:
+    action: send
+    channel:
+      $ref: "#/channels/game"
+    messages:
+      - $ref: "#/channels/game/messages/StonePlaced"

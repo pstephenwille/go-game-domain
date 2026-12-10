@@ -1,0 +1,13 @@
+{
+  "title": "Placement",
+  "description": "A recorded move that put a stone on the board.",
+  "type": "object",
+  "required": ["type", "moveNumber", "color", "point"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "placement" },
+    "moveNumber": { "type": "integer", "minimum": 1 },
+    "color": { "$ref": "./color.schema.json" },
+    "point": { "$ref": "./point.schema.json" }
+  }
+}

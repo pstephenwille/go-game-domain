@@ -1,0 +1,11 @@
+{
+  "title": "Point",
+  "description": "An intersection on the board, counted from 1 at the top-left corner as both Players see it. The upper bound is the game's Board Size, so a Point off the board is an illegal Placement rather than a malformed one.",
+  "type": "object",
+  "required": ["column", "row"],
+  "additionalProperties": false,
+  "properties": {
+    "column": { "type": "integer", "minimum": 1 },
+    "row": { "type": "integer", "minimum": 1 }
+  }
+}

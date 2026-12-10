@@ -1,0 +1,28 @@
+{
+  "name": "@pstephenwille/go-game-domain",
+  "version": "0.1.0",
+  "description": "Glossaries, decisions, contracts and example records for the Go game",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pstephenwille/go-game-domain.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "files": [
+    "domain.json",
+    "GLOSSARY-MAP.md",
+    "contexts",
+    "contracts",
+    "fixtures",
+    "docs/adr"
+  ],
+  "scripts": {
+    "check": "biome check ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10"
+  },
+  "packageManager": "pnpm@12.11.2"
+}

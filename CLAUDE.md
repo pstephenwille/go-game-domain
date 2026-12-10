@@ -1,10 +1,15 @@
 # go-game-domain
 
-The shared language, decisions and (from slice 2) published contracts for the Go game. Every other repo depends on this one; it contains no service code.
+The shared language, decisions and contracts for the Go game, published as `@pstephenwille/go-game-domain`. Every other repo depends on it; it contains no service code.
 
 ## Setup
 
 Once per clone: `claude plugin install core@go-game-org-ai --scope project`
+
+## Commands
+
+- Lint: `pnpm check`
+- Validate the package: in a `go-game-org-ai` clone with `npm ci` run in `domain-checks`, `node domain-checks/src/validate-domain-cli.ts <path to this repo>`. CI runs the same check.
 
 ## Where things are
 
@@ -15,4 +20,6 @@ Once per clone: `claude plugin install core@go-game-org-ai --scope project`
 ## Boundaries
 
 - Glossaries hold definitions only. Decisions go in ADRs, and plans in `docs/`.
+- A contract change needs a new `version` in `package.json`, because a merge to `main` publishes only new versions. A breaking change raises the minor version until 1.0.0; CI enforces this.
+- Contracts are hand-written OpenAPI and AsyncAPI (ADR 0006), laid out as `go-game-org-ai/docs/domain-package-layout.md` requires.
 - Gameplay never calls Players during play (ADR 0005). Keep the contracts consistent with that.
