@@ -12,9 +12,9 @@ The repo boundary is chosen over modules in one repo because it also bounds an a
 |---|---|---|
 | Scope and function | Rules versus people; separate glossaries | Split |
 | Code volatility | Gameplay changes with every rules slice; Players is mostly static until history | Split |
-| Throughput | Moves are the hot path; Invites are rare | Split |
+| Throughput | Moves are the hot path; Challenges are rare | Split |
 | Fault tolerance | Games in progress should survive Players being down | Split |
-| Transactions | Accepting an Invite and starting the game happen together | Mild integrate; handled by one start-game command or event |
+| Transactions | Accepting a Challenge and starting the game happen together | Mild integrate; handled by one start-game command or event |
 | Shared data | None beyond two opaque player ids | Split |
 | Shared code | Only published contracts and the engine package | Split |
 

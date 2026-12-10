@@ -1,19 +1,19 @@
 # Players
 
-The people who play on this site and how they come together for a game.
+The people who play on this site and how they come together for a Game.
 
 ## People
 
 **Player**:
-A person with an account who plays games on the site.
+A person with an account on the site, whether or not they have played a Game.
 _Avoid_: User (the identity service's term), member, account
 
 ## Friend Games
 
-**Invite**:
-A link one Player sends to another to start a friend game. Accepting it starts a game between the two Players.
-_Avoid_: Invitation, challenge, game request
+**Challenge**:
+A link a Player shares to start a Game with a friend. The first other Player to accept it plays that Game, and no one can accept it again. Someone without an account must create one before accepting.
+_Avoid_: Invite, invitation, game request
 
 **Color Assignment**:
-Deciding which Player plays Black and moves first. Colors are assigned at random when the Invite is accepted.
+Deciding at random which Player plays Black and which plays White, when a Challenge is accepted.
 _Avoid_: Nigiri (the physical method), side selection

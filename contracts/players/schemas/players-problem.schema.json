@@ -11,10 +11,10 @@
       "type": "string",
       "enum": [
         "unauthenticated",
-        "not-your-invite",
-        "invite-not-found",
-        "invite-already-accepted",
-        "own-invite"
+        "not-your-challenge",
+        "challenge-not-found",
+        "challenge-already-accepted",
+        "own-challenge"
       ]
     }
   }

@@ -1,73 +1,96 @@
 # Gameplay
 
-The rules of Go as played on this site: how moves are made, when a game ends, and how the winner is decided.
+The rules of Go as played on this site: how Moves are made, when a Game ends, and how the winner is decided.
 
 ## Rules
 
 **Ruleset**:
-The rules a game is played and scored under. Every game uses the AGA rules with area scoring, except that there is no dead-stone agreement: every stone on the board at Game End counts as alive.
+The rules by which a Game is played and scored. Every Game uses the American Go Association (AGA) rules with Area Scoring, under which White must be the last to pass. Unlike the AGA rules, Players do not agree to remove dead Stones before scoring: every Stone still on the Board counts.
 _Avoid_: Rules variant, game mode
 
 **Area Scoring**:
-Scoring in which a player's score is their stones on the board plus the empty points surrounded only by their stones.
+The scoring method in which a Player's score is the number of their Stones on the Board plus the number of empty Points surrounded only by their Stones.
 _Avoid_: Area counting, Chinese counting, territory scoring (a different method)
 
 **Komi**:
-The points added to White's score at Game End to make up for moving second. The Ruleset sets it at 7.5, so a game cannot end in a tie.
+The amount added to White's score at Game End to make up for Black moving first. It is 7.5, and the half prevents a tie.
 _Avoid_: Compensation, handicap (a different thing)
 
 **Situational Superko**:
-The rule that no move may recreate a board position that has occurred earlier in the same game with the same player to move.
+The rule that a Placement may not return the Board to an earlier state in the Game with the same Player's turn next.
 _Avoid_: Ko rule, repetition
 
-**Suicide**:
-A placement that leaves the player's own stones with no liberties and captures nothing. Suicide is illegal.
-_Avoid_: Self-capture, self-atari (a different thing)
+**Self-Capture**:
+A Placement that would leave the Player's own Stones with no Liberties, even after any Capture it makes. It is illegal.
+_Avoid_: Suicide, self-atari (a different thing)
 
 ## Game Setup
 
+**Game**:
+One contest of Go between two Players, from the moment a Challenge is accepted until Game End.
+_Avoid_: Match, session, round
+
+**Board**:
+The square grid of lines on which a Game is played. Each place where two lines intersect is a Point.
+_Avoid_: Goban
+
 **Board Size**:
-The number of lines along each side of the square board, fixed when the game is created. Every game is played on 9×9.
+The dimensions of the Board's grid, counted in lines. Every Game is played on a 9×9 grid of intersecting lines.
 _Avoid_: Grid size, board dimensions
 
 **Point**:
-An intersection of two lines on the board, where a stone can be placed. It is named by its column and row, each counted from 1 at the board's top-left corner as both players see it.
-_Avoid_: Square, cell, vertex
+A place on the Board where two lines intersect and a Stone can be placed. It is named by its column and row, each counted from 1 at the Board's top-left corner, the same for both Players.
+_Avoid_: Intersection, vertex, square, cell
+
+**Star Point**:
+A Point marked with a dot to help Players find their way around the Board. It has no effect on the rules. A 9×9 Board has five: the center, and the four where the third lines from the edges cross.
+_Avoid_: Hoshi
 
 **Color**:
-Which stones a player plays: Black or White. Black moves first.
+Which stones a Player plays: Black or White. Black moves first.
 _Avoid_: Side, team
+
+**Stone**:
+The black or white object that occupies a Point after a Placement. It belongs to the Player of that Color, and stays on its Point unless it is captured.
+_Avoid_: Piece, marker, token
+
+**Liberty**:
+An empty Point next to a Stone along a line. Stones of the same Color that are next to each other along lines share all their Liberties.
 
 ## Moves
 
 **Move**:
-A player's turn: either a Placement or a Pass.
-_Avoid_: Play, action, turn
+The action a Player takes when it's their turn.
+_Avoid_: Play
 
 **Placement**:
-A move that puts one of the player's stones on an empty point.
-_Avoid_: Stone drop, put
+A Move that places one of the Player's Stones on an empty Point.
+_Avoid_: Stone drop
+
+**Capture**:
+Removing the other Player's Stones from the Board after a Placement takes their last Liberty.
+_Avoid_: Kill, eat
 
 **Pass**:
-A move in which the player places no stone.
+A Move that gives the turn to the other Player without placing a Stone.
 _Avoid_: Skip
 
 **Resignation**:
-A player conceding the game. It is not a move: either player may resign at any time, on either player's turn.
-_Avoid_: Forfeit, quit, surrender
+A Move by which a Player forfeits the Game to the other Player.
+_Avoid_: Quit, surrender
 
 ## Game Record
 
 **Game Record**:
-Who plays Black and who plays White, the ordered list of the game's moves, and how the game ended.
+The Color each Player plays and every Move of the Game, in the order they were made.
 _Avoid_: Move log, history, kifu
 
 **Replay**:
-Stepping through a game record to see each position in order.
+Stepping through a Game Record to see the state of the Board after each Move.
 _Avoid_: Review, playback
 
 ## Game End
 
 **Game End**:
-The moment a game is over, either after two consecutive passes with White passing last, or on a resignation.
+The moment a Game is over: when both Players pass consecutively or one resigns.
 _Avoid_: Game over, finish

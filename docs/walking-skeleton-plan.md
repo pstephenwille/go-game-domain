@@ -1,6 +1,6 @@
 # Walking Skeleton Plan
 
-The skeleton is one path through every repo. An Invite is accepted, the game starts, Black places one stone, and White sees it live. It runs in the shared `dev` stage. It is done when the two-player Playwright test in `go-game-fe` passes against `dev`.
+The skeleton is one path through every repo. A Challenge is accepted, the game starts, Black places one stone, and White sees it live. It runs in the shared `dev` stage. It is done when the two-player Playwright test in `go-game-fe` passes against `dev`.
 
 Each slice from 2 onward starts as an OpenSpec change in the repo that owns the work, written just before the slice is built. The change is archived once the slice is deployed. Backend specs cover only what happens inside a service; at its boundaries they refer to a pinned contract version from `go-game-domain`. Slice 1 is small enough to build without a spec.
 
@@ -30,7 +30,7 @@ In `go-game-domain`:
 
 - Write a `domain.json` manifest.
 - Write the contracts for the skeleton path only:
-  - create and accept an Invite;
+  - create and accept a Challenge;
   - the game-start event;
   - place a stone;
   - the stone-placed event.
@@ -58,11 +58,11 @@ In `go-game-engine`, a Rust crate built with wasm-pack checks one thing: a Place
 
 **Proves:** the same fixture passes in Rust and through the WASM build.
 
-## 5. Players: Invite to game start
+## 5. Players: Challenge to game start
 
 `go-game-players` uses SST, Hono and DynamoDB. It:
 
-- creates and accepts an Invite behind Cognito;
+- creates and accepts a Challenge behind Cognito;
 - assigns colors;
 - emits game-start.
 
@@ -83,7 +83,7 @@ In `go-game-engine`, a Rust crate built with wasm-pack checks one thing: a Place
 
 ## 7. Frontend: the journey, and the done test
 
-`go-game-fe` uses Amplify auth. It shows the Invite, the Board, the Placement validated in the browser by the engine, and the stone arriving for White.
+`go-game-fe` uses Amplify auth. It shows the Challenge, the Board, the Placement validated in the browser by the engine, and the stone arriving for White.
 
 The Playwright test uses two browser contexts, one per player. It runs:
 
