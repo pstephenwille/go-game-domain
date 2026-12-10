@@ -19,7 +19,7 @@ jobs:
           node-version: 24
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - uses: pstephenwille/go-game-org-ai/actions/validate-domain@v0.2.0
-      - uses: pstephenwille/go-game-org-ai/actions/check-breaking-changes@v0.2.0
+      - uses: pstephenwille/go-game-org-ai/actions/validate-domain@v0.3.1
+      - uses: pstephenwille/go-game-org-ai/actions/check-breaking-changes@v0.3.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}

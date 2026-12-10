@@ -93,7 +93,7 @@ The Playwright test uses two browser contexts, one per player. It runs:
 
 **Proves:** the skeleton is done.
 
-## Decisions to make inside the slices
+## Decisions made inside the slices
 
-- **The event transport between Players and Gameplay**, needed in slice 5. Proposed: EventBridge.
-- **Which repo owns the Cognito user pool**, needed in slice 5. Proposed: `go-game-players`, publishing the pool ids for Gameplay and the frontend to read.
+- **The event transport between Players and Gameplay**, decided in slice 5: EventBridge.
+- **Which repo owns the Cognito user pool**, decided in slice 5: `go-game-players`, publishing the pool ids for Gameplay and the frontend to read.

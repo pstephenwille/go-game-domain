@@ -1,12 +1,13 @@
 asyncapi: 3.0.0
 info:
   title: Players events
-  version: 0.1.0
-  description: What Players tells other services. The transport is chosen in slice 5.
+  version: 0.3.0
+  description: What Players tells other services, over Amazon EventBridge.
 defaultContentType: application/json
 channels:
   gameStarts:
     address: players.game-started
+    description: Events on the Players event bus with source go-game.players and detail type GameStarted. The payload is the event's detail.
     messages:
       GameStarted:
         title: Game started

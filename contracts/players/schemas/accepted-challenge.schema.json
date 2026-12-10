@@ -4,9 +4,9 @@
   "required": ["challengeId", "status", "gameId", "color"],
   "additionalProperties": false,
   "properties": {
-    "challengeId": { "type": "string", "minLength": 1 },
+    "challengeId": { "type": "string", "format": "uuid" },
     "status": { "const": "accepted" },
-    "gameId": { "type": "string", "minLength": 1 },
+    "gameId": { "type": "string", "format": "uuid" },
     "color": {
       "description": "The color assigned to the Player making the request.",
       "type": "string",

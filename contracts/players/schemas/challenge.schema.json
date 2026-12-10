@@ -8,7 +8,7 @@
       "required": ["challengeId", "status"],
       "additionalProperties": false,
       "properties": {
-        "challengeId": { "type": "string", "minLength": 1 },
+        "challengeId": { "type": "string", "format": "uuid" },
         "status": { "const": "pending" }
       }
     },

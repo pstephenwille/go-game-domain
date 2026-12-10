@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Gameplay
-  version: 0.1.0
+  version: 0.3.0
   description: Play a game of Go. Covers the walking skeleton only.
 security:
   - identityToken: []
@@ -85,9 +85,10 @@ components:
       required: true
       schema:
         type: string
-        minLength: 1
+        format: uuid
   securitySchemes:
     identityToken:
+      description: An identity token from the Players user pool. Its playerId claim holds the caller's Player id, a UUID.
       type: http
       scheme: bearer
       bearerFormat: JWT

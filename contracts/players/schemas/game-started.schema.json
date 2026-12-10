@@ -6,9 +6,9 @@
   "additionalProperties": false,
   "properties": {
     "type": { "const": "GameStarted" },
-    "gameId": { "type": "string", "minLength": 1 },
-    "blackPlayerId": { "type": "string", "minLength": 1 },
-    "whitePlayerId": { "type": "string", "minLength": 1 },
+    "gameId": { "type": "string", "format": "uuid" },
+    "blackPlayerId": { "type": "string", "format": "uuid" },
+    "whitePlayerId": { "type": "string", "format": "uuid" },
     "boardSize": { "type": "integer", "enum": [9] }
   }
 }
