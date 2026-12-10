@@ -25,8 +25,8 @@
 
 ## 4. Prove it end to end
 
-- [ ] 4.1 Merge and publish 0.1.0; verify another repo's CI installs it and reads the manifest
-- [ ] 4.2 Open a throwaway pull request with a breaking change and only a patch bump; verify CI blocks it, then close it
+- [x] 4.1 Merge and publish 0.1.0; verify another repo's CI installs it and reads the manifest
+- [x] 4.2 Open a throwaway pull request with a breaking change and only a patch bump; verify CI blocks it, then close it
 
 ## Workflow follow-up
 
