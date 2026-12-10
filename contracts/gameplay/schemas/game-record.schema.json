@@ -2,22 +2,26 @@
   "title": "Game Record",
   "description": "Who plays Black and White, the ordered moves, and how the game ended. The ending is absent while the game is in progress; no slice can end a game yet, so it is not defined here.",
   "type": "object",
-  "required": [
-    "gameId",
-    "blackPlayerId",
-    "whitePlayerId",
-    "boardSize",
-    "moves"
-  ],
+  "required": ["gameId", "blackPlayerId", "boardSize", "moves"],
   "additionalProperties": false,
   "properties": {
-    "gameId": { "type": "string", "minLength": 1 },
-    "blackPlayerId": { "type": "string", "minLength": 1 },
-    "boardSize": { "$ref": "./board-size.schema.json" },
+    "gameId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "blackPlayerId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "boardSize": {
+      "$ref": "./board-size.schema.json"
+    },
     "moves": {
       "description": "Moves in the order they were made.",
       "type": "array",
-      "items": { "$ref": "./placement.schema.json" }
+      "items": {
+        "$ref": "./placement.schema.json"
+      }
     }
   }
 }
