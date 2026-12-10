@@ -16,8 +16,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: pstephenwille/go-game-org-ai/actions/validate-domain@v0.2.0
-      - uses: pstephenwille/go-game-org-ai/actions/check-breaking-changes@v0.2.0
+      - uses: pstephenwille/go-game-org-ai/actions/validate-domain@v0.3.1
+      - uses: pstephenwille/go-game-org-ai/actions/check-breaking-changes@v0.3.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish if the version is new

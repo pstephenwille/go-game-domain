@@ -1,7 +1,7 @@
 asyncapi: 3.0.0
 info:
   title: Gameplay events
-  version: 0.1.0
+  version: 0.3.0
   description: What a connected Player is told while a game is played.
 defaultContentType: application/json
 channels:
@@ -24,7 +24,7 @@ channels:
               const: StonePlaced
             gameId:
               type: string
-              minLength: 1
+              format: uuid
             placement:
               $ref: ./schemas/placement.schema.json
 operations:

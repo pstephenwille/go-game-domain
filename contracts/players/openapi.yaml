@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Players
-  version: 0.2.0
+  version: 0.3.0
   description: Challenge another Player to a friend Game. Covers the walking skeleton only.
 security:
   - identityToken: []
@@ -75,9 +75,10 @@ components:
       required: true
       schema:
         type: string
-        minLength: 1
+        format: uuid
   securitySchemes:
     identityToken:
+      description: An identity token from the Players user pool. Its playerId claim holds the caller's Player id, a UUID.
       type: http
       scheme: bearer
       bearerFormat: JWT

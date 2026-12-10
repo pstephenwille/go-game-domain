@@ -1,7 +1,7 @@
 {
-  "gameId": "game-1",
-  "blackPlayerId": "player-1",
-  "whitePlayerId": "player-2",
+  "gameId": "5d7c1b1e-6a0f-4c58-9c1d-2f6f0c1d9a01",
+  "blackPlayerId": "a3e5b8d2-41c7-4f0a-8b6e-7d9c2e1f4b02",
+  "whitePlayerId": "c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03",
   "boardSize": 9,
   "moves": [
     {

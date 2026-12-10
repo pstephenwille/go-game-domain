@@ -112,3 +112,10 @@ Every contract SHALL identify a Point by column and row, each counted from 1 sta
 #### Scenario: Top-left corner
 - **WHEN** a stone is placed on the top-left Point
 - **THEN** the Point is column 1, row 1
+
+### Requirement: Identify things by UUID
+Every contract SHALL use UUIDs for the ids of Players, Challenges and games.
+
+#### Scenario: Id that is not a UUID
+- **WHEN** a fixture or message contains an id that is not a UUID
+- **THEN** it does not match its schema
