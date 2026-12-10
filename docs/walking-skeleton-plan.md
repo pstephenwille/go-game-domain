@@ -14,7 +14,6 @@ Each slice below ends in something deployed or published that the next slice bui
 
 - Create the GitHub repos: `go-game-domain`, `go-game-org-ai`, `go-game-engine` and `go-game-players`. Rename `go-game-be` to `go-game-gameplay`.
 - Create an AWS role that GitHub Actions assumes through OIDC to deploy the `dev` stage.
-- Create a GitHub App that can run workflows in `go-game-fe`, and store its credentials as secrets in both backend repos.
 
 ## 1. Org plugin with rules only
 
@@ -89,7 +88,7 @@ The Playwright test uses two browser contexts, one per player. It runs:
 
 - daily;
 - on every `go-game-fe` deploy;
-- whenever a backend deploy triggers it through `workflow_dispatch`.
+- after every backend deploy, as a reusable workflow that both backend repos call.
 
 **Proves:** the skeleton is done.
 
@@ -97,3 +96,4 @@ The Playwright test uses two browser contexts, one per player. It runs:
 
 - **The event transport between Players and Gameplay**, decided in slice 5: EventBridge.
 - **Which repo owns the Cognito user pool**, decided in slice 5: `go-game-players`, publishing the pool ids for Gameplay and the frontend to read.
+- **How a backend deploy runs the two-player test**, decided in slice 7: a reusable workflow, which replaced a GitHub App. It runs under the caller's AWS role, so there is no extra credential to look after, and a failure shows up on the deploy that caused it.
