@@ -1,16 +1,28 @@
 asyncapi: 3.0.0
 info:
   title: Gameplay events
-  version: 0.3.0
+  version: 0.3.1
   description: What a connected Player is told while a game is played.
 defaultContentType: application/json
 channels:
   game:
     address: games/{gameId}
-    description: One game, sent to both of its connected Players.
+    description: One Game, sent to both of its connected Players. Connect first and then read the Game Record, so that no Stone falls between the two.
     parameters:
       gameId:
         description: The game's id
+    bindings:
+      ws:
+        query:
+          type: object
+          required: [gameId, token]
+          properties:
+            gameId:
+              type: string
+              format: uuid
+            token:
+              description: An identity token from the Players user pool
+              type: string
     messages:
       StonePlaced:
         title: Stone placed
