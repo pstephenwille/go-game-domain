@@ -6,10 +6,10 @@
   "additionalProperties": false,
   "properties": {
     "endpoint": {
-      "description": "An address at the push service of Chrome, Edge, Firefox or Safari.",
+      "description": "The address the browser's push service gave it, where Alerts for this browser are sent.",
       "type": "string",
       "maxLength": 2048,
-      "pattern": "^https://(fcm\\.googleapis\\.com|updates\\.push\\.services\\.mozilla\\.com|[a-z0-9-]+\\.notify\\.windows\\.com|web\\.push\\.apple\\.com)/"
+      "pattern": "^https://"
     },
     "keys": {
       "type": "object",

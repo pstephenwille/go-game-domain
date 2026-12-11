@@ -1,6 +1,6 @@
 {
   "name": "@pstephenwille/go-game-domain",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Glossaries, decisions, contracts and example records for the Go game",
   "license": "UNLICENSED",
   "repository": {
