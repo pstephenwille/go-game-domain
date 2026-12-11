@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Gameplay
-  version: 0.8.0
+  version: 0.9.0
   description: Play a game of Go.
 security:
   - identityToken: []
@@ -153,6 +153,49 @@ paths:
           $ref: "#/components/responses/GameNotFound"
         "409":
           $ref: "#/components/responses/NotNextMove"
+  /alert-subscription:
+    put:
+      operationId: turnOnAlerts
+      summary: Turn on the caller's Alerts in one browser
+      description: A browser gets the Alerts of the last Player to turn them on in it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/alert-subscription.schema.json
+      responses:
+        "204":
+          description: The browser gets the caller's Alerts
+        "400":
+          description: The request does not match this contract
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/gameplay-problem.schema.json
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+    delete:
+      operationId: turnOffAlerts
+      summary: Turn off the caller's Alerts in one browser
+      parameters:
+        - name: endpoint
+          description: The endpoint that the browser's subscription has
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: The browser gets none of the caller's Alerts, whether or not it did before
+        "400":
+          description: The request does not match this contract
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/gameplay-problem.schema.json
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
 components:
   parameters:
     gameId:

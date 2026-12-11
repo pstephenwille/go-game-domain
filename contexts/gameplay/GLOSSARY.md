@@ -94,3 +94,9 @@ _Avoid_: Review, playback
 **Game End**:
 The moment a Game is over: when both Players pass consecutively or one resigns.
 _Avoid_: Game over, finish
+
+## Alerts
+
+**Alert**:
+A message telling a Player that it's their turn in a Game, or that the Game has ended. It can reach them when the site is closed.
+_Avoid_: Notification, push
