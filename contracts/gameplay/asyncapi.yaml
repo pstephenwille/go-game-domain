@@ -1,8 +1,8 @@
 asyncapi: 3.0.0
 info:
   title: Gameplay events
-  version: 0.4.0
-  description: What a connected Player is told while a game is played.
+  version: 0.5.0
+  description: What Players are told while a game is played.
 defaultContentType: application/json
 channels:
   game:
@@ -69,6 +69,15 @@ channels:
               format: uuid
             resignation:
               $ref: ./schemas/resignation.schema.json
+  alerts:
+    address: null
+    description: One Player, sent to each browser in which they turned Alerts on, through that browser's push service.
+    messages:
+      Alert:
+        title: Alert
+        summary: It is the Player's turn, or the other Player's Move ended the Game.
+        payload:
+          $ref: ./schemas/alert.schema.json
 operations:
   announceStonePlaced:
     action: send
@@ -88,3 +97,9 @@ operations:
       $ref: "#/channels/game"
     messages:
       - $ref: "#/channels/game/messages/PlayerResigned"
+  sendAlert:
+    action: send
+    channel:
+      $ref: "#/channels/alerts"
+    messages:
+      - $ref: "#/channels/alerts/messages/Alert"
