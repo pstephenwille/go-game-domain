@@ -1,0 +1,25 @@
+{
+  "title": "Games",
+  "description": "All of one Player's Games.",
+  "type": "object",
+  "required": ["games"],
+  "additionalProperties": false,
+  "properties": {
+    "games": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["game", "lastPlayedAt"],
+        "additionalProperties": false,
+        "properties": {
+          "game": { "$ref": "./game-record.schema.json" },
+          "lastPlayedAt": {
+            "description": "When the latest Move was made, or when the Game started if no Move has been.",
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}

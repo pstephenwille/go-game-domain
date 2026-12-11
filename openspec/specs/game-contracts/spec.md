@@ -88,6 +88,17 @@ The Gameplay contract SHALL let either Player of a game read its Game Record.
 - **WHEN** anyone else reads the game
 - **THEN** the request is rejected as forbidden
 
+### Requirement: Read a Player's games
+The Gameplay contract SHALL let a Player read every game they play, with when each was last played.
+
+#### Scenario: Player with games
+- **WHEN** a Player reads their games
+- **THEN** the response holds the Game Record of each, and the time of its latest move, or of its start
+
+#### Scenario: Player without games
+- **WHEN** a Player who plays no games reads them
+- **THEN** the response is an empty list
+
 ### Requirement: Place a stone
 The Gameplay contract SHALL let a Player of a game submit a Placement by giving its Point and the move number they believe comes next.
 
