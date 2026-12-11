@@ -1,12 +1,12 @@
 {
-  "title": "Alert",
+  "title": "Notification",
   "description": "What a browser is sent about one Game.",
   "type": "object",
   "required": ["type", "gameId", "reason"],
   "additionalProperties": false,
   "properties": {
     "type": {
-      "const": "Alert"
+      "const": "Notification"
     },
     "gameId": {
       "type": "string",

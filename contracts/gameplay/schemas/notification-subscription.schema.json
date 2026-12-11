@@ -1,12 +1,12 @@
 {
-  "title": "Alert Subscription",
-  "description": "Where one browser gets Alerts, as its Push API describes it.",
+  "title": "Notification Subscription",
+  "description": "Where one browser gets Notifications, as its Push API describes it.",
   "type": "object",
   "required": ["endpoint", "keys"],
   "additionalProperties": false,
   "properties": {
     "endpoint": {
-      "description": "The address the browser's push service gave it, where Alerts for this browser are sent.",
+      "description": "The address the browser's push service gave it, where Notifications for this browser are sent.",
       "type": "string",
       "maxLength": 2048,
       "pattern": "^https://"
