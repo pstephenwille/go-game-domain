@@ -72,7 +72,7 @@ paths:
               schema:
                 $ref: ./schemas/gameplay-problem.schema.json
         "422":
-          description: The Placement is illegal (point-off-board, point-occupied or self-capture)
+          description: The Placement is illegal (point-off-board, point-occupied, self-capture or situational-superko)
           content:
             application/problem+json:
               schema:
