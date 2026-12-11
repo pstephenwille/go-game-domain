@@ -8,6 +8,10 @@ The people who play on this site and how they come together for a Game.
 A person with an account on the site, whether or not they have played a Game.
 _Avoid_: User (the identity service's term), member, account
 
+**Player Name**:
+The name a Player chooses for other Players to see. Two Players may have the same one.
+_Avoid_: Display name, username, nickname, handle
+
 ## Friend Games
 
 **Challenge**:

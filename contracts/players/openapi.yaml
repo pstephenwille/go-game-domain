@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Players
-  version: 0.3.0
-  description: Challenge another Player to a friend Game. Covers the walking skeleton only.
+  version: 0.7.0
+  description: Who a Player is, and how one challenges another to a friend Game.
 security:
   - identityToken: []
 paths:
@@ -67,8 +67,61 @@ paths:
             application/problem+json:
               schema:
                 $ref: ./schemas/players-problem.schema.json
+  /players/{playerId}:
+    parameters:
+      - $ref: "#/components/parameters/playerId"
+    get:
+      operationId: getPlayer
+      summary: Read a Player's public details
+      description: For any signed-in Player. A Player who has chosen no Player Name looks the same as one who does not exist.
+      responses:
+        "200":
+          description: The Player
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/player.schema.json
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+  /player-name:
+    put:
+      operationId: choosePlayerName
+      summary: Choose the caller's own Player Name
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [playerName]
+              additionalProperties: false
+              properties:
+                playerName:
+                  $ref: ./schemas/player-name.schema.json
+      responses:
+        "200":
+          description: The caller, with their new Player Name
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/player.schema.json
+        "400":
+          description: The Player Name is not usable (invalid-player-name)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/players-problem.schema.json
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
 components:
   parameters:
+    playerId:
+      name: playerId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     challengeId:
       name: challengeId
       in: path

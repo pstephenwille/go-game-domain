@@ -14,7 +14,8 @@
         "not-your-challenge",
         "challenge-not-found",
         "challenge-already-accepted",
-        "own-challenge"
+        "own-challenge",
+        "invalid-player-name"
       ]
     }
   }

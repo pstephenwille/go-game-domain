@@ -1,0 +1,11 @@
+{
+  "title": "Player",
+  "description": "What any Player may know about another. The Player Name is absent until they choose one.",
+  "type": "object",
+  "required": ["playerId"],
+  "additionalProperties": false,
+  "properties": {
+    "playerId": { "type": "string", "format": "uuid" },
+    "playerName": { "$ref": "./player-name.schema.json" }
+  }
+}

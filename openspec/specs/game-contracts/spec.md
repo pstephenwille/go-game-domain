@@ -47,6 +47,21 @@ The Players contract SHALL let either Player of a Challenge read its status and,
 - **WHEN** the Player who created a Challenge reads it after it has been accepted
 - **THEN** the response contains a status of accepted, the game's id and that Player's color
 
+### Requirement: Choose and read a Player Name
+The Players contract SHALL let a signed-in Player choose their own Player Name and read any Player's, and SHALL NOT carry any Player's email.
+
+#### Scenario: Name chosen
+- **WHEN** a Player chooses a usable Player Name
+- **THEN** any Player who reads that Player receives it
+
+#### Scenario: Unusable name
+- **WHEN** a Player chooses a name that does not follow the rules for one
+- **THEN** the request is rejected as invalid
+
+#### Scenario: No name chosen
+- **WHEN** a Player reads a Player who has chosen no name
+- **THEN** the response has no name
+
 ### Requirement: Announce game-start
 The Players contract SHALL define a game-start event carrying the game's id, the id of the Player for each color, and the Board Size.
 
