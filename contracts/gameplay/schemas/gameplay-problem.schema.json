@@ -18,7 +18,8 @@
         "stale-move-number",
         "point-off-board",
         "point-occupied",
-        "self-capture"
+        "self-capture",
+        "situational-superko"
       ]
     }
   }
