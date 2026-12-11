@@ -1,0 +1,12 @@
+{
+  "title": "Pass",
+  "description": "A recorded Move that gave the turn to the other Player without placing a Stone.",
+  "type": "object",
+  "required": ["type", "moveNumber", "color"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "pass" },
+    "moveNumber": { "type": "integer", "minimum": 1 },
+    "color": { "$ref": "./color.schema.json" }
+  }
+}

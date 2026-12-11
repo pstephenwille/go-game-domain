@@ -1,0 +1,14 @@
+{
+  "title": "Next Move Request",
+  "description": "A request to pass or resign.",
+  "type": "object",
+  "required": ["moveNumber"],
+  "additionalProperties": false,
+  "properties": {
+    "moveNumber": {
+      "description": "The move number the Player believes comes next, so a repeated request records nothing twice.",
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

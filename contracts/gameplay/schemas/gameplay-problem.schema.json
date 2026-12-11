@@ -16,6 +16,7 @@
         "game-not-found",
         "not-your-turn",
         "stale-move-number",
+        "game-ended",
         "point-off-board",
         "point-occupied",
         "self-capture",
