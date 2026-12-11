@@ -1,0 +1,8 @@
+{
+  "title": "Player Name",
+  "description": "Letters, numbers and periods, with no period first, last or twice in a row.",
+  "type": "string",
+  "minLength": 6,
+  "maxLength": 30,
+  "pattern": "^[A-Za-z0-9]+(\\.[A-Za-z0-9]+)*$"
+}
