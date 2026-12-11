@@ -99,15 +99,15 @@ The Gameplay contract SHALL let a Player read every game they play, with when ea
 - **WHEN** a Player who plays no games reads them
 - **THEN** the response is an empty list
 
-### Requirement: Turn Alerts on and off
-The Gameplay contract SHALL let a Player turn their Alerts on and off in one browser, and SHALL define the Alert that the browser is sent.
+### Requirement: Turn Notifications on and off
+The Gameplay contract SHALL let a Player turn their Notifications on and off in one browser, and SHALL define the Notification that the browser is sent.
 
 #### Scenario: Turned on
-- **WHEN** a Player turns Alerts on in a browser
-- **THEN** that browser is sent Alerts naming the game, and whether it is the Player's turn or the game has ended
+- **WHEN** a Player turns Notifications on in a browser
+- **THEN** that browser is sent Notifications naming the game, and whether it is the Player's turn or the game has ended
 
 #### Scenario: Turned off twice
-- **WHEN** a Player turns Alerts off in a browser where they are already off
+- **WHEN** a Player turns Notifications off in a browser where they are already off
 - **THEN** the request succeeds
 
 ### Requirement: Place a stone
