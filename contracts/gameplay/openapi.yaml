@@ -1,11 +1,25 @@
 openapi: 3.1.0
 info:
   title: Gameplay
-  version: 0.4.0
+  version: 0.8.0
   description: Play a game of Go.
 security:
   - identityToken: []
 paths:
+  /games:
+    get:
+      operationId: getGames
+      summary: Read all of the caller's Games
+      description: Every Game the caller plays, finished or not, in no particular order. It may lag a moment behind the Game itself.
+      responses:
+        "200":
+          description: The caller's Games
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/games.schema.json
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /games/{gameId}:
     parameters:
       - $ref: "#/components/parameters/gameId"
