@@ -1,6 +1,6 @@
 {
   "title": "Game Record",
-  "description": "The Color each Player plays and every Move of the Game, in the order they were made. No slice records a Pass or a Resignation yet, so every Move here is a Placement.",
+  "description": "The Color each Player plays and every Move of the Game, in the order they were made.",
   "type": "object",
   "required": [
     "gameId",
@@ -18,7 +18,7 @@
     "moves": {
       "description": "Moves in the order they were made.",
       "type": "array",
-      "items": { "$ref": "./placement.schema.json" }
+      "items": { "$ref": "./move.schema.json" }
     }
   }
 }

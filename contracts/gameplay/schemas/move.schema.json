@@ -1,0 +1,9 @@
+{
+  "title": "Move",
+  "description": "A recorded action that a Player took on their turn.",
+  "oneOf": [
+    { "$ref": "./placement.schema.json" },
+    { "$ref": "./pass.schema.json" },
+    { "$ref": "./resignation.schema.json" }
+  ]
+}

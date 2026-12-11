@@ -1,13 +1,13 @@
 asyncapi: 3.0.0
 info:
   title: Gameplay events
-  version: 0.3.1
+  version: 0.4.0
   description: What a connected Player is told while a game is played.
 defaultContentType: application/json
 channels:
   game:
     address: games/{gameId}
-    description: One Game, sent to both of its connected Players. Connect first and then read the Game Record, so that no Stone falls between the two.
+    description: One Game, sent to both of its connected Players. Connect first and then read the Game Record, so that no Move falls between the two.
     parameters:
       gameId:
         description: The game's id
@@ -39,6 +39,36 @@ channels:
               format: uuid
             placement:
               $ref: ./schemas/placement.schema.json
+      PlayerPassed:
+        title: Player passed
+        summary: A Pass was recorded.
+        payload:
+          type: object
+          required: [type, gameId, pass]
+          additionalProperties: false
+          properties:
+            type:
+              const: PlayerPassed
+            gameId:
+              type: string
+              format: uuid
+            pass:
+              $ref: ./schemas/pass.schema.json
+      PlayerResigned:
+        title: Player resigned
+        summary: A Resignation was recorded.
+        payload:
+          type: object
+          required: [type, gameId, resignation]
+          additionalProperties: false
+          properties:
+            type:
+              const: PlayerResigned
+            gameId:
+              type: string
+              format: uuid
+            resignation:
+              $ref: ./schemas/resignation.schema.json
 operations:
   announceStonePlaced:
     action: send
@@ -46,3 +76,15 @@ operations:
       $ref: "#/channels/game"
     messages:
       - $ref: "#/channels/game/messages/StonePlaced"
+  announcePlayerPassed:
+    action: send
+    channel:
+      $ref: "#/channels/game"
+    messages:
+      - $ref: "#/channels/game/messages/PlayerPassed"
+  announcePlayerResigned:
+    action: send
+    channel:
+      $ref: "#/channels/game"
+    messages:
+      - $ref: "#/channels/game/messages/PlayerResigned"
