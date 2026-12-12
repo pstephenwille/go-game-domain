@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Players
-  version: 0.8.0
+  version: 0.9.0
   description: Who a Player is, and how one challenges another to a friend Game.
 security:
   - identityToken: []
@@ -42,7 +42,7 @@ paths:
     get:
       operationId: getChallenge
       summary: Read a Challenge
-      description: For either of the Challenge's Players. The Player who created it polls this to learn that the game has started.
+      description: Any signed-in Player with the Challenge's link may read it while it is pending, so a friend sees its Board Size before accepting. Once accepted, only its two Players may read it. The Player who created it polls this to learn that the game has started.
       responses:
         "200":
           description: The Challenge
@@ -53,7 +53,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
-          description: The caller is neither of the Challenge's Players (not-your-challenge)
+          description: The Challenge is accepted and the caller is neither of its two Players (not-your-challenge)
           content:
             application/problem+json:
               schema:

@@ -45,11 +45,15 @@ The Players contract SHALL let a signed-in Player accept another Player's pendin
 - **THEN** the request is rejected as not found
 
 ### Requirement: Read a Challenge
-The Players contract SHALL let either Player of a Challenge read its status and Board Size and, once accepted, the game's id and their own color.
+The Players contract SHALL let any signed-in Player read a pending Challenge, with its Board Size and the Player who created it, and only the two Players of an accepted Challenge read it, with the game's id and their own color.
 
 #### Scenario: Friend checks a pending Challenge
-- **WHEN** a Player reads a pending Challenge before accepting it
-- **THEN** the response contains a status of pending and the Challenge's Board Size
+- **WHEN** a Player who did not create a pending Challenge reads it before accepting
+- **THEN** the response contains a status of pending, the Challenge's Board Size and the Player who created it
+
+#### Scenario: Stranger reads an accepted Challenge
+- **WHEN** a Player who is neither of an accepted Challenge's two Players reads it
+- **THEN** the request is rejected as forbidden
 
 #### Scenario: Creator checks an accepted Challenge
 - **WHEN** the Player who created a Challenge reads it after it has been accepted
