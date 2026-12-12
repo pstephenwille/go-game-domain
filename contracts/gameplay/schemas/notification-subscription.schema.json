@@ -6,10 +6,10 @@
   "additionalProperties": false,
   "properties": {
     "endpoint": {
-      "description": "The address the browser's push service gave it, where Notifications for this browser are sent.",
+      "description": "The address the browser's push service gave it, where Notifications for this browser are sent. Only the push services of Chrome and other Chromium browsers (Google), Firefox (Mozilla), Safari (Apple) and Edge (Windows) are accepted, at any of their hosts.",
       "type": "string",
       "maxLength": 2048,
-      "pattern": "^https://"
+      "pattern": "^https://([a-z0-9-]+\\.)+(google\\.com|googleapis\\.com|push\\.services\\.mozilla\\.com|push\\.apple\\.com|notify\\.windows\\.com)/"
     },
     "keys": {
       "type": "object",
