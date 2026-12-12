@@ -1,16 +1,19 @@
 {
   "title": "Challenge",
-  "description": "A Challenge as one of its two Players sees it. Once accepted, it names the game and that Player's color.",
+  "description": "A Challenge as a signed-in Player sees it. While pending, it names the Player who created it; once accepted, it names the game and the reader's color.",
   "oneOf": [
     {
       "title": "Pending Challenge",
       "type": "object",
-      "required": ["challengeId", "status", "boardSize"],
+      "required": ["challengeId", "status", "boardSize", "creatorPlayerId"],
       "additionalProperties": false,
       "properties": {
         "challengeId": { "type": "string", "format": "uuid" },
         "status": { "const": "pending" },
-        "boardSize": { "$ref": "../../gameplay/schemas/board-size.schema.json" }
+        "boardSize": {
+          "$ref": "../../gameplay/schemas/board-size.schema.json"
+        },
+        "creatorPlayerId": { "type": "string", "format": "uuid" }
       }
     },
     { "$ref": "./accepted-challenge.schema.json" }
