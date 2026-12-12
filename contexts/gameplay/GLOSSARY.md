@@ -35,7 +35,7 @@ The square grid of lines on which a Game is played. Each place where two lines i
 _Avoid_: Goban
 
 **Board Size**:
-The dimensions of the Board's grid, counted in lines. Every Game is played on a 9×9 grid of intersecting lines.
+The dimensions of the Board's grid, counted in lines: 9×9, 13×13 or 19×19. The Player who creates a Challenge chooses it.
 _Avoid_: Grid size, board dimensions
 
 **Point**:
@@ -43,7 +43,7 @@ A place on the Board where two lines intersect and a Stone can be placed. It is 
 _Avoid_: Intersection, vertex, square, cell
 
 **Star Point**:
-A Point marked with a dot to help Players find their way around the Board. It has no effect on the rules. A 9×9 Board has five: the center, and the four where the third lines from the edges cross.
+A Point marked with a dot to help Players find their way around the Board. It has no effect on the rules. A 9×9 Board has five: the center, and the four where the third lines from the edges cross. A 13×13 Board has five: the center, and the four where the fourth lines from the edges cross. A 19×19 Board has nine: the four where the fourth lines from the edges cross, the four where a fourth line meets a middle line, and the center.
 _Avoid_: Hoshi
 
 **Color**:

@@ -15,7 +15,8 @@
         "challenge-not-found",
         "challenge-already-accepted",
         "own-challenge",
-        "invalid-player-name"
+        "invalid-player-name",
+        "invalid-board-size"
       ]
     }
   }

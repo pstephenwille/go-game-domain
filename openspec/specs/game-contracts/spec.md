@@ -7,11 +7,15 @@ Defines the requests and events that take two Players from a Challenge to one st
 ## Requirements
 
 ### Requirement: Create a Challenge
-The Players contract SHALL let a signed-in Player create a Challenge and receive its id.
+The Players contract SHALL let a signed-in Player create a Challenge on the Board Size they choose, 9, 13 or 19, and receive its id.
 
 #### Scenario: Challenge created
-- **WHEN** a signed-in Player creates a Challenge
-- **THEN** the response contains the Challenge's id and a status of pending
+- **WHEN** a signed-in Player creates a Challenge on Board Size 19
+- **THEN** the response contains the Challenge's id, a status of pending and Board Size 19
+
+#### Scenario: Unsupported Board Size
+- **WHEN** a Player creates a Challenge on a Board Size other than 9, 13 or 19, or gives none
+- **THEN** the request is rejected as invalid
 
 #### Scenario: Not signed in
 - **WHEN** the request carries no valid identity token
@@ -41,11 +45,15 @@ The Players contract SHALL let a signed-in Player accept another Player's pendin
 - **THEN** the request is rejected as not found
 
 ### Requirement: Read a Challenge
-The Players contract SHALL let either Player of a Challenge read its status and, once accepted, the game's id and their own color.
+The Players contract SHALL let either Player of a Challenge read its status and Board Size and, once accepted, the game's id and their own color.
+
+#### Scenario: Friend checks a pending Challenge
+- **WHEN** a Player reads a pending Challenge before accepting it
+- **THEN** the response contains a status of pending and the Challenge's Board Size
 
 #### Scenario: Creator checks an accepted Challenge
 - **WHEN** the Player who created a Challenge reads it after it has been accepted
-- **THEN** the response contains a status of accepted, the game's id and that Player's color
+- **THEN** the response contains a status of accepted, the Board Size, the game's id and that Player's color
 
 ### Requirement: Choose and read a Player Name
 The Players contract SHALL let a signed-in Player choose their own Player Name and read any Player's, and SHALL NOT carry any Player's email.
@@ -63,11 +71,15 @@ The Players contract SHALL let a signed-in Player choose their own Player Name a
 - **THEN** the response has no name
 
 ### Requirement: Announce game-start
-The Players contract SHALL define a game-start event carrying the game's id, the id of the Player for each color, and the Board Size.
+The Players contract SHALL define a game-start event carrying the game's id, the id of the Player for each color, and the Board Size chosen for the Challenge.
 
 #### Scenario: Gameplay receives game-start
 - **WHEN** a Challenge is accepted
 - **THEN** the event alone gives Gameplay everything it needs to create the game without calling Players
+
+#### Scenario: Larger Board
+- **WHEN** a Challenge on Board Size 13 is accepted
+- **THEN** the event carries Board Size 13
 
 #### Scenario: Event delivered twice
 - **WHEN** the same game-start event arrives again
@@ -142,6 +154,10 @@ The Gameplay contract SHALL define the Game Record as the Player for each color,
 #### Scenario: Game in progress
 - **WHEN** a game has one Placement
 - **THEN** its record holds both Players, Board Size 9, that one move and no ending
+
+#### Scenario: Board Size outside the choices
+- **WHEN** a Game Record has a Board Size other than 9, 13 or 19
+- **THEN** it does not match its schema
 
 ### Requirement: Identify a Point
 Every contract SHALL identify a Point by column and row, each counted from 1 starting at the board's top-left corner as both Players see it.

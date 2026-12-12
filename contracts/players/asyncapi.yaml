@@ -1,7 +1,7 @@
 asyncapi: 3.0.0
 info:
   title: Players events
-  version: 0.3.0
+  version: 0.4.0
   description: What Players tells other services, over Amazon EventBridge.
 defaultContentType: application/json
 channels:
