@@ -1,11 +1,12 @@
 {
   "title": "Accepted Challenge",
   "type": "object",
-  "required": ["challengeId", "status", "gameId", "color"],
+  "required": ["challengeId", "status", "boardSize", "gameId", "color"],
   "additionalProperties": false,
   "properties": {
     "challengeId": { "type": "string", "format": "uuid" },
     "status": { "const": "accepted" },
+    "boardSize": { "$ref": "../../gameplay/schemas/board-size.schema.json" },
     "gameId": { "type": "string", "format": "uuid" },
     "color": {
       "description": "The color assigned to the Player making the request.",

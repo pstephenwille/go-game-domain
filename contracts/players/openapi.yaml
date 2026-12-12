@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Players
-  version: 0.7.0
+  version: 0.8.0
   description: Who a Player is, and how one challenges another to a friend Game.
 security:
   - identityToken: []
@@ -10,6 +10,17 @@ paths:
     post:
       operationId: createChallenge
       summary: Create a Challenge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [boardSize]
+              additionalProperties: false
+              properties:
+                boardSize:
+                  $ref: ../gameplay/schemas/board-size.schema.json
       responses:
         "201":
           description: The pending Challenge
@@ -17,6 +28,12 @@ paths:
             application/json:
               schema:
                 $ref: ./schemas/challenge.schema.json
+        "400":
+          description: The Board Size is missing or not one of the choices (invalid-board-size)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/players-problem.schema.json
         "401":
           $ref: "#/components/responses/Unauthenticated"
   /challenges/{challengeId}:

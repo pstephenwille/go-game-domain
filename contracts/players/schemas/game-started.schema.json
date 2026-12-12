@@ -9,6 +9,6 @@
     "gameId": { "type": "string", "format": "uuid" },
     "blackPlayerId": { "type": "string", "format": "uuid" },
     "whitePlayerId": { "type": "string", "format": "uuid" },
-    "boardSize": { "type": "integer", "enum": [9] }
+    "boardSize": { "$ref": "../../gameplay/schemas/board-size.schema.json" }
   }
 }

@@ -5,11 +5,12 @@
     {
       "title": "Pending Challenge",
       "type": "object",
-      "required": ["challengeId", "status"],
+      "required": ["challengeId", "status", "boardSize"],
       "additionalProperties": false,
       "properties": {
         "challengeId": { "type": "string", "format": "uuid" },
-        "status": { "const": "pending" }
+        "status": { "const": "pending" },
+        "boardSize": { "$ref": "../../gameplay/schemas/board-size.schema.json" }
       }
     },
     { "$ref": "./accepted-challenge.schema.json" }
