@@ -1,0 +1,12 @@
+{
+  "title": "Acceptance",
+  "description": "A recorded Move by which White agreed to the Dead Stone Proposal before it. Its candidates became Dead Stones, and the Game ended.",
+  "type": "object",
+  "required": ["type", "moveNumber", "color"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "acceptance" },
+    "moveNumber": { "type": "integer", "minimum": 1 },
+    "color": { "const": "white" }
+  }
+}

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Gameplay
-  version: 0.11.0
+  version: 0.12.0
   description: Play a game of Go.
 security:
   - identityToken: []
@@ -82,7 +82,7 @@ paths:
         "409":
           $ref: "#/components/responses/NotNextMove"
         "422":
-          description: The Placement is illegal (point-off-board, point-occupied, self-capture or situational-superko)
+          description: The Placement is illegal (point-off-board, point-occupied, self-capture or situational-superko), or a Dead Stone Proposal or its answer is due instead (dead-stone-proposal-due, answer-due)
           content:
             application/problem+json:
               schema:
@@ -120,6 +120,12 @@ paths:
           $ref: "#/components/responses/GameNotFound"
         "409":
           $ref: "#/components/responses/NotNextMove"
+        "422":
+          description: A Dead Stone Proposal or its answer is due instead (dead-stone-proposal-due, answer-due)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/gameplay-problem.schema.json
   /games/{gameId}/resignations:
     parameters:
       - $ref: "#/components/parameters/gameId"
@@ -153,6 +159,139 @@ paths:
           $ref: "#/components/responses/GameNotFound"
         "409":
           $ref: "#/components/responses/NotNextMove"
+  /games/{gameId}/dead-stone-proposals:
+    parameters:
+      - $ref: "#/components/parameters/gameId"
+    post:
+      operationId: proposeDeadStones
+      summary: Propose Dead Stones
+      description: Black's Move once both Players have passed consecutively, with White passing last. Not allowed after a Dispute.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [moveNumber, candidates]
+              additionalProperties: false
+              properties:
+                moveNumber:
+                  description: The move number the Player believes comes next, so a repeated request records nothing twice.
+                  type: integer
+                  minimum: 1
+                candidates:
+                  description: The Points of the White Stones Black believes are dead. Identifying one Stone identifies every Stone connected to it.
+                  type: array
+                  uniqueItems: true
+                  items:
+                    $ref: ./schemas/point.schema.json
+      responses:
+        "201":
+          description: The Dead Stone Proposal was recorded
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/dead-stone-proposal.schema.json
+        "400":
+          description: The request does not match this contract
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/gameplay-problem.schema.json
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/NotYourGame"
+        "404":
+          $ref: "#/components/responses/GameNotFound"
+        "409":
+          $ref: "#/components/responses/NotNextMove"
+        "422":
+          description: No Dead Stone Proposal is due (no-dead-stone-proposal-due), White must answer one (answer-due), or a candidate is off the Board (point-off-board), holds no Stone (point-empty) or holds a Black Stone (own-stone)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/gameplay-problem.schema.json
+  /games/{gameId}/acceptances:
+    parameters:
+      - $ref: "#/components/parameters/gameId"
+    post:
+      operationId: acceptDeadStones
+      summary: Accept the Dead Stone Proposal
+      description: White's answer that makes the proposal's candidates Dead Stones and ends the Game.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/next-move-request.schema.json
+      responses:
+        "201":
+          description: The Acceptance was recorded, and the Game has ended
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/acceptance.schema.json
+        "400":
+          description: The request does not match this contract
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/gameplay-problem.schema.json
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/NotYourGame"
+        "404":
+          $ref: "#/components/responses/GameNotFound"
+        "409":
+          $ref: "#/components/responses/NotNextMove"
+        "422":
+          description: No Dead Stone Proposal awaits an answer (no-dead-stone-proposal)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/gameplay-problem.schema.json
+  /games/{gameId}/disputes:
+    parameters:
+      - $ref: "#/components/parameters/gameId"
+    post:
+      operationId: disputeDeadStones
+      summary: Dispute the Dead Stone Proposal
+      description: White's answer that removes no Stones and continues the Game with Black's turn. The next two consecutive Passes then end the Game, and every Stone still on the Board counts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/next-move-request.schema.json
+      responses:
+        "201":
+          description: The Dispute was recorded
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/dispute.schema.json
+        "400":
+          description: The request does not match this contract
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/gameplay-problem.schema.json
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/NotYourGame"
+        "404":
+          $ref: "#/components/responses/GameNotFound"
+        "409":
+          $ref: "#/components/responses/NotNextMove"
+        "422":
+          description: No Dead Stone Proposal awaits an answer (no-dead-stone-proposal)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/gameplay-problem.schema.json
   /notification-subscription:
     put:
       operationId: turnOnNotifications
