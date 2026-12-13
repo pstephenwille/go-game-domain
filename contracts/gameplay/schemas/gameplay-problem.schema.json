@@ -20,7 +20,13 @@
         "point-off-board",
         "point-occupied",
         "self-capture",
-        "situational-superko"
+        "situational-superko",
+        "dead-stone-proposal-due",
+        "answer-due",
+        "no-dead-stone-proposal-due",
+        "no-dead-stone-proposal",
+        "point-empty",
+        "own-stone"
       ]
     }
   }

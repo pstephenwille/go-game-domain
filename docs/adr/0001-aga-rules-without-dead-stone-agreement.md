@@ -1,5 +1,7 @@
 # AGA rules, without dead-stone agreement
 
+Superseded by [ADR 0007](./0007-aga-rules-with-dead-stone-agreement.md).
+
 Games are played under the AGA rules, the tournament rules of North America, with area counting: Self-Capture is illegal, repetition is governed by situational superko, and the game ends after two consecutive passes provided White passed last. The one departure is that there is no dead-stone agreement. Every stone on the board at Game End counts as alive, so every outcome is computable from the moves alone, which lets tests prove the AI-built rules engine correct.
 
 AGA pass stones are not modeled. They exist so that territory counting and area counting agree, and under area counting they never change the result.

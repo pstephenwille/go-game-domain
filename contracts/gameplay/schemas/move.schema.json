@@ -4,6 +4,9 @@
   "oneOf": [
     { "$ref": "./placement.schema.json" },
     { "$ref": "./pass.schema.json" },
-    { "$ref": "./resignation.schema.json" }
+    { "$ref": "./resignation.schema.json" },
+    { "$ref": "./dead-stone-proposal.schema.json" },
+    { "$ref": "./acceptance.schema.json" },
+    { "$ref": "./dispute.schema.json" }
   ]
 }

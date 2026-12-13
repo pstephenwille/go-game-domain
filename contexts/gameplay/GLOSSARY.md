@@ -5,11 +5,11 @@ The rules of Go as played on this site: how Moves are made, when a Game ends, an
 ## Rules
 
 **Ruleset**:
-The rules by which a Game is played and scored. Every Game uses the American Go Association (AGA) rules with Area Scoring, under which White must be the last to pass. Unlike the AGA rules, Players do not agree to remove dead Stones before scoring: every Stone still on the Board counts.
+The rules by which a Game is played and scored. Every Game uses the American Go Association (AGA) rules with Area Scoring, under which White must be the last to pass.
 _Avoid_: Rules variant, game mode
 
 **Area Scoring**:
-The scoring method in which a Player's score is the number of their Stones on the Board plus the number of empty Points surrounded only by their Stones.
+The scoring method in which a Player's score is the number of their Stones on the Board plus the number of empty Points surrounded only by their Stones, once any Dead Stones are removed.
 _Avoid_: Area counting, Chinese counting, territory scoring (a different method)
 
 **Komi**:
@@ -92,8 +92,24 @@ _Avoid_: Review, playback
 ## Game End
 
 **Game End**:
-The moment a Game is over: when both Players pass consecutively or one resigns.
+The moment a Game is over: when White accepts a Dead Stone Proposal, when both Players pass consecutively after a Dispute, or when one resigns.
 _Avoid_: Game over, finish
+
+**Dead Stone**:
+A Stone that both Players agree could not escape Capture, so it is removed from the Board before scoring.
+_Avoid_: Dead group, prisoner (a different thing)
+
+**Dead Stone Proposal**:
+A Move by which Black, after both Players have passed consecutively, identifies the White Stones they believe are dead, its candidates. Identifying a Stone identifies every Stone connected to it along lines, since they live or die together. It may identify none.
+_Avoid_: Marking, scoring phase
+
+**Acceptance**:
+A Move by which White agrees to a Dead Stone Proposal. Its candidates become Dead Stones, and the Game ends.
+_Avoid_: Agreement, confirmation
+
+**Dispute**:
+A Move by which White refuses a Dead Stone Proposal. No Stones are removed and the Game continues with Black's turn. If both Players then pass consecutively, the Game ends and every Stone still on the Board counts.
+_Avoid_: Rejection, counter-proposal
 
 ## Notifications
 
