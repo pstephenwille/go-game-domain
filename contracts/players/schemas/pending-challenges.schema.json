@@ -1,0 +1,13 @@
+{
+  "title": "Pending Challenges",
+  "description": "The Pending Challenges one Player created, newest first.",
+  "type": "object",
+  "required": ["challenges"],
+  "additionalProperties": false,
+  "properties": {
+    "challenges": {
+      "type": "array",
+      "items": { "$ref": "./pending-challenge.schema.json" }
+    }
+  }
+}

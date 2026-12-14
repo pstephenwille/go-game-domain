@@ -1,0 +1,23 @@
+{
+  "title": "Pending Challenge",
+  "type": "object",
+  "required": [
+    "challengeId",
+    "status",
+    "boardSize",
+    "creatorPlayerId",
+    "createdAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "challengeId": { "type": "string", "format": "uuid" },
+    "status": { "const": "pending" },
+    "boardSize": { "$ref": "../../gameplay/schemas/board-size.schema.json" },
+    "creatorPlayerId": { "type": "string", "format": "uuid" },
+    "createdAt": {
+      "description": "When the Challenge was created.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

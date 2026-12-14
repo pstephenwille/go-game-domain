@@ -1,15 +1,29 @@
 openapi: 3.1.0
 info:
   title: Players
-  version: 0.9.0
+  version: 0.10.0
   description: Who a Player is, and how one challenges another to a friend Game.
 security:
   - identityToken: []
 paths:
   /challenges:
+    get:
+      operationId: listPendingChallenges
+      summary: List the caller's Pending Challenges
+      description: Only the Challenges the caller created that no one has accepted yet, newest first, all of them.
+      responses:
+        "200":
+          description: The caller's Pending Challenges
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/pending-challenges.schema.json
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
     post:
       operationId: createChallenge
       summary: Create a Challenge
+      description: Records when the Challenge was created, so its creator can tell their Pending Challenges apart.
       requestBody:
         required: true
         content:
@@ -42,7 +56,7 @@ paths:
     get:
       operationId: getChallenge
       summary: Read a Challenge
-      description: Any signed-in Player with the Challenge's link may read it while it is pending, so a friend sees its Board Size before accepting. Once accepted, only its two Players may read it. The Player who created it polls this to learn that the game has started.
+      description: Any signed-in Player with the Challenge's link may read it while it is pending, so a friend sees its Board Size and when it was created before accepting. Once accepted, only its two Players may read it. The Player who created it polls this to learn that the game has started.
       responses:
         "200":
           description: The Challenge

@@ -18,6 +18,10 @@ _Avoid_: Display name, username, nickname, handle
 A link a Player shares to start a Game with a friend. The first other Player to accept it plays that Game, and no one can accept it again. Someone without an account must create one before accepting.
 _Avoid_: Invite, invitation, game request
 
+**Pending Challenge**:
+A Challenge no one has accepted yet.
+_Avoid_: Open challenge, outstanding challenge, invite
+
 **Color Assignment**:
 Deciding at random which Player plays Black and which plays White, when a Challenge is accepted.
 _Avoid_: Nigiri (the physical method), side selection
