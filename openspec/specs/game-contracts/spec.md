@@ -283,3 +283,37 @@ The Players contract SHALL let a signed-in Player list the Pending Challenges th
 #### Scenario: Listing when not signed in
 - **WHEN** the request carries no valid identity token
 - **THEN** it is rejected as unauthenticated
+
+### Requirement: Cancel a Challenge
+
+The Players contract SHALL let the Player who created a Pending Challenge cancel it, which deletes it for good.
+
+#### Scenario: Creator cancels
+
+- **WHEN** the Player who created a Pending Challenge cancels it
+- **THEN** the response has status 204 and no body, and the Challenge is no longer among their Pending Challenges
+
+#### Scenario: Canceled Challenge afterwards
+
+- **WHEN** any Player reads, accepts or cancels a Challenge that was canceled
+- **THEN** the request is rejected as not found
+
+#### Scenario: Someone else's Challenge
+
+- **WHEN** a Player cancels a Challenge they did not create
+- **THEN** the request is rejected as forbidden, with code `not-your-challenge`
+
+#### Scenario: Accepted Challenge
+
+- **WHEN** the creator cancels a Challenge that was already accepted
+- **THEN** the request is rejected as a conflict, with code `challenge-already-accepted`
+
+#### Scenario: Unknown Challenge
+
+- **WHEN** a Player cancels a Challenge that does not exist
+- **THEN** the request is rejected as not found
+
+#### Scenario: Cancel when not signed in
+
+- **WHEN** the request carries no valid identity token
+- **THEN** it is rejected as unauthenticated

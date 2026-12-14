@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Players
-  version: 0.10.0
+  version: 0.10.1
   description: Who a Player is, and how one challenges another to a friend Game.
 security:
   - identityToken: []
@@ -74,6 +74,29 @@ paths:
                 $ref: ./schemas/players-problem.schema.json
         "404":
           $ref: "#/components/responses/ChallengeNotFound"
+    delete:
+      operationId: cancelChallenge
+      summary: Cancel a Pending Challenge
+      description: Only the Player who created it may cancel it, and only while it is pending. Canceling deletes it for good, so afterwards it reads as not found, like any other link that leads nowhere.
+      responses:
+        "204":
+          description: The Challenge is canceled
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          description: The caller did not create the Challenge (not-your-challenge)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/players-problem.schema.json
+        "404":
+          $ref: "#/components/responses/ChallengeNotFound"
+        "409":
+          description: Someone already accepted the Challenge (challenge-already-accepted)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/players-problem.schema.json
   /challenges/{challengeId}/acceptance:
     parameters:
       - $ref: "#/components/parameters/challengeId"
