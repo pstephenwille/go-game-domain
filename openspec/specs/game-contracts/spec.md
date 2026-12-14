@@ -11,7 +11,7 @@ The Players contract SHALL let a signed-in Player create a Challenge on the Boar
 
 #### Scenario: Challenge created
 - **WHEN** a signed-in Player creates a Challenge on Board Size 19
-- **THEN** the response contains the Challenge's id, a status of pending and Board Size 19
+- **THEN** the response contains the Challenge's id, a status of pending, Board Size 19 and the time it was created
 
 #### Scenario: Unsupported Board Size
 - **WHEN** a Player creates a Challenge on a Board Size other than 9, 13 or 19, or gives none
@@ -45,11 +45,11 @@ The Players contract SHALL let a signed-in Player accept another Player's pendin
 - **THEN** the request is rejected as not found
 
 ### Requirement: Read a Challenge
-The Players contract SHALL let any signed-in Player read a pending Challenge, with its Board Size and the Player who created it, and only the two Players of an accepted Challenge read it, with the game's id and their own color.
+The Players contract SHALL let any signed-in Player read a pending Challenge, with its Board Size, the Player who created it and when, and only the two Players of an accepted Challenge read it, with the game's id and their own color.
 
 #### Scenario: Friend checks a pending Challenge
 - **WHEN** a Player who did not create a pending Challenge reads it before accepting
-- **THEN** the response contains a status of pending, the Challenge's Board Size and the Player who created it
+- **THEN** the response contains a status of pending, the Challenge's Board Size, the Player who created it and the time it was created
 
 #### Scenario: Stranger reads an accepted Challenge
 - **WHEN** a Player who is neither of an accepted Challenge's two Players reads it
@@ -260,3 +260,26 @@ Every contract SHALL use UUIDs for the ids of Players, Challenges and games.
 #### Scenario: Id that is not a UUID
 - **WHEN** a fixture or message contains an id that is not a UUID
 - **THEN** it does not match its schema
+
+### Requirement: List Pending Challenges
+The Players contract SHALL let a signed-in Player list the Pending Challenges they created, newest first, each as a pending Challenge reads.
+
+#### Scenario: Own Pending Challenges listed
+- **WHEN** a Player who created two Challenges, one an hour after the other, lists their Pending Challenges
+- **THEN** the response contains both, the later one first, each with its id, Board Size and the time it was created
+
+#### Scenario: Accepted Challenge left out
+- **WHEN** a Player lists their Pending Challenges after one of them was accepted
+- **THEN** the accepted Challenge is not in the response
+
+#### Scenario: Other Players' Challenges left out
+- **WHEN** a Player lists their Pending Challenges while another Player has a Pending Challenge
+- **THEN** the other Player's Challenge is not in the response
+
+#### Scenario: No Pending Challenges
+- **WHEN** a Player with no Pending Challenges lists them
+- **THEN** the response is an empty list
+
+#### Scenario: Listing when not signed in
+- **WHEN** the request carries no valid identity token
+- **THEN** it is rejected as unauthenticated
