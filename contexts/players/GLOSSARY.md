@@ -19,8 +19,12 @@ A link a Player shares to start a Game with a friend. The first other Player to 
 _Avoid_: Invite, invitation, game request
 
 **Pending Challenge**:
-A Challenge no one has accepted yet.
+A Challenge no one has accepted or canceled yet.
 _Avoid_: Open challenge, outstanding challenge, invite
+
+**Cancellation**:
+The Player who created a Pending Challenge ending it for good, so that no one can accept it.
+_Avoid_: Withdrawal, revocation, deletion
 
 **Color Assignment**:
 Deciding at random which Player plays Black and which plays White, when a Challenge is accepted.
