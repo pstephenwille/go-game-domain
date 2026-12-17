@@ -47,7 +47,7 @@ A Point marked with a dot to help Players find their way around the Board. It ha
 _Avoid_: Hoshi
 
 **Color**:
-Which stones a Player plays: Black or White. Black moves first.
+Which Stones a Player plays: Black or White. Black moves first.
 _Avoid_: Side, team
 
 **Stone**:
