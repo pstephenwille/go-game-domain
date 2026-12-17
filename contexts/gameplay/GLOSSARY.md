@@ -17,7 +17,7 @@ The amount added to White's score at Game End to make up for Black moving first.
 _Avoid_: Compensation, handicap (a different thing)
 
 **Situational Superko**:
-The rule that a Placement may not return the Board to an earlier state in the Game with the same Player's turn next.
+The rule that a Placement may not return the Board to an earlier state in the Game with the same Player's Turn next.
 _Avoid_: Ko rule, repetition
 
 **Self-Capture**:
@@ -28,7 +28,7 @@ _Avoid_: Suicide, self-atari (a different thing)
 
 **Game**:
 One contest of Go between two Players, from the moment a Challenge is accepted until Game End.
-_Avoid_: Match, session, round
+_Avoid_: Match, session
 
 **Board**:
 The square grid of lines on which a Game is played. Each place where two lines intersect is a Point.
@@ -59,8 +59,16 @@ An empty Point next to a Stone along a line. Stones of the same Color that are n
 
 ## Moves
 
+**Turn**:
+The period in which only one of the two Players may act. Black has the first Turn, and the Players alternate until Game End.
+_Avoid_: Ply
+
+**Round**:
+Black's Turn followed by White's. A Game that is scored always ends with a complete Round. If Black resigns, the Round and the Game both end there, without a Turn for White.
+_Avoid_: Move pair
+
 **Move**:
-The action a Player takes when it's their turn.
+The action a Player takes when it's their Turn.
 _Avoid_: Play
 
 **Placement**:
@@ -72,7 +80,7 @@ Removing the other Player's Stones from the Board after a Placement takes their 
 _Avoid_: Kill, eat
 
 **Pass**:
-A Move that gives the turn to the other Player without placing a Stone.
+A Move that gives the Turn to the other Player without placing a Stone.
 _Avoid_: Skip
 
 **Resignation**:
@@ -92,7 +100,7 @@ _Avoid_: Review, playback
 ## Game End
 
 **Game End**:
-The moment a Game is over: when White accepts a Dead Stone Proposal, when both Players pass consecutively after a Dispute, or when one resigns.
+The moment a Game is over: when White accepts a Dead Stone Proposal, when both Players pass in the same Round after a Dispute, or when one resigns.
 _Avoid_: Game over, finish
 
 **Dead Stone**:
@@ -100,7 +108,7 @@ A Stone that both Players agree could not escape Capture, so it is removed from 
 _Avoid_: Dead group, prisoner (a different thing)
 
 **Dead Stone Proposal**:
-A Move by which Black, after both Players have passed consecutively, identifies the White Stones they believe are dead, its candidates. Identifying a Stone identifies every Stone connected to it along lines, since they live or die together. It may identify none.
+A Move by which Black, after both Players have passed in the same Round, identifies the White Stones they believe are dead, its candidates. Identifying a Stone identifies every Stone connected to it along lines, since they live or die together. It may identify none.
 _Avoid_: Marking, scoring phase
 
 **Acceptance**:
@@ -108,11 +116,11 @@ A Move by which White agrees to a Dead Stone Proposal. Its candidates become Dea
 _Avoid_: Agreement, confirmation
 
 **Dispute**:
-A Move by which White refuses a Dead Stone Proposal. No Stones are removed and the Game continues with Black's turn. If both Players then pass consecutively, the Game ends and every Stone still on the Board counts.
+A Move by which White refuses a Dead Stone Proposal. No Stones are removed and the Game continues with Black's Turn. If both Players then pass in the same Round, the Game ends and every Stone still on the Board counts.
 _Avoid_: Rejection, counter-proposal
 
 ## Notifications
 
 **Notification**:
-A message telling a Player that it's their turn in a Game, or that the Game has ended. It can reach them when the site is closed.
+A message telling a Player that it's their Turn in a Game, or that the Game has ended. It can reach them when the site is closed.
 _Avoid_: Alert, push
