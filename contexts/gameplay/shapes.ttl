@@ -1,0 +1,10 @@
+@prefix gameplay: <https://go.swille.site/domain/gameplay#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+gameplay:OnlyWhiteMayAnswerAProposalShape a sh:NodeShape ;
+  sh:targetClass gameplay:Acceptance, gameplay:Dispute ;
+  sh:message "Only White may answer a Dead Stone Proposal" ;
+  sh:or (
+    [ sh:path gameplay:color ; sh:hasValue gameplay:White ]
+    [ sh:path gameplay:follows ; sh:class gameplay:Acceptance ]
+  ) .
