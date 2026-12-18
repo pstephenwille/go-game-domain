@@ -1,5 +1,7 @@
 # AGA rules, with dead-stone agreement
 
+Superseded by [ADR 0008](./0008-aga-dead-stone-marking-by-both-players.md).
+
 Games are played under the AGA rules with Area Scoring, including the agreement on dead stones in AGA Rules 9 and 10. Once both Players have passed consecutively, with White passing last, Black makes a Dead Stone Proposal identifying the White Stones they believe are dead. White answers with an Acceptance, which removes those Stones and ends the Game, or a Dispute, which continues the Game with Black's turn. After a Dispute there is no second proposal: as Rule 10 says, the Game ends when both Players pass consecutively again, and every Stone still on the Board counts.
 
 The proposal and its answer are Moves in the Game Record, so the score is still computed from the Game Record alone (ADR 0003), and each step gets the turn order, stale-request check, Notification and Replay that every Move has.
