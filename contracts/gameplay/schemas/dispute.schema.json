@@ -1,12 +1,12 @@
 {
   "title": "Dispute",
-  "description": "A recorded Move by which White refused the Dead Stone Proposal before it. No Stones were removed and the Game continued with Black's turn.",
+  "description": "A recorded Move by which a Player refused the other Player's candidates. No Stones were removed, even those already accepted, and the Game continued with Black's Turn.",
   "type": "object",
   "required": ["type", "moveNumber", "color"],
   "additionalProperties": false,
   "properties": {
     "type": { "const": "dispute" },
     "moveNumber": { "type": "integer", "minimum": 1 },
-    "color": { "const": "white" }
+    "color": { "$ref": "./color.schema.json" }
   }
 }

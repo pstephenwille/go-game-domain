@@ -24,7 +24,8 @@
         "dead-stone-proposal-due",
         "answer-due",
         "no-dead-stone-proposal-due",
-        "no-dead-stone-proposal",
+        "no-candidates-to-answer",
+        "candidates-not-allowed",
         "point-empty",
         "own-stone"
       ]
