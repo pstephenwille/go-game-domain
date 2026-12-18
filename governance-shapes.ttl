@@ -1,0 +1,13 @@
+@prefix governance: <https://go.swille.site/domain/governance#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+governance:NamesItsGlossaryTermShape a sh:NodeShape ;
+  sh:targetClass owl:Class ;
+  sh:property [
+    sh:path skos:prefLabel ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:message "Every class names its glossary term with exactly one skos:prefLabel"
+  ] .

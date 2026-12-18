@@ -19,6 +19,8 @@ jobs:
           node-version: 24
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - run: pnpm typecheck
+      - run: pnpm test
       - uses: pstephenwille/go-game-org-ai/actions/validate-domain@v0.4.0
       - uses: pstephenwille/go-game-org-ai/actions/check-breaking-changes@v0.4.0
         with:

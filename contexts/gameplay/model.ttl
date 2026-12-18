@@ -1,0 +1,60 @@
+@prefix gameplay: <https://go.swille.site/domain/gameplay#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<https://go.swille.site/domain/gameplay> a owl:Ontology ;
+  owl:versionIRI <https://go.swille.site/domain/0.17.1/gameplay> ;
+  rdfs:label "Gameplay" .
+
+gameplay:Game a owl:Class ;
+  skos:prefLabel "Game" .
+
+gameplay:Color a owl:Class ;
+  skos:prefLabel "Color" ;
+  owl:oneOf ( gameplay:Black gameplay:White ) .
+
+gameplay:Black a gameplay:Color ;
+  rdfs:label "Black" .
+
+gameplay:White a gameplay:Color ;
+  rdfs:label "White" .
+
+gameplay:Move a owl:Class ;
+  skos:prefLabel "Move" .
+
+gameplay:Placement a owl:Class ;
+  rdfs:subClassOf gameplay:Move ;
+  skos:prefLabel "Placement" .
+
+gameplay:Pass a owl:Class ;
+  rdfs:subClassOf gameplay:Move ;
+  skos:prefLabel "Pass" .
+
+gameplay:Resignation a owl:Class ;
+  rdfs:subClassOf gameplay:Move ;
+  skos:prefLabel "Resignation" .
+
+gameplay:DeadStoneProposal a owl:Class ;
+  rdfs:subClassOf gameplay:Move ;
+  skos:prefLabel "Dead Stone Proposal" .
+
+gameplay:Acceptance a owl:Class ;
+  rdfs:subClassOf gameplay:Move ;
+  skos:prefLabel "Acceptance" .
+
+gameplay:Dispute a owl:Class ;
+  rdfs:subClassOf gameplay:Move ;
+  skos:prefLabel "Dispute" .
+
+gameplay:color a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "color" ;
+  rdfs:comment "The Color of the Player who made the Move." ;
+  rdfs:domain gameplay:Move ;
+  rdfs:range gameplay:Color .
+
+gameplay:follows a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "follows" ;
+  rdfs:comment "The Move made just before this one in the same Game." ;
+  rdfs:domain gameplay:Move ;
+  rdfs:range gameplay:Move .
