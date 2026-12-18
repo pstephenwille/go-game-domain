@@ -1,7 +1,7 @@
 asyncapi: 3.0.0
 info:
   title: Gameplay events
-  version: 0.7.0
+  version: 0.8.0
   description: What Players are told while a game is played.
 defaultContentType: application/json
 channels:
@@ -84,31 +84,31 @@ channels:
               format: uuid
             proposal:
               $ref: ./schemas/dead-stone-proposal.schema.json
-      ProposalAccepted:
-        title: Proposal accepted
-        summary: An Acceptance was recorded, so the candidates are Dead Stones and the Game has ended.
+      CandidatesAccepted:
+        title: Candidates accepted
+        summary: An Acceptance was recorded. If it carries candidates, Black answers them; otherwise every accepted candidate is a Dead Stone and the Game has ended.
         payload:
           type: object
           required: [type, gameId, acceptance]
           additionalProperties: false
           properties:
             type:
-              const: ProposalAccepted
+              const: CandidatesAccepted
             gameId:
               type: string
               format: uuid
             acceptance:
               $ref: ./schemas/acceptance.schema.json
-      ProposalDisputed:
-        title: Proposal disputed
-        summary: A Dispute was recorded, so no Stones are removed and it is Black's turn.
+      CandidatesDisputed:
+        title: Candidates disputed
+        summary: A Dispute was recorded, so no Stones are removed and it is Black's Turn.
         payload:
           type: object
           required: [type, gameId, dispute]
           additionalProperties: false
           properties:
             type:
-              const: ProposalDisputed
+              const: CandidatesDisputed
             gameId:
               type: string
               format: uuid
@@ -148,18 +148,18 @@ operations:
       $ref: "#/channels/game"
     messages:
       - $ref: "#/channels/game/messages/DeadStonesProposed"
-  announceProposalAccepted:
+  announceCandidatesAccepted:
     action: send
     channel:
       $ref: "#/channels/game"
     messages:
-      - $ref: "#/channels/game/messages/ProposalAccepted"
-  announceProposalDisputed:
+      - $ref: "#/channels/game/messages/CandidatesAccepted"
+  announceCandidatesDisputed:
     action: send
     channel:
       $ref: "#/channels/game"
     messages:
-      - $ref: "#/channels/game/messages/ProposalDisputed"
+      - $ref: "#/channels/game/messages/CandidatesDisputed"
   sendNotification:
     action: send
     channel:

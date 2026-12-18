@@ -1,6 +1,6 @@
 {
   "title": "Next Move Request",
-  "description": "A request to pass, resign, accept or dispute.",
+  "description": "A request to pass, resign or dispute.",
   "type": "object",
   "required": ["moveNumber"],
   "additionalProperties": false,

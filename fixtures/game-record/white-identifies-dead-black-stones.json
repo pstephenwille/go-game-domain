@@ -1,0 +1,47 @@
+{
+  "gameId": "8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05",
+  "blackPlayerId": "a3e5b8d2-41c7-4f0a-8b6e-7d9c2e1f4b02",
+  "whitePlayerId": "c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03",
+  "boardSize": 9,
+  "moves": [
+    {
+      "type": "placement",
+      "moveNumber": 1,
+      "color": "black",
+      "point": { "column": 5, "row": 5 }
+    },
+    {
+      "type": "placement",
+      "moveNumber": 2,
+      "color": "white",
+      "point": { "column": 4, "row": 5 }
+    },
+    {
+      "type": "placement",
+      "moveNumber": 3,
+      "color": "black",
+      "point": { "column": 1, "row": 1 }
+    },
+    {
+      "type": "placement",
+      "moveNumber": 4,
+      "color": "white",
+      "point": { "column": 7, "row": 7 }
+    },
+    { "type": "pass", "moveNumber": 5, "color": "black" },
+    { "type": "pass", "moveNumber": 6, "color": "white" },
+    {
+      "type": "dead-stone-proposal",
+      "moveNumber": 7,
+      "color": "black",
+      "candidates": [{ "column": 4, "row": 5 }]
+    },
+    {
+      "type": "acceptance",
+      "moveNumber": 8,
+      "color": "white",
+      "candidates": [{ "column": 1, "row": 1 }]
+    },
+    { "type": "acceptance", "moveNumber": 9, "color": "black" }
+  ]
+}

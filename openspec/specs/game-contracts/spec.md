@@ -146,7 +146,7 @@ The Gameplay contract SHALL let a Player of a game submit a Placement by giving 
 - **THEN** the request is rejected as a conflict and nothing is recorded
 
 #### Scenario: Dead Stone Proposal due
-- **WHEN** Black places a stone after both Players have just passed consecutively
+- **WHEN** Black places a stone after both Players have just passed in the same Round
 - **THEN** the request is rejected as illegal (dead-stone-proposal-due)
 
 ### Requirement: Announce a placed stone
@@ -157,7 +157,7 @@ The Gameplay contract SHALL define a stone-placed event, sent to both Players co
 - **THEN** the connected opponent receives an event sufficient to draw the stone without another request
 
 ### Requirement: Propose Dead Stones
-The Gameplay contract SHALL let Black submit a Dead Stone Proposal, giving the Points of the White Stones they believe are dead, its candidates, and the move number they believe comes next, when both Players have just passed consecutively and no Dispute has been made in the Game.
+The Gameplay contract SHALL let Black submit a Dead Stone Proposal, giving the Points of the White Stones they believe are dead, its candidates, and the move number they believe comes next, when both Players have just passed in the same Round and no Dispute has been made in the Game.
 
 #### Scenario: Proposal recorded
 - **WHEN** Black, after White's Pass follows Black's Pass, identifies one Point holding a White Stone
@@ -172,7 +172,7 @@ The Gameplay contract SHALL let Black submit a Dead Stone Proposal, giving the P
 - **THEN** the request is rejected as illegal (no-dead-stone-proposal-due)
 
 #### Scenario: Proposal after a Dispute
-- **WHEN** both Players pass consecutively after a Dispute
+- **WHEN** both Players pass in the same Round after a Dispute
 - **THEN** the Game has ended and a Dead Stone Proposal is rejected as a conflict (game-ended)
 
 #### Scenario: Empty Point identified
@@ -187,38 +187,66 @@ The Gameplay contract SHALL let Black submit a Dead Stone Proposal, giving the P
 - **WHEN** a Dead Stone Proposal identifies a Point holding a Black Stone
 - **THEN** the request is rejected as illegal (own-stone)
 
-### Requirement: Answer a Dead Stone Proposal
-The Gameplay contract SHALL let White answer a Dead Stone Proposal with an Acceptance or a Dispute, giving the move number they believe comes next.
+### Requirement: Answer the other Player's candidates
+The Gameplay contract SHALL let White answer a Dead Stone Proposal with an Acceptance or a Dispute, and let White's Acceptance identify the Black Stones White believes are dead, its own candidates, which Black then answers with an Acceptance or a Dispute. Each answer gives the move number the Player believes comes next.
 
-#### Scenario: Acceptance ends the Game
-- **WHEN** White accepts the Dead Stone Proposal
-- **THEN** the response contains the recorded Acceptance, and the Game has ended with its candidates scored as Dead Stones
+#### Scenario: White's Acceptance with no candidates ends the Game
+- **WHEN** White accepts the Dead Stone Proposal and identifies no Black Stones
+- **THEN** the response contains the recorded Acceptance, and the Game has ended with the proposal's candidates scored as Dead Stones
 
-#### Scenario: Dispute continues the Game
+#### Scenario: White's Acceptance with candidates waits for Black
+- **WHEN** White accepts the Dead Stone Proposal and identifies one Point holding a Black Stone
+- **THEN** the response contains the recorded Acceptance with that Point as its candidate, and it is Black's Turn to answer
+
+#### Scenario: Black's Acceptance ends the Game
+- **WHEN** Black accepts White's candidates
+- **THEN** the response contains the recorded Acceptance, and the Game has ended with both Players' candidates scored as Dead Stones
+
+#### Scenario: White's Dispute continues the Game
 - **WHEN** White disputes the Dead Stone Proposal
-- **THEN** the response contains the recorded Dispute, no Stones are removed, and it is Black's turn
+- **THEN** the response contains the recorded Dispute, no Stones are removed, and it is Black's Turn
+
+#### Scenario: Black's Dispute continues the Game with Black's Turn
+- **WHEN** Black disputes White's candidates
+- **THEN** the response contains the recorded Dispute, no Stones are removed, including the White Stones White accepted, and it is Black's Turn again
+
+#### Scenario: Black's Acceptance carries candidates
+- **WHEN** Black accepts White's candidates and identifies Stones of their own
+- **THEN** the request is rejected as illegal (candidates-not-allowed)
+
+#### Scenario: White identifies their own Stone
+- **WHEN** White's Acceptance identifies a Point holding a White Stone
+- **THEN** the request is rejected as illegal (own-stone)
+
+#### Scenario: White identifies an empty Point or one off the Board
+- **WHEN** White's Acceptance identifies a Point that holds no Stone, or one outside the Board
+- **THEN** the request is rejected as illegal (point-empty or point-off-board)
 
 #### Scenario: Nothing to answer
-- **WHEN** White accepts or disputes while no Dead Stone Proposal awaits an answer
-- **THEN** the request is rejected as illegal (no-dead-stone-proposal)
+- **WHEN** a Player accepts or disputes while no candidates await their answer
+- **THEN** the request is rejected as illegal (no-candidates-to-answer)
 
-#### Scenario: Black answers
-- **WHEN** Black accepts or disputes a Dead Stone Proposal
+#### Scenario: Black answers their own proposal
+- **WHEN** Black accepts or disputes their own Dead Stone Proposal
 - **THEN** the request is rejected as a conflict (not-your-turn)
 
 ### Requirement: Refuse other Moves while a Dead Stone Proposal or its answer is due
 The Gameplay contract SHALL reject a Placement or Pass made when a Dead Stone Proposal or its answer is due.
 
 #### Scenario: Black passes instead of proposing
-- **WHEN** Black passes after both Players have just passed consecutively
+- **WHEN** Black passes after both Players have just passed in the same Round
 - **THEN** the request is rejected as illegal (dead-stone-proposal-due)
 
 #### Scenario: White places a Stone instead of answering
 - **WHEN** White places a Stone while a Dead Stone Proposal awaits an answer
 - **THEN** the request is rejected as illegal (answer-due)
 
+#### Scenario: Black passes instead of answering
+- **WHEN** Black passes while White's candidates await an answer
+- **THEN** the request is rejected as illegal (answer-due)
+
 #### Scenario: Resignation is still allowed
-- **WHEN** Black resigns instead of proposing, or White resigns instead of answering
+- **WHEN** Black resigns instead of proposing, or either Player resigns instead of answering
 - **THEN** the Resignation is recorded and the Game has ended
 
 ### Requirement: Announce the Dead Stone agreement
@@ -246,6 +274,14 @@ The Gameplay contract SHALL define the Game Record as the Player for each color,
 #### Scenario: Agreed Dead Stones
 - **WHEN** a Game ended by an Acceptance
 - **THEN** its record holds the Dead Stone Proposal whose candidates are the Dead Stones, followed by the Acceptance
+
+#### Scenario: Both Players' Dead Stones
+- **WHEN** a Game ended by Black's Acceptance of White's candidates
+- **THEN** its record holds the Dead Stone Proposal, White's Acceptance carrying White's candidates, and Black's Acceptance, and both sets of candidates are the Dead Stones
+
+#### Scenario: Black's Acceptance with candidates
+- **WHEN** a Game Record holds an Acceptance by Black that carries candidates
+- **THEN** it does not match its schema
 
 ### Requirement: Identify a Point
 Every contract SHALL identify a Point by column and row, each counted from 1 starting at the board's top-left corner as both Players see it.

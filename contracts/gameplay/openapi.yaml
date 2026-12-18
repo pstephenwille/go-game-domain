@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Gameplay
-  version: 0.12.0
+  version: 0.13.0
   description: Play a game of Go.
 security:
   - identityToken: []
@@ -165,7 +165,7 @@ paths:
     post:
       operationId: proposeDeadStones
       summary: Propose Dead Stones
-      description: Black's Move once both Players have passed consecutively, with White passing last. Not allowed after a Dispute.
+      description: Black's Move once both Players have passed in the same Round. Not allowed after a Dispute.
       requestBody:
         required: true
         content:
@@ -207,7 +207,7 @@ paths:
         "409":
           $ref: "#/components/responses/NotNextMove"
         "422":
-          description: No Dead Stone Proposal is due (no-dead-stone-proposal-due), White must answer one (answer-due), or a candidate is off the Board (point-off-board), holds no Stone (point-empty) or holds a Black Stone (own-stone)
+          description: No Dead Stone Proposal is due (no-dead-stone-proposal-due), candidates await an answer (answer-due), or a candidate is off the Board (point-off-board), holds no Stone (point-empty) or holds a Black Stone (own-stone)
           content:
             application/problem+json:
               schema:
@@ -217,17 +217,30 @@ paths:
       - $ref: "#/components/parameters/gameId"
     post:
       operationId: acceptDeadStones
-      summary: Accept the Dead Stone Proposal
-      description: White's answer that makes the proposal's candidates Dead Stones and ends the Game.
+      summary: Accept the other Player's candidates
+      description: A Player's answer that agrees to the other Player's candidates. White's Acceptance of a Dead Stone Proposal may identify Black Stones as its own candidates, for Black to answer. When no candidates are left unanswered, every accepted candidate becomes a Dead Stone and the Game ends.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: ./schemas/next-move-request.schema.json
+              type: object
+              required: [moveNumber]
+              additionalProperties: false
+              properties:
+                moveNumber:
+                  description: The move number the Player believes comes next, so a repeated request records nothing twice.
+                  type: integer
+                  minimum: 1
+                candidates:
+                  description: Only when White accepts a Dead Stone Proposal. The Points of the Black Stones White believes are dead. Identifying one Stone identifies every Stone connected to it.
+                  type: array
+                  uniqueItems: true
+                  items:
+                    $ref: ./schemas/point.schema.json
       responses:
         "201":
-          description: The Acceptance was recorded, and the Game has ended
+          description: The Acceptance was recorded. The Game has ended unless it carries candidates for Black to answer
           content:
             application/json:
               schema:
@@ -247,7 +260,7 @@ paths:
         "409":
           $ref: "#/components/responses/NotNextMove"
         "422":
-          description: No Dead Stone Proposal awaits an answer (no-dead-stone-proposal)
+          description: No candidates await an answer (no-candidates-to-answer), Black's Acceptance carries candidates (candidates-not-allowed), or a candidate is off the Board (point-off-board), holds no Stone (point-empty) or holds a White Stone (own-stone)
           content:
             application/problem+json:
               schema:
@@ -257,8 +270,8 @@ paths:
       - $ref: "#/components/parameters/gameId"
     post:
       operationId: disputeDeadStones
-      summary: Dispute the Dead Stone Proposal
-      description: White's answer that removes no Stones and continues the Game with Black's turn. The next two consecutive Passes then end the Game, and every Stone still on the Board counts.
+      summary: Dispute the other Player's candidates
+      description: A Player's answer that removes no Stones, even those already accepted, and continues the Game with Black's Turn. Both Players passing in the same Round then ends the Game, and every Stone still on the Board counts.
       requestBody:
         required: true
         content:
@@ -287,7 +300,7 @@ paths:
         "409":
           $ref: "#/components/responses/NotNextMove"
         "422":
-          description: No Dead Stone Proposal awaits an answer (no-dead-stone-proposal)
+          description: No candidates await an answer (no-candidates-to-answer)
           content:
             application/problem+json:
               schema:
