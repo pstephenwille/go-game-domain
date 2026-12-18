@@ -60,11 +60,11 @@ An empty Point next to a Stone along a line. Stones of the same Color that are n
 ## Moves
 
 **Turn**:
-The period in which only one of the two Players may act. Black has the first Turn, and the Players alternate until Game End.
+The period in which only one of the two Players may act. Black has the first Turn, and the Players alternate until Game End, except that a Dispute by Black is followed by another Turn for Black.
 _Avoid_: Ply
 
 **Round**:
-Black's Turn followed by White's. A Game that is scored always ends with a complete Round. If Black resigns, the Round and the Game both end there, without a Turn for White.
+Black's Turn followed by White's. If Black resigns, or answers White's candidates, the Round ends there, without a Turn for White.
 _Avoid_: Move pair
 
 **Move**:
@@ -100,7 +100,7 @@ _Avoid_: Review, playback
 ## Game End
 
 **Game End**:
-The moment a Game is over: when White accepts a Dead Stone Proposal, when both Players pass in the same Round after a Dispute, or when one resigns.
+The moment a Game is over: when a Player accepts the last candidates left unanswered, when both Players pass in the same Round after a Dispute, or when one resigns.
 _Avoid_: Game over, finish
 
 **Dead Stone**:
@@ -112,11 +112,11 @@ A Move by which Black, after both Players have passed in the same Round, identif
 _Avoid_: Marking, scoring phase
 
 **Acceptance**:
-A Move by which White agrees to a Dead Stone Proposal. Its candidates become Dead Stones, and the Game ends.
+A Move by which a Player agrees to the other Player's candidates. White's Acceptance of a Dead Stone Proposal may identify Black Stones they believe are dead, its own candidates, for Black to answer. When no candidates are left unanswered, every accepted candidate becomes a Dead Stone and the Game ends.
 _Avoid_: Agreement, confirmation
 
 **Dispute**:
-A Move by which White refuses a Dead Stone Proposal. No Stones are removed and the Game continues with Black's Turn. If both Players then pass in the same Round, the Game ends and every Stone still on the Board counts.
+A Move by which a Player refuses the other Player's candidates. No Stones are removed, even those already accepted, and the Game continues with Black's Turn. If both Players then pass in the same Round, the Game ends and every Stone still on the Board counts.
 _Avoid_: Rejection, counter-proposal
 
 ## Notifications
