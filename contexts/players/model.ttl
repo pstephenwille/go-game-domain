@@ -1,4 +1,6 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix gameplay: <https://go.swille.site/domain/gameplay#> .
+@prefix governance: <https://go.swille.site/domain/governance#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix players: <https://go.swille.site/domain/players#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -6,9 +8,8 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://go.swille.site/domain/players> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.17.2/players> ;
-  rdfs:label "Players" ;
-  owl:imports <https://go.swille.site/domain/0.17.2/gameplay> .
+  owl:versionIRI <https://go.swille.site/domain/0.17.3/players> ;
+  rdfs:label "Players" .
 
 players:Player a owl:Class ;
   skos:prefLabel "Player" .
@@ -37,11 +38,12 @@ players:acceptedBy a owl:ObjectProperty, owl:FunctionalProperty ;
   rdfs:domain players:Challenge ;
   rdfs:range players:Player .
 
-players:startsGame a owl:ObjectProperty, owl:FunctionalProperty ;
+players:startsGame a owl:ObjectProperty ;
   rdfs:label "starts Game" ;
-  rdfs:comment "The Game that accepting the Challenge started." ;
-  rdfs:domain players:Challenge ;
-  rdfs:range gameplay:Game .
+  rdfs:comment "Replaced by Gameplay's started by, so that Players imports nothing from Gameplay." ;
+  owl:deprecated true ;
+  dcterms:isReplacedBy gameplay:startedBy ;
+  governance:deprecatedIn "0.17.3" .
 
 players:Cancellation a owl:Class ;
   skos:prefLabel "Cancellation" .

@@ -19,9 +19,17 @@ const DECLARED_CLASSES = `
 `;
 
 const PROPERTY_ALIGNMENTS = `
+  PREFIX owl: <http://www.w3.org/2002/07/owl#>
   PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-  SELECT ?moduleProperty ?upperProperty
-  WHERE { ?moduleProperty rdfs:subPropertyOf ?upperProperty }
+  SELECT ?moduleProperty ?relation ?upperProperty WHERE {
+    {
+      ?moduleProperty rdfs:subPropertyOf ?upperProperty .
+      BIND ("subPropertyOf" AS ?relation)
+    } UNION {
+      ?moduleProperty owl:inverseOf ?upperProperty .
+      BIND ("inverseOf" AS ?relation)
+    }
+  }
   ORDER BY ?moduleProperty
 `;
 
@@ -54,6 +62,7 @@ export interface CoreAlignment {
 
 export interface CorePropertyAlignment {
   moduleProperty: string;
+  relation: "subPropertyOf" | "inverseOf";
   upperProperty: string;
 }
 
@@ -125,6 +134,8 @@ export function readCorePropertyAlignments(
   const bindings = loadTurtle(core).query(PROPERTY_ALIGNMENTS) as Binding[];
   return bindings.map((binding) => ({
     moduleProperty: binding.get("moduleProperty").value,
+    relation: binding.get("relation")
+      .value as CorePropertyAlignment["relation"],
     upperProperty: binding.get("upperProperty").value,
   }));
 }

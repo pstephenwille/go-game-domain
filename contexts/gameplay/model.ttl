@@ -1,14 +1,67 @@
 @prefix gameplay: <https://go.swille.site/domain/gameplay#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix players: <https://go.swille.site/domain/players#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://go.swille.site/domain/gameplay> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.17.2/gameplay> ;
-  rdfs:label "Gameplay" .
+  owl:versionIRI <https://go.swille.site/domain/0.17.3/gameplay> ;
+  rdfs:label "Gameplay" ;
+  owl:imports <https://go.swille.site/domain/0.17.3/players> .
 
 gameplay:Game a owl:Class ;
   skos:prefLabel "Game" .
+
+gameplay:startedBy a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ;
+  rdfs:label "started by" ;
+  rdfs:comment "The Challenge whose acceptance started the Game." ;
+  rdfs:domain gameplay:Game ;
+  rdfs:range players:Challenge .
+
+gameplay:blackPlayer a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "Black Player" ;
+  rdfs:comment "The Player who plays Black in the Game." ;
+  rdfs:domain gameplay:Game ;
+  rdfs:range players:Player .
+
+gameplay:whitePlayer a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "White Player" ;
+  rdfs:comment "The Player who plays White in the Game." ;
+  rdfs:domain gameplay:Game ;
+  rdfs:range players:Player .
+
+gameplay:endedBy a owl:ObjectProperty, owl:FunctionalProperty ;
+  skos:prefLabel "Game End" ;
+  rdfs:domain gameplay:Game ;
+  rdfs:range gameplay:Move .
+
+gameplay:Round a owl:Class ;
+  skos:prefLabel "Round" .
+
+gameplay:roundOfGame a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "Round of Game" ;
+  rdfs:comment "The Game the Round is part of." ;
+  rdfs:domain gameplay:Round ;
+  rdfs:range gameplay:Game .
+
+gameplay:Turn a owl:Class ;
+  skos:prefLabel "Turn" .
+
+gameplay:turnOfRound a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "Turn of Round" ;
+  rdfs:comment "The Round the Turn is part of." ;
+  rdfs:domain gameplay:Turn ;
+  rdfs:range gameplay:Round .
+
+gameplay:GameRecord a owl:Class ;
+  skos:prefLabel "Game Record" .
+
+gameplay:recordOf a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ;
+  rdfs:label "record of" ;
+  rdfs:comment "The Game the Game Record describes." ;
+  rdfs:domain gameplay:GameRecord ;
+  rdfs:range gameplay:Game .
 
 gameplay:Color a owl:Class ;
   skos:prefLabel "Color" ;
@@ -58,3 +111,15 @@ gameplay:follows a owl:ObjectProperty, owl:FunctionalProperty ;
   rdfs:comment "The Move made just before this one in the same Game." ;
   rdfs:domain gameplay:Move ;
   rdfs:range gameplay:Move .
+
+gameplay:madeInTurn a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ;
+  rdfs:label "made in Turn" ;
+  rdfs:comment "The Turn in which the Player made the Move." ;
+  rdfs:domain gameplay:Move ;
+  rdfs:range gameplay:Turn .
+
+gameplay:moveNumber a owl:DatatypeProperty, owl:FunctionalProperty ;
+  rdfs:label "move number" ;
+  rdfs:comment "The Move's position in the Game, counted from 1." ;
+  rdfs:domain gameplay:Move ;
+  rdfs:range xsd:integer .

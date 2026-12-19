@@ -8,3 +8,119 @@ gameplay:OnlyWhiteMayAnswerAProposalShape a sh:NodeShape ;
     [ sh:path gameplay:color ; sh:hasValue gameplay:White ]
     [ sh:path gameplay:follows ; sh:class gameplay:Acceptance ]
   ) .
+
+gameplay:TurnShape a sh:NodeShape ;
+  sh:targetClass gameplay:Turn ;
+  sh:property [
+    sh:path [ sh:inversePath gameplay:madeInTurn ] ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:message "A Turn holds exactly one Move"
+  ] .
+
+gameplay:RoundStartShape a sh:NodeShape ;
+  sh:targetClass gameplay:Round ;
+  sh:sparql [
+    sh:message "A Round starts with Black's Turn and has at most one Turn for White" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        {
+          $this a gameplay:Round .
+          FILTER NOT EXISTS {
+            ?blackMove gameplay:madeInTurn/gameplay:turnOfRound $this ;
+              gameplay:color gameplay:Black .
+          }
+        } UNION {
+          ?firstMove gameplay:madeInTurn/gameplay:turnOfRound $this ;
+            gameplay:color ?color .
+          ?secondMove gameplay:madeInTurn/gameplay:turnOfRound $this ;
+            gameplay:color ?color .
+          FILTER (?firstMove != ?secondMove)
+        } UNION {
+          ?whiteMove gameplay:madeInTurn/gameplay:turnOfRound $this ;
+            gameplay:color gameplay:White .
+          FILTER NOT EXISTS {
+            ?whiteMove gameplay:follows ?blackMove .
+            ?blackMove gameplay:madeInTurn/gameplay:turnOfRound $this ;
+              gameplay:color gameplay:Black .
+          }
+        }
+      }
+    """
+  ] .
+
+gameplay:RoundEndShape a sh:NodeShape ;
+  sh:targetClass gameplay:Round ;
+  sh:sparql [
+    sh:message "A Round ends at Black's Turn when Black resigns or answers White's candidates" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        ?whiteMove gameplay:madeInTurn/gameplay:turnOfRound $this ;
+          gameplay:color gameplay:White .
+        ?blackMove gameplay:madeInTurn/gameplay:turnOfRound $this ;
+          gameplay:color gameplay:Black .
+        {
+          ?blackMove a gameplay:Resignation .
+        } UNION {
+          VALUES ?answer { gameplay:Acceptance gameplay:Dispute }
+          ?blackMove a ?answer ; gameplay:follows ?whitesAcceptance .
+          ?whitesAcceptance a gameplay:Acceptance .
+        }
+      }
+    """
+  ] .
+
+gameplay:MoveNumberShape a sh:NodeShape ;
+  sh:targetClass gameplay:Move ;
+  sh:sparql [
+    sh:message "Move numbers in a Game run 1, 2, 3 and so on, without gaps or repeats" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT $this WHERE {
+        $this gameplay:moveNumber ?moveNumber .
+        OPTIONAL { $this gameplay:follows/gameplay:moveNumber ?previousNumber }
+        FILTER (
+          (!BOUND(?previousNumber) && ?moveNumber != 1) ||
+          (BOUND(?previousNumber) && ?moveNumber != ?previousNumber + 1)
+        )
+      }
+    """
+  ] .
+
+gameplay:GameShape a sh:NodeShape ;
+  sh:targetClass gameplay:Game ;
+  sh:property [
+    sh:path gameplay:blackPlayer ;
+    sh:disjoint gameplay:whitePlayer ;
+    sh:message "A Game is played by two different Players"
+  ] ;
+  sh:property [
+    sh:path gameplay:endedBy ;
+    sh:or (
+      [ sh:class gameplay:Resignation ]
+      [ sh:class gameplay:Acceptance ]
+      [ sh:class gameplay:Pass ]
+    ) ;
+    sh:message "A Game ends only with a Resignation, an Acceptance or a Pass"
+  ] ;
+  sh:sparql [
+    sh:message "A Game's Players have the Colors its Challenge's Color Assignment gave them" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      PREFIX players: <https://go.swille.site/domain/players#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:startedBy ?challenge .
+        ?colorAssignment players:assignsColorsFor ?challenge .
+        {
+          $this gameplay:blackPlayer ?gamesPlayer .
+          ?colorAssignment players:assignsBlackTo ?assignedPlayer .
+        } UNION {
+          $this gameplay:whitePlayer ?gamesPlayer .
+          ?colorAssignment players:assignsWhiteTo ?assignedPlayer .
+        }
+        FILTER (?gamesPlayer != ?assignedPlayer)
+      }
+    """
+  ] .

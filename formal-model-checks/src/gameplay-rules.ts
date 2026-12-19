@@ -4,12 +4,13 @@ import { type GameRecord, writeGameRecordAsTurtle } from "./game-record.ts";
 import { findRuleViolations } from "./shacl.ts";
 
 const GAME_RECORD_FIXTURES = "fixtures/game-record";
-const MOVE_NUMBER_IN_IDENTIFIER = /#move-(\d+)$/;
+const PART_OF_GAME = /#(\w+)-(\d+)$/;
 
-function moveNumberIn(moveIdentifier: string) {
-  const match = MOVE_NUMBER_IN_IDENTIFIER.exec(moveIdentifier);
-  if (!match) throw new Error(`Not a Move in a Game Record: ${moveIdentifier}`);
-  return Number(match[1]);
+function namePartOfGame(identifier: string) {
+  const match = PART_OF_GAME.exec(identifier);
+  if (!match) return "game";
+  const [, kindOfPart, position] = match;
+  return `${kindOfPart} ${position}`;
 }
 
 export function readPublishedGameRecords() {
@@ -27,16 +28,29 @@ export function readPublishedGameRecords() {
     }));
 }
 
-export async function findMovesBreakingGameplayRules(gameRecord: GameRecord) {
-  const violations = await findRuleViolations(
-    loadTurtle(readDomainFile("contexts/gameplay/shapes.ttl")),
-    loadTurtle(
-      readDomainFile("contexts/gameplay/model.ttl"),
-      writeGameRecordAsTurtle(gameRecord),
-    ),
+/**
+ * shacl-engine finds the subclasses of a targeted class in the shapes graph,
+ * not the data graph as SHACL specifies, so the models are loaded into both.
+ */
+export function findStatementsBreakingGameplayRules(gameplayData: string) {
+  const models = [
+    readDomainFile("contexts/players/model.ttl"),
+    readDomainFile("contexts/gameplay/model.ttl"),
+  ];
+  return findRuleViolations(
+    loadTurtle(readDomainFile("contexts/gameplay/shapes.ttl"), ...models),
+    loadTurtle(...models, gameplayData),
+  );
+}
+
+export async function findPartsOfGameBreakingGameplayRules(
+  gameRecord: GameRecord,
+) {
+  const violations = await findStatementsBreakingGameplayRules(
+    writeGameRecordAsTurtle(gameRecord),
   );
   return violations.map((violation) => ({
-    moveNumber: moveNumberIn(violation.focus),
+    part: namePartOfGame(violation.focus),
     rule: violation.rule,
   }));
 }

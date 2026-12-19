@@ -16,6 +16,8 @@ export interface RecordedMove {
 
 export interface GameRecord {
   gameId: string;
+  blackPlayerId: string;
+  whitePlayerId: string;
   moves: RecordedMove[];
 }
 
@@ -33,22 +35,55 @@ const COLOR: Record<Color, string> = {
   white: "gameplay:White",
 };
 
-export function moveIdentifier(gameId: string, moveNumber: number) {
-  return `urn:uuid:${gameId}#move-${moveNumber}`;
+/**
+ * Every Round starts with Black's Turn. After Black resigns or answers White's
+ * candidates the Round ends without a Turn for White, so Rounds can't be
+ * counted from move numbers.
+ */
+function roundNumbersOf(moves: RecordedMove[]) {
+  let roundNumber = 0;
+  return moves.map((recordedMove) => {
+    if (recordedMove.color === "black") roundNumber += 1;
+    return roundNumber;
+  });
 }
 
-export function writeGameRecordAsTurtle({ gameId, moves }: GameRecord) {
-  const statements = moves.map((move, index) => {
-    const previousMove = moves[index - 1];
-    const follows = previousMove
-      ? `gameplay:follows <${moveIdentifier(gameId, previousMove.moveNumber)}> ;`
-      : "";
-    return `<${moveIdentifier(gameId, move.moveNumber)}> a ${KIND_OF_MOVE[move.type]} ;
+function writeMove(
+  gameId: string,
+  recordedMove: RecordedMove,
+  position: number,
+  roundNumber: number,
+) {
+  const game = `urn:uuid:${gameId}`;
+  const follows =
+    position > 1 ? `gameplay:follows <${game}#move-${position - 1}> ;` : "";
+  return `
+    <${game}#move-${position}> a ${KIND_OF_MOVE[recordedMove.type]} ;
       ${follows}
-      gameplay:color ${COLOR[move.color]} .`;
-  });
+      gameplay:moveNumber ${recordedMove.moveNumber} ;
+      gameplay:color ${COLOR[recordedMove.color]} ;
+      gameplay:madeInTurn <${game}#turn-${position}> .
+    <${game}#turn-${position}> a gameplay:Turn ;
+      gameplay:turnOfRound <${game}#round-${roundNumber}> .
+    <${game}#round-${roundNumber}> a gameplay:Round ;
+      gameplay:roundOfGame <${game}> .`;
+}
+
+export function writeGameRecordAsTurtle(gameRecord: GameRecord) {
+  const { gameId, blackPlayerId, whitePlayerId, moves } = gameRecord;
+  const game = `urn:uuid:${gameId}`;
+  const roundNumbers = roundNumbersOf(moves);
   return [
     "@prefix gameplay: <https://go.swille.site/domain/gameplay#> .",
-    ...statements,
+    "@prefix players: <https://go.swille.site/domain/players#> .",
+    `<${game}> a gameplay:Game ;
+      gameplay:blackPlayer <urn:uuid:${blackPlayerId}> ;
+      gameplay:whitePlayer <urn:uuid:${whitePlayerId}> .`,
+    `<urn:uuid:${blackPlayerId}> a players:Player .`,
+    `<urn:uuid:${whitePlayerId}> a players:Player .`,
+    `<${game}#record> a gameplay:GameRecord ; gameplay:recordOf <${game}> .`,
+    ...moves.map((recordedMove, index) =>
+      writeMove(gameId, recordedMove, index + 1, roundNumbers[index]),
+    ),
   ].join("\n");
 }

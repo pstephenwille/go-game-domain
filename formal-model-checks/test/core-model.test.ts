@@ -68,6 +68,36 @@ describe("A property alignment in the core of the formal model", () => {
       );
     });
 
+    it("can be the inverse of a property gist defines", () => {
+      const core = `${PREFIXES}
+        players:namedPlayer owl:inverseOf gist:name .`;
+      const moduleWithInverse = `${PREFIXES}
+        players:namedPlayer a owl:ObjectProperty .`;
+
+      assert.deepEqual(
+        findPropertyAlignmentsToUnknownProperties(core, [
+          moduleWithInverse,
+          upperOntology,
+        ]),
+        [],
+      );
+    });
+
+    it("can't be the inverse of a property gist doesn't define", () => {
+      const core = `${PREFIXES}
+        players:namedPlayer owl:inverseOf gist:nickname .`;
+      const moduleWithInverse = `${PREFIXES}
+        players:namedPlayer a owl:ObjectProperty .`;
+
+      assert.deepEqual(
+        findPropertyAlignmentsToUnknownProperties(core, [
+          moduleWithInverse,
+          upperOntology,
+        ]),
+        ["https://w3id.org/semanticarts/ns/ontology/gist/nickname"],
+      );
+    });
+
     it("can't be under a property gist doesn't define", () => {
       const core = `${PREFIXES} players:playerName rdfs:subPropertyOf gist:nickname .`;
 
@@ -131,7 +161,19 @@ describe("The published core of the formal model", () => {
         upperClass: "https://w3id.org/semanticarts/ns/ontology/gist/Event",
       },
       {
+        moduleClass: "https://go.swille.site/domain/gameplay#GameRecord",
+        upperClass: "https://w3id.org/semanticarts/ns/ontology/gist/Content",
+      },
+      {
         moduleClass: "https://go.swille.site/domain/gameplay#Move",
+        upperClass: "https://w3id.org/semanticarts/ns/ontology/gist/Event",
+      },
+      {
+        moduleClass: "https://go.swille.site/domain/gameplay#Round",
+        upperClass: "https://w3id.org/semanticarts/ns/ontology/gist/Event",
+      },
+      {
+        moduleClass: "https://go.swille.site/domain/gameplay#Turn",
         upperClass: "https://w3id.org/semanticarts/ns/ontology/gist/Event",
       },
       {
@@ -153,10 +195,59 @@ describe("The published core of the formal model", () => {
     ]);
   });
 
-  it("places Player Name under gist's name", () => {
+  it("places properties under, or as the inverse of, the gist properties they specialize", () => {
     assert.deepEqual(readCorePropertyAlignments(), [
       {
+        moduleProperty: "https://go.swille.site/domain/gameplay#blackPlayer",
+        relation: "subPropertyOf",
+        upperProperty:
+          "https://w3id.org/semanticarts/ns/ontology/gist/hasParty",
+      },
+      {
+        moduleProperty: "https://go.swille.site/domain/gameplay#follows",
+        relation: "inverseOf",
+        upperProperty:
+          "https://w3id.org/semanticarts/ns/ontology/gist/precedesDirectly",
+      },
+      {
+        moduleProperty: "https://go.swille.site/domain/gameplay#madeInTurn",
+        relation: "subPropertyOf",
+        upperProperty:
+          "https://w3id.org/semanticarts/ns/ontology/gist/isPartOf",
+      },
+      {
+        moduleProperty: "https://go.swille.site/domain/gameplay#moveNumber",
+        relation: "subPropertyOf",
+        upperProperty:
+          "https://w3id.org/semanticarts/ns/ontology/gist/sequence",
+      },
+      {
+        moduleProperty: "https://go.swille.site/domain/gameplay#roundOfGame",
+        relation: "subPropertyOf",
+        upperProperty:
+          "https://w3id.org/semanticarts/ns/ontology/gist/isPartOf",
+      },
+      {
+        moduleProperty: "https://go.swille.site/domain/gameplay#turnOfRound",
+        relation: "subPropertyOf",
+        upperProperty:
+          "https://w3id.org/semanticarts/ns/ontology/gist/isPartOf",
+      },
+      {
+        moduleProperty: "https://go.swille.site/domain/gameplay#whitePlayer",
+        relation: "subPropertyOf",
+        upperProperty:
+          "https://w3id.org/semanticarts/ns/ontology/gist/hasParty",
+      },
+      {
+        moduleProperty: "https://go.swille.site/domain/players#createdBy",
+        relation: "subPropertyOf",
+        upperProperty:
+          "https://w3id.org/semanticarts/ns/ontology/gist/hasParty",
+      },
+      {
         moduleProperty: "https://go.swille.site/domain/players#playerName",
+        relation: "subPropertyOf",
         upperProperty: "https://w3id.org/semanticarts/ns/ontology/gist/name",
       },
     ]);
