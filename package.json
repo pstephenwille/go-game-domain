@@ -1,6 +1,6 @@
 {
   "name": "@pstephenwille/go-game-domain",
-  "version": "0.17.1",
+  "version": "0.17.2",
   "description": "Glossaries, decisions, contracts and example records for the Go game",
   "license": "UNLICENSED",
   "repository": {
@@ -28,12 +28,13 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
+    "@rdfjs/data-model": "^2.1.2",
     "@rdfjs/dataset": "^2.0.3",
     "@rdfjs/types": "^2.0.1",
     "@types/node": "^26.6.12",
     "@types/rdfjs__dataset": "^2.0.7",
     "oxigraph": "^0.5.14",
-    "rdf-validate-shacl": "^0.7.0",
+    "shacl-engine": "^1.1.6",
     "typescript": "^7.0.2"
   },
   "packageManager": "pnpm@12.11.2",

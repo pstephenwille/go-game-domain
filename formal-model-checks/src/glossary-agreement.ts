@@ -1,13 +1,16 @@
 import { loadTurtle } from "./formal-model.ts";
 import { type GlossaryTerm, parseGlossaryTerms } from "./glossary.ts";
 
-const CLASS_LABELS = `
+const MODELED_TERM_LABELS = `
   PREFIX owl: <http://www.w3.org/2002/07/owl#>
   PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
-  SELECT ?label WHERE { ?class a owl:Class ; skos:prefLabel ?label }
+  SELECT ?label WHERE {
+    VALUES ?kind { owl:Class owl:ObjectProperty owl:DatatypeProperty }
+    ?modeledTerm a ?kind ; skos:prefLabel ?label
+  }
 `;
 
-export interface ClassDisagreement {
+export interface ModeledTermDisagreement {
   label: string;
   problem: string;
 }
@@ -16,9 +19,9 @@ interface LabelBinding {
   get(variable: "label"): { value: string };
 }
 
-function readClassLabels(moduleTurtle: string) {
+function readModeledTermLabels(moduleTurtle: string) {
   const bindings = loadTurtle(moduleTurtle).query(
-    CLASS_LABELS,
+    MODELED_TERM_LABELS,
   ) as LabelBinding[];
   return bindings.map((binding) => binding.get("label").value);
 }
@@ -33,7 +36,7 @@ function isAvoidedFor(label: string) {
 function describeDisagreement(
   label: string,
   terms: GlossaryTerm[],
-): ClassDisagreement | undefined {
+): ModeledTermDisagreement | undefined {
   const avoidedTerm = terms.find(isAvoidedFor(label));
   if (avoidedTerm) {
     return {
@@ -46,19 +49,19 @@ function describeDisagreement(
   return { label, problem: "names no term in the glossary" };
 }
 
-export function findClassesDisagreeingWithGlossary(
+export function findModeledTermsDisagreeingWithGlossary(
   glossary: string,
   moduleTurtle: string,
 ) {
   const terms = parseGlossaryTerms(glossary);
-  return readClassLabels(moduleTurtle).flatMap(
+  return readModeledTermLabels(moduleTurtle).flatMap(
     (label) => describeDisagreement(label, terms) ?? [],
   );
 }
 
-export function findTermsWithoutAClass(glossary: string, moduleTurtle: string) {
-  const classLabels = new Set(readClassLabels(moduleTurtle));
+export function findTermsNotModeled(glossary: string, moduleTurtle: string) {
+  const modeledTermLabels = new Set(readModeledTermLabels(moduleTurtle));
   return parseGlossaryTerms(glossary)
     .map((term) => term.name)
-    .filter((name) => !classLabels.has(name));
+    .filter((name) => !modeledTermLabels.has(name));
 }

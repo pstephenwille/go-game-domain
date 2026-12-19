@@ -11,3 +11,11 @@ governance:NamesItsGlossaryTermShape a sh:NodeShape ;
     sh:maxCount 1 ;
     sh:message "Every class names its glossary term with exactly one skos:prefLabel"
   ] .
+
+governance:NamesAtMostOneGlossaryTermShape a sh:NodeShape ;
+  sh:targetClass owl:ObjectProperty, owl:DatatypeProperty ;
+  sh:property [
+    sh:path skos:prefLabel ;
+    sh:maxCount 1 ;
+    sh:message "A property names at most one glossary term with skos:prefLabel"
+  ] .

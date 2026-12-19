@@ -18,6 +18,31 @@ const DECLARED_CLASSES = `
   SELECT ?class WHERE { ?class a owl:Class }
 `;
 
+const PROPERTY_ALIGNMENTS = `
+  PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+  SELECT ?moduleProperty ?upperProperty
+  WHERE { ?moduleProperty rdfs:subPropertyOf ?upperProperty }
+  ORDER BY ?moduleProperty
+`;
+
+const DECLARED_PROPERTIES = `
+  PREFIX owl: <http://www.w3.org/2002/07/owl#>
+  SELECT ?property WHERE {
+    VALUES ?kind { owl:ObjectProperty owl:DatatypeProperty }
+    ?property a ?kind
+  }
+`;
+
+const TOP_LEVEL_CLASSES = `
+  PREFIX owl: <http://www.w3.org/2002/07/owl#>
+  PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+  SELECT ?class WHERE {
+    ?class a owl:Class .
+    FILTER NOT EXISTS { ?class rdfs:subClassOf ?parent }
+  }
+  ORDER BY ?class
+`;
+
 interface Binding {
   get(variable: string): { value: string };
 }
@@ -27,15 +52,17 @@ export interface CoreAlignment {
   upperClass: string;
 }
 
+export interface CorePropertyAlignment {
+  moduleProperty: string;
+  upperProperty: string;
+}
+
 function readPublishedCore() {
   return readDomainFile("core-model.ttl");
 }
 
-function readPublishedClassSources() {
-  return [
-    ...readContextModules().map((contextModule) => contextModule.turtle),
-    readDomainFile(VENDORED_GIST),
-  ];
+function readPublishedTermSources() {
+  return [...readPublishedModules(), readDomainFile(VENDORED_GIST)];
 }
 
 export function readCoreAlignments(
@@ -57,7 +84,7 @@ function readDeclaredClasses(classSources: string[]) {
 
 export function findAlignmentsToUnknownClasses(
   core = readPublishedCore(),
-  classSources = readPublishedClassSources(),
+  classSources = readPublishedTermSources(),
 ) {
   const declaredClasses = readDeclaredClasses(classSources);
   const namedClasses = readCoreAlignments(core).flatMap((alignment) => [
@@ -66,5 +93,58 @@ export function findAlignmentsToUnknownClasses(
   ]);
   return [...new Set(namedClasses)].filter(
     (namedClass) => !declaredClasses.has(namedClass),
+  );
+}
+
+function readPublishedModules() {
+  return readContextModules().map((contextModule) => contextModule.turtle);
+}
+
+function readTopLevelClasses(moduleTurtle: string) {
+  const bindings = loadTurtle(moduleTurtle).query(
+    TOP_LEVEL_CLASSES,
+  ) as Binding[];
+  return bindings.map((binding) => binding.get("class").value);
+}
+
+export function findTopLevelClassesWithoutUpperClass(
+  core = readPublishedCore(),
+  modules = readPublishedModules(),
+) {
+  const alignedClasses = new Set(
+    readCoreAlignments(core).map((alignment) => alignment.moduleClass),
+  );
+  return modules
+    .flatMap(readTopLevelClasses)
+    .filter((topLevelClass) => !alignedClasses.has(topLevelClass));
+}
+
+export function readCorePropertyAlignments(
+  core = readPublishedCore(),
+): CorePropertyAlignment[] {
+  const bindings = loadTurtle(core).query(PROPERTY_ALIGNMENTS) as Binding[];
+  return bindings.map((binding) => ({
+    moduleProperty: binding.get("moduleProperty").value,
+    upperProperty: binding.get("upperProperty").value,
+  }));
+}
+
+function readDeclaredProperties(propertySources: string[]) {
+  const bindings = loadTurtle(...propertySources).query(
+    DECLARED_PROPERTIES,
+  ) as Binding[];
+  return new Set(bindings.map((binding) => binding.get("property").value));
+}
+
+export function findPropertyAlignmentsToUnknownProperties(
+  core = readPublishedCore(),
+  propertySources = readPublishedTermSources(),
+) {
+  const declaredProperties = readDeclaredProperties(propertySources);
+  const namedProperties = readCorePropertyAlignments(core).flatMap(
+    (alignment) => [alignment.moduleProperty, alignment.upperProperty],
+  );
+  return [...new Set(namedProperties)].filter(
+    (namedProperty) => !declaredProperties.has(namedProperty),
   );
 }
