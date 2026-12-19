@@ -79,6 +79,53 @@ describe("A property in a context's module of the formal model", () => {
   });
 });
 
+describe("A term of the formal model that has been deprecated", () => {
+  const DEPRECATION_PREFIXES = `${PREFIXES}
+    @prefix dcterms: <http://purl.org/dc/terms/> .
+    @prefix governance: <https://go.swille.site/domain/governance#> .
+  `;
+
+  describe("what it says about its retirement", () => {
+    it("can name its replacement and the release that deprecated it, which follows the governance rules", async () => {
+      const module = `${DEPRECATION_PREFIXES}
+        players:startsGame a owl:ObjectProperty ;
+          owl:deprecated true ;
+          dcterms:isReplacedBy gameplay:startedBy ;
+          governance:deprecatedIn "0.17.3" .`;
+
+      assert.deepEqual(await findGovernanceViolations(module), []);
+    });
+
+    it("can't leave out its replacement", async () => {
+      const module = `${DEPRECATION_PREFIXES}
+        players:startsGame a owl:ObjectProperty ;
+          owl:deprecated true ;
+          governance:deprecatedIn "0.17.3" .`;
+
+      assert.deepEqual(await findGovernanceViolations(module), [
+        {
+          focus: "https://go.swille.site/domain/players#startsGame",
+          rule: "A deprecated term names its replacement with dcterms:isReplacedBy",
+        },
+      ]);
+    });
+
+    it("can't leave out the release that deprecated it", async () => {
+      const module = `${DEPRECATION_PREFIXES}
+        players:startsGame a owl:ObjectProperty ;
+          owl:deprecated true ;
+          dcterms:isReplacedBy gameplay:startedBy .`;
+
+      assert.deepEqual(await findGovernanceViolations(module), [
+        {
+          focus: "https://go.swille.site/domain/players#startsGame",
+          rule: "A deprecated term names the release that deprecated it with governance:deprecatedIn",
+        },
+      ]);
+    });
+  });
+});
+
 describe("The published modules of the formal model", () => {
   for (const contextModule of readContextModules()) {
     it(`follow every governance rule: ${contextModule.context}`, async () => {
