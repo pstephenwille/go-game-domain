@@ -1,0 +1,31 @@
+@prefix gameplay: <https://go.swille.site/domain/gameplay#> .
+@prefix players: <https://go.swille.site/domain/players#> .
+@prefix point: <https://go.swille.site/data/gameplay/point/> .
+
+<urn:uuid:5d7c1b1e-6a0f-4c58-9c1d-2f6f0c1d9a01> a gameplay:Game ;
+  gameplay:blackPlayer <urn:uuid:a3e5b8d2-41c7-4f0a-8b6e-7d9c2e1f4b02> ;
+  gameplay:whitePlayer <urn:uuid:c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03> ;
+  gameplay:playedOn <urn:uuid:5d7c1b1e-6a0f-4c58-9c1d-2f6f0c1d9a01#board> .
+
+<urn:uuid:a3e5b8d2-41c7-4f0a-8b6e-7d9c2e1f4b02> a players:Player .
+
+<urn:uuid:c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03> a players:Player .
+
+<urn:uuid:5d7c1b1e-6a0f-4c58-9c1d-2f6f0c1d9a01#board> a gameplay:Board ;
+  gameplay:boardSize gameplay:NineByNine .
+
+<urn:uuid:5d7c1b1e-6a0f-4c58-9c1d-2f6f0c1d9a01#record> a gameplay:GameRecord ;
+  gameplay:recordOf <urn:uuid:5d7c1b1e-6a0f-4c58-9c1d-2f6f0c1d9a01> .
+
+<urn:uuid:5d7c1b1e-6a0f-4c58-9c1d-2f6f0c1d9a01#move-1> a gameplay:Placement ;
+  gameplay:moveOfGame <urn:uuid:5d7c1b1e-6a0f-4c58-9c1d-2f6f0c1d9a01> ;
+  gameplay:moveNumber 1 ;
+  gameplay:color gameplay:Black .
+
+<urn:uuid:5d7c1b1e-6a0f-4c58-9c1d-2f6f0c1d9a01#stone-1> a gameplay:Stone ;
+  gameplay:placedBy <urn:uuid:5d7c1b1e-6a0f-4c58-9c1d-2f6f0c1d9a01#move-1> ;
+  gameplay:onPoint point:5-5 .
+
+point:5-5 a gameplay:Point ;
+  gameplay:column 5 ;
+  gameplay:row 5 .

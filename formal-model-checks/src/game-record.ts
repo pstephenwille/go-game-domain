@@ -8,18 +8,29 @@ export type MoveType =
 
 export type Color = "black" | "white";
 
+export type BoardSize = 9 | 13 | 19;
+
+export interface RecordedPoint {
+  column: number;
+  row: number;
+}
+
 export interface RecordedMove {
   type: MoveType;
   moveNumber: number;
   color: Color;
+  point?: RecordedPoint;
 }
 
 export interface GameRecord {
   gameId: string;
   blackPlayerId: string;
   whitePlayerId: string;
+  boardSize: BoardSize;
   moves: RecordedMove[];
 }
+
+const POINT_NAMESPACE = "https://go.swille.site/data/gameplay/point/";
 
 const KIND_OF_MOVE: Record<MoveType, string> = {
   placement: "gameplay:Placement",
@@ -35,55 +46,67 @@ const COLOR: Record<Color, string> = {
   white: "gameplay:White",
 };
 
-/**
- * Every Round starts with Black's Turn. After Black resigns or answers White's
- * candidates the Round ends without a Turn for White, so Rounds can't be
- * counted from move numbers.
- */
-function roundNumbersOf(moves: RecordedMove[]) {
-  let roundNumber = 0;
-  return moves.map((recordedMove) => {
-    if (recordedMove.color === "black") roundNumber += 1;
-    return roundNumber;
-  });
+const BOARD_SIZE: Record<BoardSize, string> = {
+  9: "gameplay:NineByNine",
+  13: "gameplay:ThirteenByThirteen",
+  19: "gameplay:NineteenByNineteen",
+};
+
+function pointIdentifier({ column, row }: RecordedPoint) {
+  return `${POINT_NAMESPACE}${column}-${row}`;
 }
 
-function writeMove(
-  gameId: string,
-  recordedMove: RecordedMove,
-  position: number,
-  roundNumber: number,
-) {
-  const game = `urn:uuid:${gameId}`;
+function writePoint(point: RecordedPoint) {
+  return `<${pointIdentifier(point)}> a gameplay:Point ;
+      gameplay:column ${point.column} ;
+      gameplay:row ${point.row} .`;
+}
+
+function writeStonePlaced(game: string, point: RecordedPoint, position: number) {
+  return `
+    <${game}#stone-${position}> a gameplay:Stone ;
+      gameplay:placedBy <${game}#move-${position}> ;
+      gameplay:onPoint <${pointIdentifier(point)}> .
+    ${writePoint(point)}`;
+}
+
+function writeMove(game: string, recordedMove: RecordedMove, position: number) {
   const follows =
     position > 1 ? `gameplay:follows <${game}#move-${position - 1}> ;` : "";
+  const stonePlaced = recordedMove.point
+    ? writeStonePlaced(game, recordedMove.point, position)
+    : "";
   return `
     <${game}#move-${position}> a ${KIND_OF_MOVE[recordedMove.type]} ;
+      gameplay:moveOfGame <${game}> ;
       ${follows}
       gameplay:moveNumber ${recordedMove.moveNumber} ;
-      gameplay:color ${COLOR[recordedMove.color]} ;
-      gameplay:madeInTurn <${game}#turn-${position}> .
-    <${game}#turn-${position}> a gameplay:Turn ;
-      gameplay:turnOfRound <${game}#round-${roundNumber}> .
-    <${game}#round-${roundNumber}> a gameplay:Round ;
-      gameplay:roundOfGame <${game}> .`;
+      gameplay:color ${COLOR[recordedMove.color]} .
+    ${stonePlaced}`;
 }
 
+/**
+ * Writes only what the Game Record records. Turns, Rounds, Captures, Strings
+ * and Liberties follow from the rules of Go, which the engine applies, so they
+ * aren't derived here.
+ */
 export function writeGameRecordAsTurtle(gameRecord: GameRecord) {
-  const { gameId, blackPlayerId, whitePlayerId, moves } = gameRecord;
+  const { gameId, blackPlayerId, whitePlayerId, boardSize, moves } = gameRecord;
   const game = `urn:uuid:${gameId}`;
-  const roundNumbers = roundNumbersOf(moves);
   return [
     "@prefix gameplay: <https://go.swille.site/domain/gameplay#> .",
     "@prefix players: <https://go.swille.site/domain/players#> .",
     `<${game}> a gameplay:Game ;
       gameplay:blackPlayer <urn:uuid:${blackPlayerId}> ;
-      gameplay:whitePlayer <urn:uuid:${whitePlayerId}> .`,
+      gameplay:whitePlayer <urn:uuid:${whitePlayerId}> ;
+      gameplay:playedOn <${game}#board> .`,
     `<urn:uuid:${blackPlayerId}> a players:Player .`,
     `<urn:uuid:${whitePlayerId}> a players:Player .`,
+    `<${game}#board> a gameplay:Board ;
+      gameplay:boardSize ${BOARD_SIZE[boardSize]} .`,
     `<${game}#record> a gameplay:GameRecord ; gameplay:recordOf <${game}> .`,
     ...moves.map((recordedMove, index) =>
-      writeMove(gameId, recordedMove, index + 1, roundNumbers[index]),
+      writeMove(game, recordedMove, index + 1),
     ),
   ].join("\n");
 }

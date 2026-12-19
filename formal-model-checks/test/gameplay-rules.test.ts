@@ -43,6 +43,7 @@ function game(...moves: RecordedMove[]): GameRecord {
     gameId: "8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05",
     blackPlayerId: BLACK_PLAYER_ID,
     whitePlayerId: WHITE_PLAYER_ID,
+    boardSize: 9,
     moves,
   };
 }
