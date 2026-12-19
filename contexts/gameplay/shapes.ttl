@@ -124,3 +124,147 @@ gameplay:GameShape a sh:NodeShape ;
       }
     """
   ] .
+
+gameplay:PlacementShape a sh:NodeShape ;
+  sh:targetClass gameplay:Placement ;
+  sh:property [
+    sh:path [ sh:inversePath gameplay:placedBy ] ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:message "A Placement places exactly one Stone"
+  ] .
+
+gameplay:StoneWithinBoardSizeShape a sh:NodeShape ;
+  sh:targetClass gameplay:Stone ;
+  sh:sparql [
+    sh:message "A Stone lies on a Point within its Game's Board Size" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT $this WHERE {
+        $this gameplay:placedBy/gameplay:moveOfGame/gameplay:playedOn/gameplay:boardSize/gameplay:lineCount ?lineCount ;
+          gameplay:onPoint ?point .
+        ?point gameplay:column ?column ; gameplay:row ?row .
+        FILTER (?column < 1 || ?row < 1 || ?column > ?lineCount || ?row > ?lineCount)
+      }
+    """
+  ] .
+
+gameplay:CapturedByALaterPlacementShape a sh:NodeShape ;
+  sh:targetClass gameplay:Stone ;
+  sh:sparql [
+    sh:message "A Stone can be captured only by a later Placement" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:capturedBy ?capturingMove ;
+          gameplay:placedBy ?placingMove .
+        FILTER (
+          NOT EXISTS { ?capturingMove a gameplay:Placement } ||
+          NOT EXISTS { ?capturingMove gameplay:follows+ ?placingMove }
+        )
+      }
+    """
+  ] .
+
+gameplay:StarPointWithinBoardSizeShape a sh:NodeShape ;
+  sh:targetClass gameplay:BoardSize ;
+  sh:sparql [
+    sh:message "A Board Size's Star Points lie within its lines" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:lineCount ?lineCount ;
+          gameplay:hasStarPoint ?starPoint .
+        ?starPoint gameplay:column ?column ; gameplay:row ?row .
+        FILTER (?column < 1 || ?row < 1 || ?column > ?lineCount || ?row > ?lineCount)
+      }
+    """
+  ] .
+
+gameplay:BoardSizeMatchesChallengeShape a sh:NodeShape ;
+  sh:targetClass gameplay:Game ;
+  sh:sparql [
+    sh:message "A Game's Board has the Board Size its Challenge chose" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      PREFIX players: <https://go.swille.site/domain/players#>
+      SELECT $this WHERE {
+        $this gameplay:startedBy/players:boardSizeChosen ?chosenLineCount ;
+          gameplay:playedOn/gameplay:boardSize/gameplay:lineCount ?lineCount .
+        FILTER (?chosenLineCount != ?lineCount)
+      }
+    """
+  ] .
+
+gameplay:StringOfOneColorShape a sh:NodeShape ;
+  sh:targetClass gameplay:String ;
+  sh:sparql [
+    sh:message "A String's Stones all have the same Color" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:hasStone ?firstStone, ?secondStone .
+        ?firstStone gameplay:placedBy/gameplay:color ?firstColor .
+        ?secondStone gameplay:placedBy/gameplay:color ?secondColor .
+        FILTER (?firstColor != ?secondColor)
+      }
+    """
+  ] .
+
+gameplay:StringHasALibertyShape a sh:NodeShape ;
+  sh:targetClass gameplay:String ;
+  sh:property [
+    sh:path gameplay:hasLiberty ;
+    sh:minCount 1 ;
+    sh:message "A String has at least one Liberty"
+  ] .
+
+gameplay:LibertiesNextToStonesShape a sh:NodeShape ;
+  sh:targetClass gameplay:String ;
+  sh:sparql [
+    sh:message "A String's Liberties are next to its Stones" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:hasLiberty ?liberty .
+        ?liberty gameplay:column ?libertyColumn ; gameplay:row ?libertyRow .
+        FILTER NOT EXISTS {
+          $this gameplay:hasStone/gameplay:onPoint ?stonePoint .
+          ?stonePoint gameplay:column ?stoneColumn ; gameplay:row ?stoneRow .
+          FILTER (ABS(?libertyColumn - ?stoneColumn) + ABS(?libertyRow - ?stoneRow) = 1)
+        }
+      }
+    """
+  ] .
+
+gameplay:LibertiesEmptyAfterMoveShape a sh:NodeShape ;
+  sh:targetClass gameplay:String ;
+  sh:sparql [
+    sh:message "A String's Liberties are empty Points after its Move" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:afterMove ?move ; gameplay:hasLiberty ?liberty .
+        ?occupant gameplay:onPoint ?liberty ; gameplay:placedBy ?placingMove .
+        ?move gameplay:follows* ?placingMove .
+        FILTER NOT EXISTS {
+          ?occupant gameplay:capturedBy ?capturingMove .
+          ?move gameplay:follows* ?capturingMove .
+        }
+      }
+    """
+  ] .
+
+gameplay:MoveOfTheGameItsRoundIsInShape a sh:NodeShape ;
+  sh:targetClass gameplay:Move ;
+  sh:sparql [
+    sh:message "A Move is a Move of the Game its Turn's Round is part of" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:moveOfGame ?recordedGame ;
+          gameplay:madeInTurn/gameplay:turnOfRound/gameplay:roundOfGame ?gameOfRound .
+        FILTER (?recordedGame != ?gameOfRound)
+      }
+    """
+  ] .

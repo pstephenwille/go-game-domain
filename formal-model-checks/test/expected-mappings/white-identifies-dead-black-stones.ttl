@@ -1,0 +1,103 @@
+@prefix gameplay: <https://go.swille.site/domain/gameplay#> .
+@prefix players: <https://go.swille.site/domain/players#> .
+@prefix point: <https://go.swille.site/data/gameplay/point/> .
+
+<urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> a gameplay:Game ;
+  gameplay:blackPlayer <urn:uuid:a3e5b8d2-41c7-4f0a-8b6e-7d9c2e1f4b02> ;
+  gameplay:whitePlayer <urn:uuid:c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03> ;
+  gameplay:playedOn <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#board> .
+
+<urn:uuid:a3e5b8d2-41c7-4f0a-8b6e-7d9c2e1f4b02> a players:Player .
+
+<urn:uuid:c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03> a players:Player .
+
+<urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#board> a gameplay:Board ;
+  gameplay:boardSize gameplay:NineByNine .
+
+<urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#record> a gameplay:GameRecord ;
+  gameplay:recordOf <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> .
+
+<urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-1> a gameplay:Placement ;
+  gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
+  gameplay:moveNumber 1 ;
+  gameplay:color gameplay:Black .
+
+<urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#stone-1> a gameplay:Stone ;
+  gameplay:placedBy <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-1> ;
+  gameplay:onPoint point:5-5 .
+
+<urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-2> a gameplay:Placement ;
+  gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
+  gameplay:follows <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-1> ;
+  gameplay:moveNumber 2 ;
+  gameplay:color gameplay:White .
+
+<urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#stone-2> a gameplay:Stone ;
+  gameplay:placedBy <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-2> ;
+  gameplay:onPoint point:4-5 .
+
+<urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-3> a gameplay:Placement ;
+  gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
+  gameplay:follows <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-2> ;
+  gameplay:moveNumber 3 ;
+  gameplay:color gameplay:Black .
+
+<urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#stone-3> a gameplay:Stone ;
+  gameplay:placedBy <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-3> ;
+  gameplay:onPoint point:1-1 .
+
+<urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-4> a gameplay:Placement ;
+  gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
+  gameplay:follows <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-3> ;
+  gameplay:moveNumber 4 ;
+  gameplay:color gameplay:White .
+
+<urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#stone-4> a gameplay:Stone ;
+  gameplay:placedBy <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-4> ;
+  gameplay:onPoint point:7-7 .
+
+<urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-5> a gameplay:Pass ;
+  gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
+  gameplay:follows <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-4> ;
+  gameplay:moveNumber 5 ;
+  gameplay:color gameplay:Black .
+
+<urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-6> a gameplay:Pass ;
+  gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
+  gameplay:follows <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-5> ;
+  gameplay:moveNumber 6 ;
+  gameplay:color gameplay:White .
+
+<urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-7> a gameplay:DeadStoneProposal ;
+  gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
+  gameplay:follows <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-6> ;
+  gameplay:moveNumber 7 ;
+  gameplay:color gameplay:Black .
+
+<urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-8> a gameplay:Acceptance ;
+  gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
+  gameplay:follows <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-7> ;
+  gameplay:moveNumber 8 ;
+  gameplay:color gameplay:White .
+
+<urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-9> a gameplay:Acceptance ;
+  gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
+  gameplay:follows <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-8> ;
+  gameplay:moveNumber 9 ;
+  gameplay:color gameplay:Black .
+
+point:5-5 a gameplay:Point ;
+  gameplay:column 5 ;
+  gameplay:row 5 .
+
+point:4-5 a gameplay:Point ;
+  gameplay:column 4 ;
+  gameplay:row 5 .
+
+point:1-1 a gameplay:Point ;
+  gameplay:column 1 ;
+  gameplay:row 1 .
+
+point:7-7 a gameplay:Point ;
+  gameplay:column 7 ;
+  gameplay:row 7 .

@@ -1,14 +1,15 @@
 @prefix gameplay: <https://go.swille.site/domain/gameplay#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix point: <https://go.swille.site/data/gameplay/point/> .
 @prefix players: <https://go.swille.site/domain/players#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://go.swille.site/domain/gameplay> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.17.3/gameplay> ;
+  owl:versionIRI <https://go.swille.site/domain/0.17.4/gameplay> ;
   rdfs:label "Gameplay" ;
-  owl:imports <https://go.swille.site/domain/0.17.3/players> .
+  owl:imports <https://go.swille.site/domain/0.17.4/players> .
 
 gameplay:Game a owl:Class ;
   skos:prefLabel "Game" .
@@ -35,6 +36,127 @@ gameplay:endedBy a owl:ObjectProperty, owl:FunctionalProperty ;
   skos:prefLabel "Game End" ;
   rdfs:domain gameplay:Game ;
   rdfs:range gameplay:Move .
+
+gameplay:playedOn a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ;
+  rdfs:label "played on" ;
+  rdfs:comment "The Board the Game is played on. Each Game has a Board of its own." ;
+  rdfs:domain gameplay:Game ;
+  rdfs:range gameplay:Board .
+
+gameplay:Board a owl:Class ;
+  skos:prefLabel "Board" .
+
+gameplay:boardSize a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "board size" ;
+  rdfs:comment "The dimensions of the Board's grid." ;
+  rdfs:domain gameplay:Board ;
+  rdfs:range gameplay:BoardSize .
+
+gameplay:BoardSize a owl:Class ;
+  skos:prefLabel "Board Size" ;
+  owl:oneOf ( gameplay:NineByNine gameplay:ThirteenByThirteen gameplay:NineteenByNineteen ) .
+
+gameplay:lineCount a owl:DatatypeProperty, owl:FunctionalProperty ;
+  rdfs:label "line count" ;
+  rdfs:comment "How many lines the Board Size's grid has in each direction." ;
+  rdfs:domain gameplay:BoardSize ;
+  rdfs:range xsd:positiveInteger .
+
+gameplay:NineByNine a gameplay:BoardSize ;
+  rdfs:label "9×9" ;
+  gameplay:lineCount 9 ;
+  gameplay:hasStarPoint
+    point:3-3 ,
+    point:7-3 ,
+    point:5-5 ,
+    point:3-7 ,
+    point:7-7 .
+
+gameplay:ThirteenByThirteen a gameplay:BoardSize ;
+  rdfs:label "13×13" ;
+  gameplay:lineCount 13 ;
+  gameplay:hasStarPoint
+    point:4-4 ,
+    point:10-4 ,
+    point:7-7 ,
+    point:4-10 ,
+    point:10-10 .
+
+gameplay:NineteenByNineteen a gameplay:BoardSize ;
+  rdfs:label "19×19" ;
+  gameplay:lineCount 19 ;
+  gameplay:hasStarPoint
+    point:4-4 ,
+    point:10-4 ,
+    point:16-4 ,
+    point:4-10 ,
+    point:10-10 ,
+    point:16-10 ,
+    point:4-16 ,
+    point:10-16 ,
+    point:16-16 .
+
+gameplay:hasStarPoint a owl:ObjectProperty ;
+  skos:prefLabel "Star Point" ;
+  rdfs:comment "A Point marked with a dot on Boards of this size." ;
+  rdfs:domain gameplay:BoardSize ;
+  rdfs:range gameplay:Point .
+
+point:3-3 a gameplay:Point ;
+  gameplay:column 3 ;
+  gameplay:row 3 .
+
+point:3-7 a gameplay:Point ;
+  gameplay:column 3 ;
+  gameplay:row 7 .
+
+point:4-4 a gameplay:Point ;
+  gameplay:column 4 ;
+  gameplay:row 4 .
+
+point:4-10 a gameplay:Point ;
+  gameplay:column 4 ;
+  gameplay:row 10 .
+
+point:4-16 a gameplay:Point ;
+  gameplay:column 4 ;
+  gameplay:row 16 .
+
+point:5-5 a gameplay:Point ;
+  gameplay:column 5 ;
+  gameplay:row 5 .
+
+point:7-3 a gameplay:Point ;
+  gameplay:column 7 ;
+  gameplay:row 3 .
+
+point:7-7 a gameplay:Point ;
+  gameplay:column 7 ;
+  gameplay:row 7 .
+
+point:10-4 a gameplay:Point ;
+  gameplay:column 10 ;
+  gameplay:row 4 .
+
+point:10-10 a gameplay:Point ;
+  gameplay:column 10 ;
+  gameplay:row 10 .
+
+point:10-16 a gameplay:Point ;
+  gameplay:column 10 ;
+  gameplay:row 16 .
+
+point:16-4 a gameplay:Point ;
+  gameplay:column 16 ;
+  gameplay:row 4 .
+
+point:16-10 a gameplay:Point ;
+  gameplay:column 16 ;
+  gameplay:row 10 .
+
+point:16-16 a gameplay:Point ;
+  gameplay:column 16 ;
+  gameplay:row 16 .
 
 gameplay:Round a owl:Class ;
   skos:prefLabel "Round" .
@@ -100,6 +222,12 @@ gameplay:Dispute a owl:Class ;
   rdfs:subClassOf gameplay:Move ;
   skos:prefLabel "Dispute" .
 
+gameplay:moveOfGame a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "move of Game" ;
+  rdfs:comment "The Game the Move was made in." ;
+  rdfs:domain gameplay:Move ;
+  rdfs:range gameplay:Game .
+
 gameplay:color a owl:ObjectProperty, owl:FunctionalProperty ;
   rdfs:label "color" ;
   rdfs:comment "The Color of the Player who made the Move." ;
@@ -123,3 +251,67 @@ gameplay:moveNumber a owl:DatatypeProperty, owl:FunctionalProperty ;
   rdfs:comment "The Move's position in the Game, counted from 1." ;
   rdfs:domain gameplay:Move ;
   rdfs:range xsd:integer .
+
+gameplay:Point a owl:Class ;
+  skos:prefLabel "Point" .
+
+gameplay:column a owl:DatatypeProperty, owl:FunctionalProperty ;
+  rdfs:label "column" ;
+  rdfs:comment "The Point's column, counted from 1 at the Board's left edge." ;
+  rdfs:domain gameplay:Point ;
+  rdfs:range xsd:positiveInteger .
+
+gameplay:row a owl:DatatypeProperty, owl:FunctionalProperty ;
+  rdfs:label "row" ;
+  rdfs:comment "The Point's row, counted from 1 at the Board's top edge." ;
+  rdfs:domain gameplay:Point ;
+  rdfs:range xsd:positiveInteger .
+
+gameplay:Stone a owl:Class ;
+  skos:prefLabel "Stone" .
+
+gameplay:placedBy a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ;
+  rdfs:label "placed by" ;
+  rdfs:comment "The Placement that put the Stone on the Board." ;
+  rdfs:domain gameplay:Stone ;
+  rdfs:range gameplay:Placement .
+
+gameplay:onPoint a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "on Point" ;
+  rdfs:comment "The Point the Stone occupies." ;
+  rdfs:domain gameplay:Stone ;
+  rdfs:range gameplay:Point .
+
+gameplay:capturedBy a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "captured by" ;
+  rdfs:comment "The Placement whose Capture removed the Stone from the Board." ;
+  rdfs:domain gameplay:Stone ;
+  rdfs:range gameplay:Placement .
+
+gameplay:adjacentTo a owl:ObjectProperty, owl:SymmetricProperty ;
+  rdfs:label "adjacent to" ;
+  rdfs:comment "A neighboring Point along a line of the Board. The rules work it out from the Points' columns and rows, so it is defined but not stated." ;
+  rdfs:domain gameplay:Point ;
+  rdfs:range gameplay:Point .
+
+gameplay:String a owl:Class ;
+  skos:prefLabel "String" ;
+  rdfs:comment "A String as it stands after one Move, since Placements and Captures change it." .
+
+gameplay:afterMove a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "after Move" ;
+  rdfs:comment "The Move after which the String stands as described." ;
+  rdfs:domain gameplay:String ;
+  rdfs:range gameplay:Move .
+
+gameplay:hasStone a owl:ObjectProperty ;
+  rdfs:label "has Stone" ;
+  rdfs:comment "A Stone in the String." ;
+  rdfs:domain gameplay:String ;
+  rdfs:range gameplay:Stone .
+
+gameplay:hasLiberty a owl:ObjectProperty ;
+  skos:prefLabel "Liberty" ;
+  rdfs:comment "An empty Point next to one of the String's Stones." ;
+  rdfs:domain gameplay:String ;
+  rdfs:range gameplay:Point .

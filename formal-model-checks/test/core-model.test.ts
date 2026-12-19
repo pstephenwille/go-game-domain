@@ -153,6 +153,14 @@ describe("The published core of the formal model", () => {
   it("places each top-level class under the gist class for its kind of thing", () => {
     assert.deepEqual(readCoreAlignments(), [
       {
+        moduleClass: "https://go.swille.site/domain/gameplay#Board",
+        upperClass: "https://w3id.org/semanticarts/ns/ontology/gist/Network",
+      },
+      {
+        moduleClass: "https://go.swille.site/domain/gameplay#BoardSize",
+        upperClass: "https://w3id.org/semanticarts/ns/ontology/gist/Category",
+      },
+      {
         moduleClass: "https://go.swille.site/domain/gameplay#Color",
         upperClass: "https://w3id.org/semanticarts/ns/ontology/gist/Category",
       },
@@ -169,8 +177,22 @@ describe("The published core of the formal model", () => {
         upperClass: "https://w3id.org/semanticarts/ns/ontology/gist/Event",
       },
       {
+        moduleClass: "https://go.swille.site/domain/gameplay#Point",
+        upperClass:
+          "https://w3id.org/semanticarts/ns/ontology/gist/NetworkNode",
+      },
+      {
         moduleClass: "https://go.swille.site/domain/gameplay#Round",
         upperClass: "https://w3id.org/semanticarts/ns/ontology/gist/Event",
+      },
+      {
+        moduleClass: "https://go.swille.site/domain/gameplay#Stone",
+        upperClass:
+          "https://w3id.org/semanticarts/ns/ontology/gist/PhysicalIdentifiableItem",
+      },
+      {
+        moduleClass: "https://go.swille.site/domain/gameplay#String",
+        upperClass: "https://w3id.org/semanticarts/ns/ontology/gist/Collection",
       },
       {
         moduleClass: "https://go.swille.site/domain/gameplay#Turn",
@@ -198,16 +220,34 @@ describe("The published core of the formal model", () => {
   it("places properties under, or as the inverse of, the gist properties they specialize", () => {
     assert.deepEqual(readCorePropertyAlignments(), [
       {
+        moduleProperty: "https://go.swille.site/domain/gameplay#adjacentTo",
+        relation: "subPropertyOf",
+        upperProperty:
+          "https://w3id.org/semanticarts/ns/ontology/gist/isConnectedTo",
+      },
+      {
         moduleProperty: "https://go.swille.site/domain/gameplay#blackPlayer",
         relation: "subPropertyOf",
         upperProperty:
           "https://w3id.org/semanticarts/ns/ontology/gist/hasParty",
       },
       {
+        moduleProperty: "https://go.swille.site/domain/gameplay#boardSize",
+        relation: "subPropertyOf",
+        upperProperty:
+          "https://w3id.org/semanticarts/ns/ontology/gist/isCategorizedBy",
+      },
+      {
         moduleProperty: "https://go.swille.site/domain/gameplay#follows",
         relation: "inverseOf",
         upperProperty:
           "https://w3id.org/semanticarts/ns/ontology/gist/precedesDirectly",
+      },
+      {
+        moduleProperty: "https://go.swille.site/domain/gameplay#hasStone",
+        relation: "inverseOf",
+        upperProperty:
+          "https://w3id.org/semanticarts/ns/ontology/gist/isMemberOf",
       },
       {
         moduleProperty: "https://go.swille.site/domain/gameplay#madeInTurn",
@@ -220,6 +260,12 @@ describe("The published core of the formal model", () => {
         relation: "subPropertyOf",
         upperProperty:
           "https://w3id.org/semanticarts/ns/ontology/gist/sequence",
+      },
+      {
+        moduleProperty: "https://go.swille.site/domain/gameplay#moveOfGame",
+        relation: "subPropertyOf",
+        upperProperty:
+          "https://w3id.org/semanticarts/ns/ontology/gist/isPartOf",
       },
       {
         moduleProperty: "https://go.swille.site/domain/gameplay#roundOfGame",

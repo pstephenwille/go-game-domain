@@ -21,7 +21,7 @@ The rule that a Placement may not return the Board to an earlier state in the Ga
 _Avoid_: Ko rule, repetition
 
 **Self-Capture**:
-A Placement that would leave the Player's own Stones with no Liberties, even after any Capture it makes. It is illegal.
+A Placement that would leave one of the Player's own Strings with no Liberties, even after any Capture it makes. It is illegal.
 _Avoid_: Suicide, self-atari (a different thing)
 
 ## Game Setup
@@ -54,8 +54,12 @@ _Avoid_: Side, team
 The black or white object that occupies a Point after a Placement. It belongs to the Player of that Color, and stays on its Point unless it is captured.
 _Avoid_: Piece, marker, token
 
+**String**:
+Stones of the same Color that are connected to one another by the lines between neighboring Points on the Board.
+_Avoid_: Group, chain, block
+
 **Liberty**:
-An empty Point next to a Stone along a line. Stones of the same Color that are next to each other along lines share all their Liberties.
+An empty Point next to one of a String's Stones along a line. A String with no Liberties is captured.
 
 ## Moves
 
@@ -76,7 +80,7 @@ A Move that places one of the Player's Stones on an empty Point.
 _Avoid_: Stone drop
 
 **Capture**:
-Removing the other Player's Stones from the Board after a Placement takes their last Liberty.
+Removing a String of the other Player's Stones from the Board after a Placement takes its last Liberty.
 _Avoid_: Kill, eat
 
 **Pass**:
@@ -108,7 +112,7 @@ A Stone that both Players agree could not escape Capture, so it is removed from 
 _Avoid_: Dead group, prisoner (a different thing)
 
 **Dead Stone Proposal**:
-A Move by which Black, after both Players have passed in the same Round, identifies the White Stones they believe are dead, its candidates. Identifying a Stone identifies every Stone connected to it along lines, since they live or die together. It may identify none.
+A Move by which Black, after both Players have passed in the same Round, identifies the White Stones they believe are dead, its candidates. Identifying a Stone identifies every Stone in its String, since they live or die together. It may identify none.
 _Avoid_: Marking, scoring phase
 
 **Acceptance**:

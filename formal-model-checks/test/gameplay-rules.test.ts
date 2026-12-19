@@ -21,6 +21,29 @@ const ENDED_BY_A_KIND_THAT_CAN_END_IT =
 const PLAYERS_MATCH_COLOR_ASSIGNMENT =
   "A Game's Players have the Colors its Challenge's Color Assignment gave them";
 
+const ONE_STONE_PER_PLACEMENT = "A Placement places exactly one Stone";
+
+const STONE_WITHIN_BOARD_SIZE =
+  "A Stone lies on a Point within its Game's Board Size";
+
+const CAPTURED_BY_A_LATER_PLACEMENT =
+  "A Stone can be captured only by a later Placement";
+
+const STAR_POINT_WITHIN_BOARD_SIZE =
+  "A Board Size's Star Points lie within its lines";
+
+const BOARD_SIZE_MATCHES_CHALLENGE =
+  "A Game's Board has the Board Size its Challenge chose";
+
+const STRING_OF_ONE_COLOR = "A String's Stones all have the same Color";
+const STRING_HAS_A_LIBERTY = "A String has at least one Liberty";
+const LIBERTIES_NEXT_TO_STONES = "A String's Liberties are next to its Stones";
+const LIBERTIES_EMPTY_AFTER_MOVE =
+  "A String's Liberties are empty Points after its Move";
+
+const MOVE_OF_THE_GAME_ITS_ROUND_IS_IN =
+  "A Move is a Move of the Game its Turn's Round is part of";
+
 const BLACK_PLAYER_ID = "a3e5b8d2-41c7-4f0a-8b6e-7d9c2e1f4b02";
 const WHITE_PLAYER_ID = "c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03";
 
@@ -32,8 +55,17 @@ function move(
   return { moveNumber, color, type };
 }
 
-const blackPlaces = move(1, "black", "placement");
-const whitePlaces = move(2, "white", "placement");
+function placement(
+  moveNumber: number,
+  color: RecordedMove["color"],
+  column: number,
+  row: number,
+): RecordedMove {
+  return { ...move(moveNumber, color, "placement"), point: { column, row } };
+}
+
+const blackPlaces = placement(1, "black", 5, 5);
+const whitePlaces = placement(2, "white", 4, 5);
 const blackPasses = move(3, "black", "pass");
 const whitePasses = move(4, "white", "pass");
 const blacksProposal = move(5, "black", "dead-stone-proposal");
@@ -43,6 +75,7 @@ function game(...moves: RecordedMove[]): GameRecord {
     gameId: "8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05",
     blackPlayerId: BLACK_PLAYER_ID,
     whitePlayerId: WHITE_PLAYER_ID,
+    boardSize: 9,
     moves,
   };
 }
@@ -149,7 +182,7 @@ describe("After White accepts Black's proposal and identifies Black Stones as de
 describe("A Game recorded in a Game Record", () => {
   describe("the numbers of its Moves, in the order they were made", () => {
     it("can't skip a number", async () => {
-      const blackPlacesSkippingANumber = move(4, "black", "placement");
+      const blackPlacesSkippingANumber = placement(4, "black", 3, 3);
 
       assert.deepEqual(
         await findPartsOfGameBreakingGameplayRules(
@@ -160,8 +193,8 @@ describe("A Game recorded in a Game Record", () => {
     });
 
     it("can't repeat a number", async () => {
-      const blackPlacesAgain = move(3, "black", "placement");
-      const whitePlacesRepeatingANumber = move(3, "white", "placement");
+      const blackPlacesAgain = placement(3, "black", 3, 3);
+      const whitePlacesRepeatingANumber = placement(3, "white", 7, 7);
 
       assert.deepEqual(
         await findPartsOfGameBreakingGameplayRules(
@@ -177,7 +210,7 @@ describe("A Game recorded in a Game Record", () => {
     });
 
     it("can't start after 1", async () => {
-      const blackPlacesFirstAsTwo = move(2, "black", "placement");
+      const blackPlacesFirstAsTwo = placement(2, "black", 5, 5);
 
       assert.deepEqual(
         await findPartsOfGameBreakingGameplayRules(game(blackPlacesFirstAsTwo)),
@@ -207,7 +240,9 @@ describe("A Turn in a Game", () => {
       const turnWithTwoMoves = statements(`
         example:turn a gameplay:Turn .
         example:blackPlaces a gameplay:Placement ; gameplay:madeInTurn example:turn .
-        example:blackPlacesAgain a gameplay:Placement ; gameplay:madeInTurn example:turn .`);
+        example:blackStone a gameplay:Stone ; gameplay:placedBy example:blackPlaces .
+        example:blackPlacesAgain a gameplay:Placement ; gameplay:madeInTurn example:turn .
+        example:secondBlackStone a gameplay:Stone ; gameplay:placedBy example:blackPlacesAgain .`);
 
       assert.deepEqual(
         await findStatementsBreakingGameplayRules(turnWithTwoMoves),
@@ -244,11 +279,16 @@ describe("A Round in a Game", () => {
   }
 
   function moveInRound(name: string, kind: string, color: string) {
+    const stonePlaced =
+      kind === "Placement"
+        ? `example:${name}Stone a gameplay:Stone ; gameplay:placedBy example:${name} .`
+        : "";
     return `
       example:${name}Turn a gameplay:Turn ; gameplay:turnOfRound example:round .
       example:${name} a gameplay:${kind} ;
         gameplay:color gameplay:${color} ;
-        gameplay:madeInTurn example:${name}Turn .`;
+        gameplay:madeInTurn example:${name}Turn .
+      ${stonePlaced}`;
   }
 
   describe("the Turns in it", () => {
@@ -338,6 +378,374 @@ describe("A Round in a Game", () => {
   });
 });
 
+describe("A Pass made in a Turn of a Round of a Game", () => {
+  function passRecordedAsAMoveOf(game: string) {
+    return statements(`
+      example:game a gameplay:Game .
+      example:otherGame a gameplay:Game .
+      example:round a gameplay:Round ; gameplay:roundOfGame example:game .
+      example:turn a gameplay:Turn ; gameplay:turnOfRound example:round .
+      example:blackPasses a gameplay:Pass ;
+        gameplay:color gameplay:Black ;
+        gameplay:madeInTurn example:turn ;
+        gameplay:moveOfGame ${game} .`);
+  }
+
+  describe("the Game it's a Move of", () => {
+    it("can be the Game the Round is part of, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          passRecordedAsAMoveOf("example:game"),
+        ),
+        [],
+      );
+    });
+
+    it("can't be another Game", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          passRecordedAsAMoveOf("example:otherGame"),
+        ),
+        [
+          {
+            focus: "https://example.com/gameplay#blackPasses",
+            rule: MOVE_OF_THE_GAME_ITS_ROUND_IS_IN,
+          },
+        ],
+      );
+    });
+  });
+});
+
+describe("A Placement in a Game", () => {
+  describe("the Stones it places", () => {
+    it("can be one, which follows the rules", async () => {
+      const placementWithOneStone = statements(`
+        example:blackPlaces a gameplay:Placement .
+        example:blackStone a gameplay:Stone ; gameplay:placedBy example:blackPlaces .`);
+
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(placementWithOneStone),
+        [],
+      );
+    });
+
+    it("can't be two", async () => {
+      const placementWithTwoStones = statements(`
+        example:blackPlaces a gameplay:Placement .
+        example:blackStone a gameplay:Stone ; gameplay:placedBy example:blackPlaces .
+        example:secondBlackStone a gameplay:Stone ; gameplay:placedBy example:blackPlaces .`);
+
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(placementWithTwoStones),
+        [
+          {
+            focus: "https://example.com/gameplay#blackPlaces",
+            rule: ONE_STONE_PER_PLACEMENT,
+          },
+        ],
+      );
+    });
+
+    it("can't be none", async () => {
+      const placementWithNoStone = statements(
+        "example:blackPlaces a gameplay:Placement .",
+      );
+
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(placementWithNoStone),
+        [
+          {
+            focus: "https://example.com/gameplay#blackPlaces",
+            rule: ONE_STONE_PER_PLACEMENT,
+          },
+        ],
+      );
+    });
+  });
+});
+
+describe("A Stone placed on a 9×9 Board", () => {
+  function stoneOnPoint(column: number, row: number) {
+    return statements(`
+      example:game a gameplay:Game ; gameplay:playedOn example:board .
+      example:board a gameplay:Board ; gameplay:boardSize gameplay:NineByNine .
+      example:blackPlaces a gameplay:Placement ; gameplay:moveOfGame example:game .
+      example:blackStone a gameplay:Stone ;
+        gameplay:placedBy example:blackPlaces ;
+        gameplay:onPoint example:point .
+      example:point a gameplay:Point ; gameplay:column ${column} ; gameplay:row ${row} .`);
+  }
+
+  const outsideTheBoard = [
+    {
+      focus: "https://example.com/gameplay#blackStone",
+      rule: STONE_WITHIN_BOARD_SIZE,
+    },
+  ];
+
+  describe("the Point it's on", () => {
+    it("can be at the ninth column and row, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(stoneOnPoint(9, 9)),
+        [],
+      );
+    });
+
+    it("can't be past the ninth column", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(stoneOnPoint(10, 5)),
+        outsideTheBoard,
+      );
+    });
+
+    it("can't be past the ninth row", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(stoneOnPoint(5, 10)),
+        outsideTheBoard,
+      );
+    });
+
+    it("can't be before the first column or row", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(stoneOnPoint(0, 5)),
+        outsideTheBoard,
+      );
+    });
+  });
+});
+
+describe("A Black Stone captured after White surrounds it", () => {
+  function blackStoneCapturedBy(capturingMove: string) {
+    return statements(`
+      example:blackPlaces a gameplay:Placement .
+      example:firstBlackStone a gameplay:Stone ; gameplay:placedBy example:blackPlaces .
+      example:whitePlaces a gameplay:Placement ; gameplay:follows example:blackPlaces .
+      example:whiteStone a gameplay:Stone ; gameplay:placedBy example:whitePlaces .
+      example:blackPlacesAgain a gameplay:Placement ; gameplay:follows example:whitePlaces .
+      example:blackStone a gameplay:Stone ;
+        gameplay:placedBy example:blackPlacesAgain ;
+        gameplay:capturedBy ${capturingMove} .
+      example:whitePasses a gameplay:Pass ; gameplay:follows example:blackPlacesAgain .
+      example:blackPasses a gameplay:Pass ; gameplay:follows example:whitePasses .
+      example:whitePlacesAgain a gameplay:Placement ; gameplay:follows example:blackPasses .
+      example:secondWhiteStone a gameplay:Stone ; gameplay:placedBy example:whitePlacesAgain .`);
+  }
+
+  const notCapturedByALaterPlacement = [
+    {
+      focus: "https://example.com/gameplay#blackStone",
+      rule: CAPTURED_BY_A_LATER_PLACEMENT,
+    },
+  ];
+
+  describe("the Move that captured it", () => {
+    it("can be a later Placement, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          blackStoneCapturedBy("example:whitePlacesAgain"),
+        ),
+        [],
+      );
+    });
+
+    it("can't be an earlier Placement", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          blackStoneCapturedBy("example:whitePlaces"),
+        ),
+        notCapturedByALaterPlacement,
+      );
+    });
+
+    it("can't be the Placement that placed it", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          blackStoneCapturedBy("example:blackPlacesAgain"),
+        ),
+        notCapturedByALaterPlacement,
+      );
+    });
+
+    it("can't be a Pass", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          blackStoneCapturedBy("example:blackPasses"),
+        ),
+        notCapturedByALaterPlacement,
+      );
+    });
+  });
+});
+
+describe("Black captures White's corner Stone by placing a second Stone beside it", () => {
+  const cornerCapture = `
+    @prefix point: <https://go.swille.site/data/gameplay/point/> .
+    example:blackPlaces a gameplay:Placement ; gameplay:color gameplay:Black .
+    example:blackStone a gameplay:Stone ;
+      gameplay:placedBy example:blackPlaces ;
+      gameplay:onPoint point:1-2 .
+    example:whitePlaces a gameplay:Placement ;
+      gameplay:color gameplay:White ;
+      gameplay:follows example:blackPlaces .
+    example:whiteCornerStone a gameplay:Stone ;
+      gameplay:placedBy example:whitePlaces ;
+      gameplay:onPoint point:1-1 ;
+      gameplay:capturedBy example:blackCaptures .
+    example:blackCaptures a gameplay:Placement ;
+      gameplay:color gameplay:Black ;
+      gameplay:follows example:whitePlaces .
+    example:capturingStone a gameplay:Stone ;
+      gameplay:placedBy example:blackCaptures ;
+      gameplay:onPoint point:2-1 .
+    example:whitePlacesNext a gameplay:Placement ;
+      gameplay:color gameplay:White ;
+      gameplay:follows example:blackCaptures .
+    example:whiteStone a gameplay:Stone ;
+      gameplay:placedBy example:whitePlacesNext ;
+      gameplay:onPoint point:2-2 .
+    point:1-1 a gameplay:Point ; gameplay:column 1 ; gameplay:row 1 .
+    point:1-2 a gameplay:Point ; gameplay:column 1 ; gameplay:row 2 .
+    point:2-1 a gameplay:Point ; gameplay:column 2 ; gameplay:row 1 .
+    point:2-2 a gameplay:Point ; gameplay:column 2 ; gameplay:row 2 .
+    point:3-1 a gameplay:Point ; gameplay:column 3 ; gameplay:row 1 .
+    point:5-5 a gameplay:Point ; gameplay:column 5 ; gameplay:row 5 .`;
+
+  function stringAfter(move: string, stones: string, liberties: string) {
+    const libertyStatement = liberties
+      ? `example:string gameplay:hasLiberty ${liberties} .`
+      : "";
+    return statements(`${cornerCapture}
+      example:string a gameplay:String ;
+        gameplay:afterMove ${move} ;
+        gameplay:hasStone ${stones} .
+      ${libertyStatement}`);
+  }
+
+  function breaking(rule: string) {
+    return [{ focus: "https://example.com/gameplay#string", rule }];
+  }
+
+  describe("the String of Black's capturing Stone, after the capture", () => {
+    function capturingString(stones: string, liberties: string) {
+      return stringAfter("example:blackCaptures", stones, liberties);
+    }
+
+    const itsLiberties = "point:1-1, point:3-1, point:2-2";
+
+    it("can hold the capturing Stone alone, with the three Points beside it as Liberties, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          capturingString("example:capturingStone", itsLiberties),
+        ),
+        [],
+      );
+    });
+
+    it("can't hold a White Stone", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          capturingString(
+            "example:capturingStone, example:whiteStone",
+            itsLiberties,
+          ),
+        ),
+        breaking(STRING_OF_ONE_COLOR),
+      );
+    });
+
+    it("can have the corner Point the captured Stone left empty as a Liberty", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          capturingString("example:capturingStone", "point:1-1"),
+        ),
+        [],
+      );
+    });
+
+    it("can have a Point White places a Stone on only later as a Liberty", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          capturingString("example:capturingStone", "point:2-2"),
+        ),
+        [],
+      );
+    });
+
+    it("can't have no Liberties", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          capturingString("example:capturingStone", ""),
+        ),
+        breaking(STRING_HAS_A_LIBERTY),
+      );
+    });
+
+    it("can't have a Point none of its Stones is next to as a Liberty", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          capturingString(
+            "example:capturingStone",
+            `${itsLiberties}, point:5-5`,
+          ),
+        ),
+        breaking(LIBERTIES_NEXT_TO_STONES),
+      );
+    });
+  });
+
+  describe("the String of White's corner Stone, before the capture", () => {
+    function cornerString(liberties: string) {
+      return stringAfter(
+        "example:whitePlaces",
+        "example:whiteCornerStone",
+        liberties,
+      );
+    }
+
+    it("can have the Point Black hasn't taken yet as its one Liberty, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(cornerString("point:2-1")),
+        [],
+      );
+    });
+
+    it("can't have the Point Black's first Stone occupies as a Liberty", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          cornerString("point:2-1, point:1-2"),
+        ),
+        breaking(LIBERTIES_EMPTY_AFTER_MOVE),
+      );
+    });
+  });
+});
+
+describe("A Board Size", () => {
+  describe("the Star Points it has", () => {
+    it("can be the ones the formal model states for 9×9, 13×13 and 19×19, which follow the rules", async () => {
+      assert.deepEqual(await findStatementsBreakingGameplayRules(""), []);
+    });
+
+    it("can't lie past its lines", async () => {
+      const starPointPastTheNinthLine = statements(`
+        @prefix point: <https://go.swille.site/data/gameplay/point/> .
+        gameplay:NineByNine gameplay:hasStarPoint point:10-10 .
+        point:10-10 a gameplay:Point ; gameplay:column 10 ; gameplay:row 10 .`);
+
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(starPointPastTheNinthLine),
+        [
+          {
+            focus: "https://go.swille.site/domain/gameplay#NineByNine",
+            rule: STAR_POINT_WITHIN_BOARD_SIZE,
+          },
+        ],
+      );
+    });
+  });
+});
+
 describe("The end of a Game", () => {
   describe("the Move that ended it", () => {
     it("can be a Resignation, which follows the rules", async () => {
@@ -354,7 +762,8 @@ describe("The end of a Game", () => {
     it("can't be a Placement", async () => {
       const endedByPlacement = statements(`
         example:game a gameplay:Game ; gameplay:endedBy example:placement .
-        example:placement a gameplay:Placement .`);
+        example:placement a gameplay:Placement .
+        example:stone a gameplay:Stone ; gameplay:placedBy example:placement .`);
 
       assert.deepEqual(
         await findStatementsBreakingGameplayRules(endedByPlacement),
@@ -411,9 +820,45 @@ describe("A Game started by accepting a Challenge, after Colors are assigned at 
   });
 });
 
+describe("A Game started by accepting a Challenge for a 13×13 Board", () => {
+  function gameOnBoardOfSize(boardSize: string) {
+    return statements(`
+      example:challenge a players:Challenge ; players:boardSizeChosen 13 .
+      example:game a gameplay:Game ;
+        gameplay:startedBy example:challenge ;
+        gameplay:playedOn example:board .
+      example:board a gameplay:Board ; gameplay:boardSize ${boardSize} .`);
+  }
+
+  describe("the Board Size of its Board", () => {
+    it("can be 13×13, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameOnBoardOfSize("gameplay:ThirteenByThirteen"),
+        ),
+        [],
+      );
+    });
+
+    it("can't be 9×9", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameOnBoardOfSize("gameplay:NineByNine"),
+        ),
+        [
+          {
+            focus: "https://example.com/gameplay#game",
+            rule: BOARD_SIZE_MATCHES_CHALLENGE,
+          },
+        ],
+      );
+    });
+  });
+});
+
 describe("The published Game Record fixtures", () => {
   for (const { name, gameRecord } of readPublishedGameRecords()) {
-    it(`follow every Gameplay rule: ${name}`, async () => {
+    it(`agree with every rule on the facts a Game Record records: ${name}`, async () => {
       assert.deepEqual(
         await findPartsOfGameBreakingGameplayRules(gameRecord),
         [],
