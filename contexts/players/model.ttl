@@ -8,7 +8,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://go.swille.site/domain/players> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.17.3/players> ;
+  owl:versionIRI <https://go.swille.site/domain/0.17.4/players> ;
   rdfs:label "Players" .
 
 players:Player a owl:Class ;
@@ -25,6 +25,12 @@ players:Challenge a owl:Class ;
 players:PendingChallenge a owl:Class ;
   rdfs:subClassOf players:Challenge ;
   skos:prefLabel "Pending Challenge" .
+
+players:boardSizeChosen a owl:DatatypeProperty, owl:FunctionalProperty ;
+  rdfs:label "board size chosen" ;
+  rdfs:comment "How many lines the Board's grid has in each direction, as the Challenge's creator chose. Players imports nothing from Gameplay, so the Board Size is a number here." ;
+  rdfs:domain players:Challenge ;
+  rdfs:range xsd:positiveInteger .
 
 players:createdBy a owl:ObjectProperty, owl:FunctionalProperty ;
   rdfs:label "created by" ;

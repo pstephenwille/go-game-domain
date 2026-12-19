@@ -62,7 +62,11 @@ function writePoint(point: RecordedPoint) {
       gameplay:row ${point.row} .`;
 }
 
-function writeStonePlaced(game: string, point: RecordedPoint, position: number) {
+function writeStonePlaced(
+  game: string,
+  point: RecordedPoint,
+  position: number,
+) {
   return `
     <${game}#stone-${position}> a gameplay:Stone ;
       gameplay:placedBy <${game}#move-${position}> ;
