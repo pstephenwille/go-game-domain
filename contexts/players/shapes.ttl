@@ -1,0 +1,60 @@
+@prefix players: <https://go.swille.site/domain/players#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+players:PendingChallengeShape a sh:NodeShape ;
+  sh:targetClass players:PendingChallenge ;
+  sh:property [
+    sh:path players:acceptedBy ;
+    sh:maxCount 0 ;
+    sh:message "A Pending Challenge has not been accepted or canceled"
+  ] ;
+  sh:property [
+    sh:path [ sh:inversePath players:cancels ] ;
+    sh:maxCount 0 ;
+    sh:message "A Pending Challenge has not been accepted or canceled"
+  ] .
+
+players:CancellationShape a sh:NodeShape ;
+  sh:targetClass players:Cancellation ;
+  sh:property [
+    sh:path ( players:cancels players:acceptedBy ) ;
+    sh:maxCount 0 ;
+    sh:message "Only a Pending Challenge can be canceled"
+  ] ;
+  sh:sparql [
+    sh:message "Only the Player who created a Challenge can cancel it" ;
+    sh:select """
+      PREFIX players: <https://go.swille.site/domain/players#>
+      SELECT $this WHERE {
+        $this players:cancels/players:createdBy ?creator ;
+          players:canceledBy ?canceler .
+        FILTER (?canceler != ?creator)
+      }
+    """
+  ] .
+
+players:ColorAssignmentShape a sh:NodeShape ;
+  sh:targetClass players:ColorAssignment ;
+  sh:property [
+    sh:path ( players:assignsColorsFor players:acceptedBy ) ;
+    sh:minCount 1 ;
+    sh:message "Colors are assigned only once a Challenge is accepted"
+  ] ;
+  sh:sparql [
+    sh:message "A Color Assignment gives Black and White to the Challenge's creator and the Player who accepted it" ;
+    sh:select """
+      PREFIX players: <https://go.swille.site/domain/players#>
+      SELECT $this WHERE {
+        $this players:assignsColorsFor ?challenge ;
+          players:assignsBlackTo ?black ;
+          players:assignsWhiteTo ?white .
+        ?challenge players:createdBy ?creator .
+        OPTIONAL { ?challenge players:acceptedBy ?acceptor }
+        FILTER (
+          !BOUND(?acceptor) ||
+          !((?black = ?creator && ?white = ?acceptor) ||
+            (?black = ?acceptor && ?white = ?creator))
+        )
+      }
+    """
+  ] .

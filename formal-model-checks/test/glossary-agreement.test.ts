@@ -6,76 +6,122 @@ import {
   readDomainFile,
 } from "../src/formal-model.ts";
 import {
-  findClassesDisagreeingWithGlossary,
-  findTermsWithoutAClass,
+  findModeledTermsDisagreeingWithGlossary,
+  findTermsNotModeled,
 } from "../src/glossary-agreement.ts";
 
-const GLOSSARY = `# Gameplay
+const CONTEXTS_MODELED_IN_FULL = ["players"];
 
-**Move**:
-A Player's action on their Turn.
-_Avoid_: Action, play
+const GLOSSARY = `# Players
 
-**Turn**:
-A Player's chance to make one Move.
+**Player**:
+A person with an account on the site.
+_Avoid_: User (the identity service's term), member
+
+**Player Name**:
+The name a Player chooses for other Players to see.
+_Avoid_: Display name, username
 `;
 
 const PREFIXES = `
   @prefix owl: <http://www.w3.org/2002/07/owl#> .
   @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-  @prefix gameplay: <https://go.swille.site/domain/gameplay#> .
+  @prefix players: <https://go.swille.site/domain/players#> .
 `;
 
 describe("A class in a context's module of the formal model", () => {
   describe("the glossary term its skos:prefLabel names", () => {
     it("can be a term in its context's glossary, which agrees with the glossary", () => {
       const module = `${PREFIXES}
-        gameplay:Move a owl:Class ; skos:prefLabel "Move" .`;
+        players:Player a owl:Class ; skos:prefLabel "Player" .`;
 
       assert.deepEqual(
-        findClassesDisagreeingWithGlossary(GLOSSARY, module),
+        findModeledTermsDisagreeingWithGlossary(GLOSSARY, module),
         [],
       );
     });
 
     it("can't be missing from its context's glossary", () => {
       const module = `${PREFIXES}
-        gameplay:Round a owl:Class ; skos:prefLabel "Round" .`;
+        players:Friend a owl:Class ; skos:prefLabel "Friend" .`;
 
-      assert.deepEqual(findClassesDisagreeingWithGlossary(GLOSSARY, module), [
-        { label: "Round", problem: "names no term in the glossary" },
-      ]);
+      assert.deepEqual(
+        findModeledTermsDisagreeingWithGlossary(GLOSSARY, module),
+        [{ label: "Friend", problem: "names no term in the glossary" }],
+      );
     });
 
     it("can't be a word the glossary says to avoid", () => {
       const module = `${PREFIXES}
-        gameplay:Play a owl:Class ; skos:prefLabel "Play" .`;
+        players:Member a owl:Class ; skos:prefLabel "Member" .`;
 
-      assert.deepEqual(findClassesDisagreeingWithGlossary(GLOSSARY, module), [
-        {
-          label: "Play",
-          problem: "names a word the glossary says to avoid for Move",
-        },
-      ]);
+      assert.deepEqual(
+        findModeledTermsDisagreeingWithGlossary(GLOSSARY, module),
+        [
+          {
+            label: "Member",
+            problem: "names a word the glossary says to avoid for Player",
+          },
+        ],
+      );
+    });
+  });
+});
+
+describe("A property in a context's module of the formal model", () => {
+  describe("the glossary term its skos:prefLabel names", () => {
+    it("can be a term in its context's glossary, which agrees with the glossary", () => {
+      const module = `${PREFIXES}
+        players:playerName a owl:DatatypeProperty ; skos:prefLabel "Player Name" .`;
+
+      assert.deepEqual(
+        findModeledTermsDisagreeingWithGlossary(GLOSSARY, module),
+        [],
+      );
+    });
+
+    it("can't be a word the glossary says to avoid", () => {
+      const module = `${PREFIXES}
+        players:username a owl:DatatypeProperty ; skos:prefLabel "Username" .`;
+
+      assert.deepEqual(
+        findModeledTermsDisagreeingWithGlossary(GLOSSARY, module),
+        [
+          {
+            label: "Username",
+            problem: "names a word the glossary says to avoid for Player Name",
+          },
+        ],
+      );
+    });
+
+    it("can go without a skos:prefLabel, since it then names no glossary term", () => {
+      const module = `${PREFIXES}
+        players:createdBy a owl:ObjectProperty .`;
+
+      assert.deepEqual(
+        findModeledTermsDisagreeingWithGlossary(GLOSSARY, module),
+        [],
+      );
     });
   });
 });
 
 describe("A term in a context's glossary", () => {
-  describe("its class in the context's module", () => {
-    it("can be present, which leaves nothing missing", () => {
+  describe("the class or property that models it", () => {
+    it("can be a class or a property, which leaves nothing unmodeled", () => {
       const module = `${PREFIXES}
-        gameplay:Move a owl:Class ; skos:prefLabel "Move" .
-        gameplay:Turn a owl:Class ; skos:prefLabel "Turn" .`;
+        players:Player a owl:Class ; skos:prefLabel "Player" .
+        players:playerName a owl:DatatypeProperty ; skos:prefLabel "Player Name" .`;
 
-      assert.deepEqual(findTermsWithoutAClass(GLOSSARY, module), []);
+      assert.deepEqual(findTermsNotModeled(GLOSSARY, module), []);
     });
 
     it("can't be missing", () => {
       const module = `${PREFIXES}
-        gameplay:Move a owl:Class ; skos:prefLabel "Move" .`;
+        players:Player a owl:Class ; skos:prefLabel "Player" .`;
 
-      assert.deepEqual(findTermsWithoutAClass(GLOSSARY, module), ["Turn"]);
+      assert.deepEqual(findTermsNotModeled(GLOSSARY, module), ["Player Name"]);
     });
   });
 });
@@ -93,19 +139,21 @@ describe("The published formal model", () => {
     const glossary = readDomainFile(
       `contexts/${contextModule.context}/GLOSSARY.md`,
     );
+    const isModeledInFull = CONTEXTS_MODELED_IN_FULL.includes(
+      contextModule.context,
+    );
 
     it(`names only terms its glossary defines: ${contextModule.context}`, () => {
       assert.deepEqual(
-        findClassesDisagreeingWithGlossary(glossary, contextModule.turtle),
+        findModeledTermsDisagreeingWithGlossary(glossary, contextModule.turtle),
         [],
       );
     });
 
-    it.skip(`has a class for every term its glossary defines, once the model covers them: ${contextModule.context}`, () => {
-      assert.deepEqual(
-        findTermsWithoutAClass(glossary, contextModule.turtle),
-        [],
-      );
+    it(`models every term its glossary defines: ${contextModule.context}`, {
+      skip: !isModeledInFull && "the model doesn't cover this context yet",
+    }, () => {
+      assert.deepEqual(findTermsNotModeled(glossary, contextModule.turtle), []);
     });
   }
 });

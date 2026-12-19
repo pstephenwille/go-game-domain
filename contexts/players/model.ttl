@@ -1,11 +1,80 @@
+@prefix gameplay: <https://go.swille.site/domain/gameplay#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix players: <https://go.swille.site/domain/players#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://go.swille.site/domain/players> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.17.1/players> ;
-  rdfs:label "Players" .
+  owl:versionIRI <https://go.swille.site/domain/0.17.2/players> ;
+  rdfs:label "Players" ;
+  owl:imports <https://go.swille.site/domain/0.17.2/gameplay> .
 
 players:Player a owl:Class ;
   skos:prefLabel "Player" .
+
+players:playerName a owl:DatatypeProperty, owl:FunctionalProperty ;
+  skos:prefLabel "Player Name" ;
+  rdfs:domain players:Player ;
+  rdfs:range xsd:string .
+
+players:Challenge a owl:Class ;
+  skos:prefLabel "Challenge" .
+
+players:PendingChallenge a owl:Class ;
+  rdfs:subClassOf players:Challenge ;
+  skos:prefLabel "Pending Challenge" .
+
+players:createdBy a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "created by" ;
+  rdfs:comment "The Player who shared the Challenge." ;
+  rdfs:domain players:Challenge ;
+  rdfs:range players:Player .
+
+players:acceptedBy a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "accepted by" ;
+  rdfs:comment "The Player who accepted the Challenge. No one can accept it again." ;
+  rdfs:domain players:Challenge ;
+  rdfs:range players:Player .
+
+players:startsGame a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "starts Game" ;
+  rdfs:comment "The Game that accepting the Challenge started." ;
+  rdfs:domain players:Challenge ;
+  rdfs:range gameplay:Game .
+
+players:Cancellation a owl:Class ;
+  skos:prefLabel "Cancellation" .
+
+players:cancels a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ;
+  rdfs:label "cancels" ;
+  rdfs:comment "The Challenge the Cancellation ends for good." ;
+  rdfs:domain players:Cancellation ;
+  rdfs:range players:Challenge .
+
+players:canceledBy a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "canceled by" ;
+  rdfs:comment "The Player who canceled the Challenge." ;
+  rdfs:domain players:Cancellation ;
+  rdfs:range players:Player .
+
+players:ColorAssignment a owl:Class ;
+  skos:prefLabel "Color Assignment" .
+
+players:assignsColorsFor a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ;
+  rdfs:label "assigns Colors for" ;
+  rdfs:comment "The accepted Challenge whose Players the Color Assignment decides between." ;
+  rdfs:domain players:ColorAssignment ;
+  rdfs:range players:Challenge .
+
+players:assignsBlackTo a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "assigns Black to" ;
+  rdfs:comment "The Player who plays Black, one of Gameplay's Colors." ;
+  rdfs:domain players:ColorAssignment ;
+  rdfs:range players:Player .
+
+players:assignsWhiteTo a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "assigns White to" ;
+  rdfs:comment "The Player who plays White, one of Gameplay's Colors." ;
+  rdfs:domain players:ColorAssignment ;
+  rdfs:range players:Player .
