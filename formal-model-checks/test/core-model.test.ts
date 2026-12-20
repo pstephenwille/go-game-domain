@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   findAlignmentsToUnknownClasses,
+  findModulePropertiesEqualToInversesOfGist,
   findPropertyAlignmentsToUnknownProperties,
   findTopLevelClassesWithoutUpperClass,
   readCoreAlignments,
@@ -13,6 +14,7 @@ const PREFIXES = `
   @prefix owl: <http://www.w3.org/2002/07/owl#> .
   @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
   @prefix players: <https://go.swille.site/domain/players#> .
+  @prefix gameplay: <https://go.swille.site/domain/gameplay#> .
 `;
 
 const PLAYERS_MODULE = `${PREFIXES} players:Player a owl:Class .`;
@@ -54,6 +56,12 @@ describe("A property alignment in the core of the formal model", () => {
     players:playerName a owl:DatatypeProperty .`;
   const upperOntology = `${PREFIXES}
     gist:name a owl:DatatypeProperty .`;
+  const stringModule = `${PREFIXES}
+    gameplay:hasStone a owl:ObjectProperty ;
+      rdfs:domain gameplay:String ;
+      rdfs:range gameplay:Stone .`;
+  const upperOntologyWithMembers = `${PREFIXES}
+    gist:isMemberOf a owl:ObjectProperty .`;
 
   describe("the module property it places under an upper ontology property", () => {
     it("can be a property a module defines, under a property gist defines", () => {
@@ -68,33 +76,29 @@ describe("A property alignment in the core of the formal model", () => {
       );
     });
 
-    it("can be the inverse of a property gist defines", () => {
+    it("can be under the inverse of a property gist defines", () => {
       const core = `${PREFIXES}
-        players:namedPlayer owl:inverseOf gist:name .`;
-      const moduleWithInverse = `${PREFIXES}
-        players:namedPlayer a owl:ObjectProperty .`;
+        gameplay:hasStone rdfs:subPropertyOf [ owl:inverseOf gist:isMemberOf ] .`;
 
       assert.deepEqual(
         findPropertyAlignmentsToUnknownProperties(core, [
-          moduleWithInverse,
-          upperOntology,
+          stringModule,
+          upperOntologyWithMembers,
         ]),
         [],
       );
     });
 
-    it("can't be the inverse of a property gist doesn't define", () => {
+    it("can't be under the inverse of a property gist doesn't define", () => {
       const core = `${PREFIXES}
-        players:namedPlayer owl:inverseOf gist:nickname .`;
-      const moduleWithInverse = `${PREFIXES}
-        players:namedPlayer a owl:ObjectProperty .`;
+        gameplay:hasStone rdfs:subPropertyOf [ owl:inverseOf gist:isPieceOf ] .`;
 
       assert.deepEqual(
         findPropertyAlignmentsToUnknownProperties(core, [
-          moduleWithInverse,
-          upperOntology,
+          stringModule,
+          upperOntologyWithMembers,
         ]),
-        ["https://w3id.org/semanticarts/ns/ontology/gist/nickname"],
+        ["https://w3id.org/semanticarts/ns/ontology/gist/isPieceOf"],
       );
     });
 
@@ -108,6 +112,25 @@ describe("A property alignment in the core of the formal model", () => {
         ]),
         ["https://w3id.org/semanticarts/ns/ontology/gist/nickname"],
       );
+    });
+  });
+});
+
+describe("A module property that relates things the other way round to a gist property", () => {
+  describe("its alignment to that gist property", () => {
+    it("can be under the gist property's inverse, which keeps the module's domain and range to itself", () => {
+      const core = `${PREFIXES}
+        gameplay:hasStone rdfs:subPropertyOf [ owl:inverseOf gist:isMemberOf ] .`;
+
+      assert.deepEqual(findModulePropertiesEqualToInversesOfGist(core), []);
+    });
+
+    it("can't be the exact inverse, which would make every member of anything in gist a Stone", () => {
+      const core = `${PREFIXES} gameplay:hasStone owl:inverseOf gist:isMemberOf .`;
+
+      assert.deepEqual(findModulePropertiesEqualToInversesOfGist(core), [
+        "https://go.swille.site/domain/gameplay#hasStone",
+      ]);
     });
   });
 });
@@ -240,7 +263,11 @@ describe("The published core of the formal model", () => {
     ]);
   });
 
-  it("places properties under, or as the inverse of, the gist properties they specialize", () => {
+  it("makes no module property the exact inverse of a gist property", () => {
+    assert.deepEqual(findModulePropertiesEqualToInversesOfGist(), []);
+  });
+
+  it("places properties under the gist properties they specialize, or under their inverses", () => {
     assert.deepEqual(readCorePropertyAlignments(), [
       {
         moduleProperty: "https://go.swille.site/domain/gameplay#aboutGame",
@@ -267,13 +294,13 @@ describe("The published core of the formal model", () => {
       },
       {
         moduleProperty: "https://go.swille.site/domain/gameplay#follows",
-        relation: "inverseOf",
+        relation: "subPropertyOfInverse",
         upperProperty:
           "https://w3id.org/semanticarts/ns/ontology/gist/precedesDirectly",
       },
       {
         moduleProperty: "https://go.swille.site/domain/gameplay#hasStone",
-        relation: "inverseOf",
+        relation: "subPropertyOfInverse",
         upperProperty:
           "https://w3id.org/semanticarts/ns/ontology/gist/isMemberOf",
       },

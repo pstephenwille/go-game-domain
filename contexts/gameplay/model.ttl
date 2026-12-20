@@ -7,9 +7,11 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://go.swille.site/domain/gameplay> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.18.2/gameplay> ;
+  owl:versionIRI <https://go.swille.site/domain/0.19.0/gameplay> ;
   rdfs:label "Gameplay" ;
-  owl:imports <https://go.swille.site/domain/0.18.2/players> .
+  owl:imports <https://go.swille.site/domain/0.19.0/players> .
+
+skos:prefLabel a owl:AnnotationProperty .
 
 gameplay:Ruleset a owl:Class ;
   skos:prefLabel "Ruleset" .
@@ -401,3 +403,56 @@ gameplay:aboutGame a owl:ObjectProperty, owl:FunctionalProperty ;
   rdfs:comment "The Game whose Turn or Game End the Notification tells of." ;
   rdfs:domain gameplay:Notification ;
   rdfs:range gameplay:Game .
+
+[] a owl:AllDisjointClasses ;
+  rdfs:comment "Each Move is of one kind only." ;
+  owl:members (
+    gameplay:Placement
+    gameplay:Pass
+    gameplay:Resignation
+    gameplay:DeadStoneProposal
+    gameplay:Acceptance
+    gameplay:Dispute
+  ) .
+
+[] a owl:AllDisjointClasses ;
+  rdfs:comment "A Game, its parts, its Replays and its Players are different kinds of thing. gist doesn't say that a Person is never an Event." ;
+  owl:members (
+    gameplay:Game
+    gameplay:Round
+    gameplay:Turn
+    gameplay:Move
+    gameplay:Replay
+    players:Player
+  ) .
+
+[] a owl:AllDisjointClasses ;
+  owl:members (
+    gameplay:Board
+    gameplay:Point
+    gameplay:Stone
+    gameplay:String
+  ) .
+
+[] a owl:AllDisjointClasses ;
+  owl:members (
+    gameplay:Color
+    gameplay:BoardSize
+  ) .
+
+[] a owl:AllDisjointClasses ;
+  owl:members (
+    gameplay:Ruleset
+    gameplay:Rule
+  ) .
+
+[] a owl:AllDifferent ;
+  rdfs:comment "OWL doesn't assume that different names mean different things." ;
+  owl:distinctMembers ( gameplay:Black gameplay:White ) .
+
+[] a owl:AllDifferent ;
+  owl:distinctMembers (
+    gameplay:NineByNine
+    gameplay:ThirteenByThirteen
+    gameplay:NineteenByNineteen
+  ) .

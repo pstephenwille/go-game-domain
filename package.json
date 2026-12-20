@@ -1,6 +1,6 @@
 {
   "name": "@pstephenwille/go-game-domain",
-  "version": "0.18.2",
+  "version": "0.19.0",
   "description": "Glossaries, decisions, contracts and example records for the Go game",
   "license": "UNLICENSED",
   "repository": {
@@ -24,7 +24,8 @@
   "scripts": {
     "check": "biome check .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"formal-model-checks/test/**/*.test.ts\""
+    "test": "node --test \"formal-model-checks/test/**/*.test.ts\"",
+    "reason": "node formal-model-checks/src/reason-cli.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

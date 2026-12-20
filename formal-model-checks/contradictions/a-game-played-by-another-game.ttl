@@ -1,0 +1,8 @@
+@prefix gameplay: <https://go.swille.site/domain/gameplay#> .
+@prefix players: <https://go.swille.site/domain/players#> .
+@prefix gist: <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix example: <https://example.com/gameplay#> .
+
+example:game a gameplay:Game ;
+  gameplay:blackPlayer example:blackPlayer .
+example:blackPlayer a gameplay:Game .

@@ -26,9 +26,19 @@ const PROPERTY_ALIGNMENTS = `
       ?moduleProperty rdfs:subPropertyOf ?upperProperty .
       BIND ("subPropertyOf" AS ?relation)
     } UNION {
-      ?moduleProperty owl:inverseOf ?upperProperty .
-      BIND ("inverseOf" AS ?relation)
+      ?moduleProperty rdfs:subPropertyOf [ owl:inverseOf ?upperProperty ] .
+      BIND ("subPropertyOfInverse" AS ?relation)
     }
+    FILTER (isIRI(?upperProperty))
+  }
+  ORDER BY ?moduleProperty
+`;
+
+const EXACT_INVERSES = `
+  PREFIX owl: <http://www.w3.org/2002/07/owl#>
+  SELECT ?moduleProperty WHERE {
+    ?moduleProperty owl:inverseOf ?upperProperty .
+    FILTER (isIRI(?moduleProperty))
   }
   ORDER BY ?moduleProperty
 `;
@@ -62,7 +72,7 @@ export interface CoreAlignment {
 
 export interface CorePropertyAlignment {
   moduleProperty: string;
-  relation: "subPropertyOf" | "inverseOf";
+  relation: "subPropertyOf" | "subPropertyOfInverse";
   upperProperty: string;
 }
 
@@ -158,4 +168,16 @@ export function findPropertyAlignmentsToUnknownProperties(
   return [...new Set(namedProperties)].filter(
     (namedProperty) => !declaredProperties.has(namedProperty),
   );
+}
+
+/**
+ * A module property declared as exactly the inverse of a gist property
+ * passes its own domain and range on to every use of the gist property,
+ * which HermiT found made three gist classes unsatisfiable.
+ */
+export function findModulePropertiesEqualToInversesOfGist(
+  core = readPublishedCore(),
+) {
+  const bindings = loadTurtle(core).query(EXACT_INVERSES) as Binding[];
+  return bindings.map((binding) => binding.get("moduleProperty").value);
 }

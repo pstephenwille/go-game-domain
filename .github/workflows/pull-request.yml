@@ -21,6 +21,7 @@ jobs:
       - run: pnpm check
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm reason
       - uses: pstephenwille/go-game-org-ai/actions/validate-domain@v0.4.0
       - uses: pstephenwille/go-game-org-ai/actions/check-breaking-changes@v0.4.0
         with:
