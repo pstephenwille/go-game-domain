@@ -20,6 +20,11 @@ players:ChallengeShape a sh:NodeShape ;
     sh:path players:createdAt ;
     sh:maxCount 1 ;
     sh:message "A Challenge was created at one time"
+  ] ;
+  sh:property [
+    sh:path players:acceptedBy ;
+    sh:disjoint players:createdBy ;
+    sh:message "Only a Player other than its creator can accept a Challenge"
   ] .
 
 players:CancellationShape a sh:NodeShape ;

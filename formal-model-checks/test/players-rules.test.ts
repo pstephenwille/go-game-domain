@@ -69,6 +69,35 @@ describe("A Challenge its creator has shared", () => {
   });
 });
 
+describe("A Challenge its creator has shared, and the Player who accepts it", () => {
+  it("can be a friend, which follows the rules", async () => {
+    const acceptedByFriend = players(
+      "example:challenge players:acceptedBy example:friend .",
+    );
+
+    assert.deepEqual(
+      await findStatementsBreakingPlayersRules(acceptedByFriend),
+      [],
+    );
+  });
+
+  it("can't be its creator, since a Challenge is for another Player", async () => {
+    const acceptedByCreator = players(
+      "example:challenge players:acceptedBy example:creator .",
+    );
+
+    assert.deepEqual(
+      await findStatementsBreakingPlayersRules(acceptedByCreator),
+      [
+        {
+          focus: CHALLENGE,
+          rule: "Only a Player other than its creator can accept a Challenge",
+        },
+      ],
+    );
+  });
+});
+
 describe("A Challenge its creator has shared, and when it was created", () => {
   it("can be one time, which follows the rules", async () => {
     const createdOnce = players(
