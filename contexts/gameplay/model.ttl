@@ -7,9 +7,9 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://go.swille.site/domain/gameplay> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.19.2/gameplay> ;
+  owl:versionIRI <https://go.swille.site/domain/0.19.3/gameplay> ;
   rdfs:label "Gameplay" ;
-  owl:imports <https://go.swille.site/domain/0.19.2/players> .
+  owl:imports <https://go.swille.site/domain/0.19.3/players> .
 
 skos:prefLabel a owl:AnnotationProperty .
 
@@ -61,6 +61,12 @@ gameplay:startedBy a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunc
   rdfs:comment "The Challenge whose acceptance started the Game." ;
   rdfs:domain gameplay:Game ;
   rdfs:range players:Challenge .
+
+gameplay:startedAt a owl:DatatypeProperty, owl:FunctionalProperty ;
+  rdfs:label "started at" ;
+  rdfs:comment "When the Game started, which is when its Challenge was accepted. When it ended is when the Move that ended it was made, so it isn't recorded separately." ;
+  rdfs:domain gameplay:Game ;
+  rdfs:range xsd:dateTime .
 
 gameplay:blackPlayer a owl:ObjectProperty, owl:FunctionalProperty ;
   rdfs:label "Black Player" ;
@@ -299,6 +305,12 @@ gameplay:moveNumber a owl:DatatypeProperty, owl:FunctionalProperty ;
   rdfs:domain gameplay:Move ;
   rdfs:range xsd:integer .
 
+gameplay:madeAt a owl:DatatypeProperty, owl:FunctionalProperty ;
+  rdfs:label "made at" ;
+  rdfs:comment "When the Move was made." ;
+  rdfs:domain gameplay:Move ;
+  rdfs:range xsd:dateTime .
+
 gameplay:Point a owl:Class ;
   skos:prefLabel "Point" .
 
@@ -432,7 +444,7 @@ gameplay:aboutGame a owl:ObjectProperty, owl:FunctionalProperty ;
   ) .
 
 [] a owl:AllDisjointClasses ;
-  rdfs:comment "A Game, its parts, its Replays and its Players are different kinds of thing. gist doesn't say that a Person is never an Event." ;
+  rdfs:comment "A Game, its parts, its Replays, its Players and the Challenge that started it are different kinds of thing. gist doesn't say that a Person is never an Event, or that a Commitment never is." ;
   owl:members (
     gameplay:Game
     gameplay:Round
@@ -440,6 +452,7 @@ gameplay:aboutGame a owl:ObjectProperty, owl:FunctionalProperty ;
     gameplay:Move
     gameplay:Replay
     players:Player
+    players:Challenge
   ) .
 
 [] a owl:AllDisjointClasses ;

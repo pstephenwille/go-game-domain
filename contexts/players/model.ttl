@@ -5,7 +5,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://go.swille.site/domain/players> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.19.2/players> ;
+  owl:versionIRI <https://go.swille.site/domain/0.19.3/players> ;
   rdfs:label "Players" .
 
 skos:prefLabel a owl:AnnotationProperty .
@@ -36,6 +36,12 @@ players:createdBy a owl:ObjectProperty, owl:FunctionalProperty ;
   rdfs:comment "The Player who shared the Challenge." ;
   rdfs:domain players:Challenge ;
   rdfs:range players:Player .
+
+players:createdAt a owl:DatatypeProperty, owl:FunctionalProperty ;
+  rdfs:label "created at" ;
+  rdfs:comment "When the Challenge was created." ;
+  rdfs:domain players:Challenge ;
+  rdfs:range xsd:dateTime .
 
 players:acceptedBy a owl:ObjectProperty, owl:FunctionalProperty ;
   rdfs:label "accepted by" ;

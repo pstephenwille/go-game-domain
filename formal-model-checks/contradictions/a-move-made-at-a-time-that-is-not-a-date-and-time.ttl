@@ -1,0 +1,5 @@
+@prefix gameplay: <https://go.swille.site/domain/gameplay#> .
+@prefix example: <https://example.com/gameplay#> .
+
+example:blackPasses a gameplay:Pass ;
+  gameplay:madeAt "yesterday" .

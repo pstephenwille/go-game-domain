@@ -77,6 +77,14 @@ const NO_SCORES_AFTER_RESIGNATION =
   "A Game that ended with a Resignation has no Scores";
 const WINNER_HAS_THE_HIGHER_SCORE = "The Winner has the higher Score";
 
+const MOVE_MADE_AT_ONE_TIME = "A Move was made at one time";
+const GAME_STARTED_AT_ONE_TIME = "A Game started at one time";
+const NO_MOVE_BEFORE_GAME_START = "No Move is made before its Game started";
+const NO_MOVE_BEFORE_THE_MOVE_IT_FOLLOWS =
+  "No Move is made before the Move it follows";
+const NO_GAME_BEFORE_ITS_CHALLENGE =
+  "No Game starts before its Challenge was created";
+
 const BLACK_PLAYER_ID = "a3e5b8d2-41c7-4f0a-8b6e-7d9c2e1f4b02";
 const WHITE_PLAYER_ID = "c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03";
 
@@ -129,6 +137,7 @@ const STATEMENT_PREFIXES = `
   @prefix gameplay: <https://go.swille.site/domain/gameplay#> .
   @prefix players: <https://go.swille.site/domain/players#> .
   @prefix example: <https://example.com/gameplay#> .
+  @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 `;
 
 function statements(turtle: string) {
@@ -1680,6 +1689,136 @@ describe("A Game that ended when Black resigned, before any scoring", () => {
           {
             focus: "https://example.com/gameplay#game",
             rule: NO_SCORES_AFTER_RESIGNATION,
+          },
+        ],
+      );
+    });
+  });
+});
+
+describe("A Game started by accepting a Challenge, in which both Players pass", () => {
+  interface Times {
+    challengeCreated?: string[];
+    gameStarted?: string[];
+    blackPassed?: string[];
+    whitePassed?: string[];
+  }
+
+  function dateTimes(times: string[]) {
+    return times.map((time) => `"${time}"^^xsd:dateTime`).join(", ");
+  }
+
+  function gameWithTimes({
+    challengeCreated = ["2026-12-15T09:00:00Z"],
+    gameStarted = ["2026-12-15T09:30:00Z"],
+    blackPassed = ["2026-12-15T09:31:00Z"],
+    whitePassed = ["2026-12-15T09:32:00Z"],
+  }: Times) {
+    return statements(`
+      example:challenge a players:Challenge ;
+        players:createdAt ${dateTimes(challengeCreated)} .
+      example:game a gameplay:Game ;
+        gameplay:startedBy example:challenge ;
+        gameplay:startedAt ${dateTimes(gameStarted)} .
+      example:blackPasses a gameplay:Pass ;
+        gameplay:color gameplay:Black ;
+        gameplay:moveOfGame example:game ;
+        gameplay:madeAt ${dateTimes(blackPassed)} .
+      example:whitePasses a gameplay:Pass ;
+        gameplay:color gameplay:White ;
+        gameplay:moveOfGame example:game ;
+        gameplay:follows example:blackPasses ;
+        gameplay:madeAt ${dateTimes(whitePassed)} .`);
+  }
+
+  describe("the time each Move was made", () => {
+    it("can be after the Game started and after the Move it follows, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(gameWithTimes({})),
+        [],
+      );
+    });
+
+    it("can be the same as the Move it follows, since both may fall in the same microsecond", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameWithTimes({ whitePassed: ["2026-12-15T09:31:00Z"] }),
+        ),
+        [],
+      );
+    });
+
+    it("can't be before the Game started", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameWithTimes({ blackPassed: ["2026-12-15T09:29:00Z"] }),
+        ),
+        [
+          {
+            focus: "https://example.com/gameplay#blackPasses",
+            rule: NO_MOVE_BEFORE_GAME_START,
+          },
+        ],
+      );
+    });
+
+    it("can't be before the Move it follows", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameWithTimes({ whitePassed: ["2026-12-15T09:30:30Z"] }),
+        ),
+        [
+          {
+            focus: "https://example.com/gameplay#whitePasses",
+            rule: NO_MOVE_BEFORE_THE_MOVE_IT_FOLLOWS,
+          },
+        ],
+      );
+    });
+
+    it("can't be two different times", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameWithTimes({
+            blackPassed: ["2026-12-15T09:31:00Z", "2026-12-15T09:31:30Z"],
+          }),
+        ),
+        [
+          {
+            focus: "https://example.com/gameplay#blackPasses",
+            rule: MOVE_MADE_AT_ONE_TIME,
+          },
+        ],
+      );
+    });
+  });
+
+  describe("the time the Game started", () => {
+    it("can't be before its Challenge was created", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameWithTimes({ challengeCreated: ["2026-12-15T09:45:00Z"] }),
+        ),
+        [
+          {
+            focus: "https://example.com/gameplay#game",
+            rule: NO_GAME_BEFORE_ITS_CHALLENGE,
+          },
+        ],
+      );
+    });
+
+    it("can't be two different times", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameWithTimes({
+            gameStarted: ["2026-12-15T09:30:00Z", "2026-12-15T09:20:00Z"],
+          }),
+        ),
+        [
+          {
+            focus: "https://example.com/gameplay#game",
+            rule: GAME_STARTED_AT_ONE_TIME,
           },
         ],
       );

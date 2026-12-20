@@ -5,12 +5,12 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
 <https://go.swille.site/domain/core> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.19.2/core> ;
+  owl:versionIRI <https://go.swille.site/domain/0.19.3/core> ;
   rdfs:label "Core" ;
   owl:imports
     <https://w3id.org/semanticarts/ontology/gistCore14.1.0> ,
-    <https://go.swille.site/domain/0.19.2/gameplay> ,
-    <https://go.swille.site/domain/0.19.2/players> .
+    <https://go.swille.site/domain/0.19.3/gameplay> ,
+    <https://go.swille.site/domain/0.19.3/players> .
 
 gameplay:Game rdfs:subClassOf gist:Event .
 
@@ -68,6 +68,10 @@ gameplay:follows rdfs:subPropertyOf [ owl:inverseOf gist:precedesDirectly ] .
 
 gameplay:moveNumber rdfs:subPropertyOf gist:sequence .
 
+gameplay:madeAt rdfs:subPropertyOf gist:actualEndMicrosecond .
+
+gameplay:startedAt rdfs:subPropertyOf gist:actualStartMicrosecond .
+
 gameplay:blackPlayer rdfs:subPropertyOf gist:hasParty .
 
 gameplay:whitePlayer rdfs:subPropertyOf gist:hasParty .
@@ -81,6 +85,8 @@ players:playerName rdfs:subPropertyOf gist:name .
 players:Challenge rdfs:subClassOf gist:Commitment .
 
 players:createdBy rdfs:subPropertyOf gist:hasParty .
+
+players:createdAt rdfs:subPropertyOf gist:actualStartMicrosecond .
 
 players:Cancellation rdfs:subClassOf gist:Event .
 
