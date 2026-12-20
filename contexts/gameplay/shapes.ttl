@@ -474,3 +474,65 @@ gameplay:PlayersAlternateShape a sh:NodeShape ;
       }
     """
   ] .
+
+gameplay:ScoreForAPlayerOfTheGameShape a sh:NodeShape ;
+  sh:targetClass gameplay:Score ;
+  sh:sparql [
+    sh:message "A Score is for one of its Game's two Players" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:scoreOf ?game ;
+          gameplay:scoreFor ?player .
+        FILTER NOT EXISTS { ?game gameplay:blackPlayer|gameplay:whitePlayer ?player }
+      }
+    """
+  ] .
+
+gameplay:OneScorePerPlayerShape a sh:NodeShape ;
+  sh:targetClass gameplay:Game ;
+  sh:sparql [
+    sh:message "Each Player has at most one Score in a Game" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        ?firstScore gameplay:scoreOf $this ; gameplay:scoreFor ?player .
+        ?secondScore gameplay:scoreOf $this ; gameplay:scoreFor ?player .
+        FILTER (?firstScore != ?secondScore)
+      }
+    """
+  ] .
+
+gameplay:NoScoresAfterResignationShape a sh:NodeShape ;
+  sh:targetClass gameplay:Game ;
+  sh:sparql [
+    sh:message "A Game that ended with a Resignation has no Scores" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:endedBy ?resignation .
+        ?resignation a gameplay:Resignation .
+        ?gamesScore gameplay:scoreOf $this .
+      }
+    """
+  ] .
+
+gameplay:WinnerHasTheHigherScoreShape a sh:NodeShape ;
+  sh:targetClass gameplay:Game ;
+  sh:sparql [
+    sh:message "The Winner has the higher Score" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      PREFIX gist: <https://w3id.org/semanticarts/ns/ontology/gist/>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:winner ?winner .
+        ?winnersScore gameplay:scoreOf $this ;
+          gameplay:scoreFor ?winner ;
+          gist:numericValue ?winningScore .
+        ?otherScore gameplay:scoreOf $this ;
+          gameplay:scoreFor ?otherPlayer ;
+          gist:numericValue ?otherPlayersScore .
+        FILTER (?otherPlayer != ?winner && ?otherPlayersScore >= ?winningScore)
+      }
+    """
+  ] .

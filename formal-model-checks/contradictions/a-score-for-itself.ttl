@@ -1,0 +1,6 @@
+@prefix gameplay: <https://go.swille.site/domain/gameplay#> .
+@prefix players: <https://go.swille.site/domain/players#> .
+@prefix example: <https://example.com/gameplay#> .
+
+example:whitesScore a gameplay:Score ;
+  gameplay:scoreFor example:whitesScore .

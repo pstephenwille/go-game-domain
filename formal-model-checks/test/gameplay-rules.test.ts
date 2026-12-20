@@ -70,6 +70,12 @@ const ONE_WINNER = "A Game has at most one Winner";
 const WINNER_ONLY_AFTER_GAME_END = "Only a Game that has ended has a Winner";
 const RESIGNING_PLAYER_LOSES =
   "When a Player resigns, the Winner is the other Player";
+const SCORE_FOR_A_PLAYER_OF_THE_GAME =
+  "A Score is for one of its Game's two Players";
+const ONE_SCORE_PER_PLAYER = "Each Player has at most one Score in a Game";
+const NO_SCORES_AFTER_RESIGNATION =
+  "A Game that ended with a Resignation has no Scores";
+const WINNER_HAS_THE_HIGHER_SCORE = "The Winner has the higher Score";
 
 const BLACK_PLAYER_ID = "a3e5b8d2-41c7-4f0a-8b6e-7d9c2e1f4b02";
 const WHITE_PLAYER_ID = "c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03";
@@ -119,6 +125,7 @@ function gameEndingWith(...answers: RecordedMove[]) {
 }
 
 const STATEMENT_PREFIXES = `
+  @prefix gist: <https://w3id.org/semanticarts/ns/ontology/gist/> .
   @prefix gameplay: <https://go.swille.site/domain/gameplay#> .
   @prefix players: <https://go.swille.site/domain/players#> .
   @prefix example: <https://example.com/gameplay#> .
@@ -1548,6 +1555,133 @@ describe("A Game that ended when a Player resigned", () => {
           gameResignedBy("White", "example:whitePlayer"),
         ),
         breakingWinnerIsTheOtherPlayer,
+      );
+    });
+  });
+});
+
+describe("At Game End, the engine scores a Game that White won after both Players agreed on the Dead Stones", () => {
+  function score(name: string, player: string, value: number) {
+    return `example:${name} a gameplay:Score ;
+      gameplay:scoreOf example:game ;
+      gameplay:scoreFor example:${player} ;
+      gist:numericValue ${value.toFixed(1)} .`;
+  }
+
+  function scoredGame(...scores: string[]) {
+    return statements(`
+      example:game a gameplay:Game ;
+        gameplay:endedBy example:whitesAcceptance ;
+        gameplay:blackPlayer example:blackPlayer ;
+        gameplay:whitePlayer example:whitePlayer ;
+        gameplay:winner example:whitePlayer .
+      example:whitesAcceptance a gameplay:Acceptance ;
+        gameplay:color gameplay:White ;
+        gameplay:moveOfGame example:game .
+      ${scores.join("\n")}`);
+  }
+
+  const blacksScore = score("blacksScore", "blackPlayer", 40);
+  const whitesScore = score("whitesScore", "whitePlayer", 48.5);
+
+  describe("the Players its Scores are for", () => {
+    it("can be Black and White, one Score each, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          scoredGame(blacksScore, whitesScore),
+        ),
+        [],
+      );
+    });
+
+    it("can't include a Player who didn't play in the Game", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          scoredGame(whitesScore, score("onlookersScore", "onlooker", 3)),
+        ),
+        [
+          {
+            focus: "https://example.com/gameplay#onlookersScore",
+            rule: SCORE_FOR_A_PLAYER_OF_THE_GAME,
+          },
+        ],
+      );
+    });
+
+    it("can't include Black twice", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          scoredGame(
+            blacksScore,
+            score("secondBlackScore", "blackPlayer", 41),
+            whitesScore,
+          ),
+        ),
+        [
+          {
+            focus: "https://example.com/gameplay#game",
+            rule: ONE_SCORE_PER_PLAYER,
+          },
+        ],
+      );
+    });
+  });
+
+  describe("the Winner's Score", () => {
+    it("can't be lower than the other Player's", async () => {
+      const blacksHigherScore = score("blacksScore", "blackPlayer", 50);
+
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          scoredGame(blacksHigherScore, whitesScore),
+        ),
+        [
+          {
+            focus: "https://example.com/gameplay#game",
+            rule: WINNER_HAS_THE_HIGHER_SCORE,
+          },
+        ],
+      );
+    });
+  });
+});
+
+describe("A Game that ended when Black resigned, before any scoring", () => {
+  function resignedGame(scores: string) {
+    return statements(`
+      example:game a gameplay:Game ;
+        gameplay:endedBy example:blacksResignation ;
+        gameplay:blackPlayer example:blackPlayer ;
+        gameplay:whitePlayer example:whitePlayer ;
+        gameplay:winner example:whitePlayer .
+      example:blacksResignation a gameplay:Resignation ;
+        gameplay:color gameplay:Black ;
+        gameplay:moveOfGame example:game .
+      ${scores}`);
+  }
+
+  describe("its Scores", () => {
+    it("can be none, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(resignedGame("")),
+        [],
+      );
+    });
+
+    it("can't include one, since a Resignation ends the Game unscored", async () => {
+      const whitesScore = `example:whitesScore a gameplay:Score ;
+        gameplay:scoreOf example:game ;
+        gameplay:scoreFor example:whitePlayer ;
+        gist:numericValue 48.5 .`;
+
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(resignedGame(whitesScore)),
+        [
+          {
+            focus: "https://example.com/gameplay#game",
+            rule: NO_SCORES_AFTER_RESIGNATION,
+          },
+        ],
       );
     });
   });
