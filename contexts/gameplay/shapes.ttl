@@ -176,6 +176,59 @@ gameplay:CapturedByALaterPlacementShape a sh:NodeShape ;
     """
   ] .
 
+gameplay:CapturedWhenItsLastLibertyIsTakenShape a sh:NodeShape ;
+  sh:targetClass gameplay:Stone ;
+  sh:sparql [
+    sh:message "A Stone is captured only when a Placement takes its String's last Liberty" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:capturedBy ?capture .
+        ?capture gameplay:follows ?moveBefore .
+        ?stringBefore gameplay:afterMove ?moveBefore ;
+          gameplay:hasStone $this .
+        ?capturingStone gameplay:placedBy ?capture ;
+          gameplay:onPoint ?pointTaken .
+        FILTER (
+          NOT EXISTS { ?stringBefore gameplay:hasLiberty ?pointTaken } ||
+          EXISTS {
+            ?stringBefore gameplay:hasLiberty ?otherLiberty .
+            FILTER (?otherLiberty != ?pointTaken)
+          }
+        )
+      }
+    """
+  ] .
+
+gameplay:CapturesOnlyTheOtherPlayersStonesShape a sh:NodeShape ;
+  sh:targetClass gameplay:Stone ;
+  sh:sparql [
+    sh:message "A Placement captures only the other Player's Stones" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:capturedBy/gameplay:color ?capturingColor ;
+          gameplay:placedBy/gameplay:color ?capturingColor .
+      }
+    """
+  ] .
+
+gameplay:CapturesTheWholeStringShape a sh:NodeShape ;
+  sh:targetClass gameplay:Stone ;
+  sh:sparql [
+    sh:message "A Placement that captures a Stone captures every Stone in its String" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        ?capturedStone gameplay:capturedBy ?capture .
+        ?capture gameplay:follows ?moveBefore .
+        ?stringBefore gameplay:afterMove ?moveBefore ;
+          gameplay:hasStone ?capturedStone, $this .
+        FILTER NOT EXISTS { $this gameplay:capturedBy ?capture }
+      }
+    """
+  ] .
+
 gameplay:StarPointWithinBoardSizeShape a sh:NodeShape ;
   sh:targetClass gameplay:BoardSize ;
   sh:sparql [
