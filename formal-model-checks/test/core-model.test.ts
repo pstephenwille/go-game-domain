@@ -177,9 +177,17 @@ describe("The published core of the formal model", () => {
         upperClass: "https://w3id.org/semanticarts/ns/ontology/gist/Event",
       },
       {
+        moduleClass: "https://go.swille.site/domain/gameplay#Notification",
+        upperClass: "https://w3id.org/semanticarts/ns/ontology/gist/Message",
+      },
+      {
         moduleClass: "https://go.swille.site/domain/gameplay#Point",
         upperClass:
           "https://w3id.org/semanticarts/ns/ontology/gist/NetworkNode",
+      },
+      {
+        moduleClass: "https://go.swille.site/domain/gameplay#Replay",
+        upperClass: "https://w3id.org/semanticarts/ns/ontology/gist/Event",
       },
       {
         moduleClass: "https://go.swille.site/domain/gameplay#Round",
@@ -235,6 +243,11 @@ describe("The published core of the formal model", () => {
   it("places properties under, or as the inverse of, the gist properties they specialize", () => {
     assert.deepEqual(readCorePropertyAlignments(), [
       {
+        moduleProperty: "https://go.swille.site/domain/gameplay#aboutGame",
+        relation: "subPropertyOf",
+        upperProperty: "https://w3id.org/semanticarts/ns/ontology/gist/isAbout",
+      },
+      {
         moduleProperty: "https://go.swille.site/domain/gameplay#adjacentTo",
         relation: "subPropertyOf",
         upperProperty:
@@ -281,6 +294,12 @@ describe("The published core of the formal model", () => {
         relation: "subPropertyOf",
         upperProperty:
           "https://w3id.org/semanticarts/ns/ontology/gist/isPartOf",
+      },
+      {
+        moduleProperty: "https://go.swille.site/domain/gameplay#notifies",
+        relation: "subPropertyOf",
+        upperProperty:
+          "https://w3id.org/semanticarts/ns/ontology/gist/hasRecipient",
       },
       {
         moduleProperty: "https://go.swille.site/domain/gameplay#roundOfGame",

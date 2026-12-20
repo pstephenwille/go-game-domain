@@ -5,12 +5,12 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
 <https://go.swille.site/domain/core> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.17.6/core> ;
+  owl:versionIRI <https://go.swille.site/domain/0.17.7/core> ;
   rdfs:label "Core" ;
   owl:imports
     <https://w3id.org/semanticarts/ontology/gistCore14.1.0> ,
-    <https://go.swille.site/domain/0.17.6/gameplay> ,
-    <https://go.swille.site/domain/0.17.6/players> .
+    <https://go.swille.site/domain/0.17.7/gameplay> ,
+    <https://go.swille.site/domain/0.17.7/players> .
 
 gameplay:Game rdfs:subClassOf gist:Event .
 
@@ -40,6 +40,10 @@ gameplay:Ruleset rdfs:subClassOf gist:Specification .
 
 gameplay:ScoringMethod rdfs:subClassOf gist:Specification .
 
+gameplay:Notification rdfs:subClassOf gist:Message .
+
+gameplay:Replay rdfs:subClassOf gist:Event .
+
 gameplay:roundOfGame rdfs:subPropertyOf gist:isPartOf .
 
 gameplay:turnOfRound rdfs:subPropertyOf gist:isPartOf .
@@ -53,6 +57,10 @@ gameplay:boardSize rdfs:subPropertyOf gist:isCategorizedBy .
 gameplay:adjacentTo rdfs:subPropertyOf gist:isConnectedTo .
 
 gameplay:hasStone owl:inverseOf gist:isMemberOf .
+
+gameplay:notifies rdfs:subPropertyOf gist:hasRecipient .
+
+gameplay:aboutGame rdfs:subPropertyOf gist:isAbout .
 
 gameplay:follows owl:inverseOf gist:precedesDirectly .
 

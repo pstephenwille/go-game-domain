@@ -10,8 +10,6 @@ import {
   findTermsNotModeled,
 } from "../src/glossary-agreement.ts";
 
-const CONTEXTS_MODELED_IN_FULL = ["players"];
-
 const GLOSSARY = `# Players
 
 **Player**:
@@ -176,9 +174,6 @@ describe("The published formal model", () => {
     const glossary = readDomainFile(
       `contexts/${contextModule.context}/GLOSSARY.md`,
     );
-    const isModeledInFull = CONTEXTS_MODELED_IN_FULL.includes(
-      contextModule.context,
-    );
 
     it(`names only terms its glossary defines: ${contextModule.context}`, () => {
       assert.deepEqual(
@@ -187,9 +182,7 @@ describe("The published formal model", () => {
       );
     });
 
-    it(`models every term its glossary defines: ${contextModule.context}`, {
-      skip: !isModeledInFull && "the model doesn't cover this context yet",
-    }, () => {
+    it(`models every term its glossary defines: ${contextModule.context}`, () => {
       assert.deepEqual(findTermsNotModeled(glossary, contextModule.turtle), []);
     });
   }
