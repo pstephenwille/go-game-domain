@@ -52,7 +52,8 @@
   gameplay:moveOfGame <urn:uuid:5d7c1b1e-6a0f-4c58-9c1d-2f6f0c1d9a01> ;
   gameplay:follows <urn:uuid:5d7c1b1e-6a0f-4c58-9c1d-2f6f0c1d9a01#move-4> ;
   gameplay:moveNumber 5 ;
-  gameplay:color gameplay:Black .
+  gameplay:color gameplay:Black ;
+  gameplay:identifiesCandidate point:4-5 .
 
 <urn:uuid:5d7c1b1e-6a0f-4c58-9c1d-2f6f0c1d9a01#move-6> a gameplay:Acceptance ;
   gameplay:moveOfGame <urn:uuid:5d7c1b1e-6a0f-4c58-9c1d-2f6f0c1d9a01> ;

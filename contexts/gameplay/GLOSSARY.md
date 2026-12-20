@@ -8,6 +8,10 @@ The rules of Go as played on this site: how Moves are made, when a Game ends, an
 The rules by which a Game is played and scored. Every Game uses the American Go Association (AGA) rules with Area Scoring, under which White must be the last to pass.
 _Avoid_: Rules variant, game mode
 
+**Scoring Method**:
+The way a Game's winner is worked out at Game End. Every Game uses Area Scoring.
+_Avoid_: Counting, scoring system
+
 **Area Scoring**:
 The scoring method in which a Player's score is the number of their Stones on the Board plus the number of empty Points surrounded only by their Stones, once any Dead Stones are removed.
 _Avoid_: Area counting, Chinese counting, territory scoring (a different method)

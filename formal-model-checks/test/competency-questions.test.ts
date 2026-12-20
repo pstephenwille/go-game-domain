@@ -27,6 +27,28 @@ function example(name: string) {
   return `https://example.com/gameplay#${name}`;
 }
 
+describe("A competency question asked over example data", () => {
+  describe("the terms the example data uses", () => {
+    it("can't include one the formal model doesn't define", () => {
+      const dataWithAnUndefinedTerm = exampleData(
+        "example:stone a gameplay:Pebble .",
+      );
+
+      assert.throws(
+        () =>
+          answerQuestion(
+            question("SELECT ?stone WHERE { ?stone a gameplay:Pebble }"),
+            dataWithAnUndefinedTerm,
+          ),
+        {
+          message:
+            "The example data uses terms the formal model doesn't define: https://go.swille.site/domain/gameplay#Pebble",
+        },
+      );
+    });
+  });
+});
+
 describe("Questions the formal model answers about Players and their Challenges", () => {
   it("Which of a Player's Challenges are still pending?", () => {
     const challengesShared = exampleData(`
@@ -187,6 +209,99 @@ describe("Questions the formal model answers about the Board", () => {
         { column: "7", row: "7" },
         { column: "4", row: "10" },
         { column: "10", row: "10" },
+      ],
+    );
+  });
+});
+
+describe("Questions the formal model answers about how a Game is scored", () => {
+  it("What is the Komi under the AGA rules?", () => {
+    assert.deepEqual(
+      answerQuestion(
+        question(
+          "SELECT ?komi WHERE { gameplay:AGARuleset gameplay:komi ?komi }",
+        ),
+        exampleData(""),
+      ),
+      [{ komi: "7.5" }],
+    );
+  });
+
+  it("Which Scoring Method do the AGA rules use?", () => {
+    assert.deepEqual(
+      answerQuestion(
+        question(`
+          SELECT ?scoringMethod WHERE {
+            gameplay:AGARuleset gameplay:scoringMethod ?scoringMethod .
+          }`),
+        exampleData(""),
+      ),
+      [{ scoringMethod: "https://go.swille.site/domain/gameplay#AreaScoring" }],
+    );
+  });
+});
+
+describe("Questions the formal model answers about the candidates for Dead Stones", () => {
+  const whiteIdentifiesDeadBlackStones = exampleData(`
+    example:blacksProposal a gameplay:DeadStoneProposal ;
+      gameplay:color gameplay:Black ;
+      gameplay:identifiesCandidate point:4-5 .
+    example:whitesAcceptance a gameplay:Acceptance ;
+      gameplay:color gameplay:White ;
+      gameplay:follows example:blacksProposal ;
+      gameplay:identifiesCandidate point:1-1, point:1-2 .
+    example:blacksAcceptance a gameplay:Acceptance ;
+      gameplay:color gameplay:Black ;
+      gameplay:follows example:whitesAcceptance .`);
+
+  it("Which Points did White's Acceptance identify as candidates?", () => {
+    assert.deepEqual(
+      answerQuestion(
+        question(`
+          SELECT ?point WHERE {
+            example:whitesAcceptance gameplay:identifiesCandidate ?point .
+          }
+          ORDER BY ?point`),
+        whiteIdentifiesDeadBlackStones,
+      ),
+      [
+        { point: "https://go.swille.site/data/gameplay/point/1-1" },
+        { point: "https://go.swille.site/data/gameplay/point/1-2" },
+      ],
+    );
+  });
+
+  it("Which Moves identified a given Point as a candidate?", () => {
+    assert.deepEqual(
+      answerQuestion(
+        question(`
+          SELECT ?move WHERE {
+            ?move gameplay:identifiesCandidate <https://go.swille.site/data/gameplay/point/4-5> .
+          }`),
+        whiteIdentifiesDeadBlackStones,
+      ),
+      [{ move: example("blacksProposal") }],
+    );
+  });
+});
+
+describe("Questions the formal model answers about Dead Stones", () => {
+  it("Which Stones were removed as dead before scoring?", () => {
+    const gameEndedWithDeadStones = exampleData(`
+      example:whiteStone a gameplay:Stone .
+      example:deadWhiteStone a gameplay:DeadStone .
+      example:deadBlackStone a gameplay:DeadStone .`);
+
+    assert.deepEqual(
+      answerQuestion(
+        question(`
+          SELECT ?stone WHERE { ?stone a gameplay:DeadStone }
+          ORDER BY ?stone`),
+        gameEndedWithDeadStones,
+      ),
+      [
+        { stone: example("deadBlackStone") },
+        { stone: example("deadWhiteStone") },
       ],
     );
   });
