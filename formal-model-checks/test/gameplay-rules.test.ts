@@ -44,6 +44,15 @@ const LIBERTIES_EMPTY_AFTER_MOVE =
 const MOVE_OF_THE_GAME_ITS_ROUND_IS_IN =
   "A Move is a Move of the Game its Turn's Round is part of";
 
+const DEAD_STONES_ONLY_AFTER_ACCEPTANCE =
+  "Only a Game ended by an Acceptance has Dead Stones";
+const DEAD_STONE_NEVER_CAPTURED = "A Dead Stone was never captured";
+
+const ONLY_PROPOSAL_OR_WHITES_ACCEPTANCE_IDENTIFIES =
+  "Only a Dead Stone Proposal, or White's Acceptance of one, identifies candidates";
+const CANDIDATE_WITHIN_BOARD_SIZE =
+  "A candidate lies on a Point within its Game's Board Size";
+
 const BLACK_PLAYER_ID = "a3e5b8d2-41c7-4f0a-8b6e-7d9c2e1f4b02";
 const WHITE_PLAYER_ID = "c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03";
 
@@ -716,6 +725,223 @@ describe("Black captures White's corner Stone by placing a second Stone beside i
           cornerString("point:2-1, point:1-2"),
         ),
         breaking(LIBERTIES_EMPTY_AFTER_MOVE),
+      );
+    });
+  });
+});
+
+describe("A White Stone both Players agreed was dead", () => {
+  function deadStoneInGameEndedBy(kindOfWhitesLastMove: string, capture = "") {
+    return statements(`
+      example:game a gameplay:Game ; gameplay:endedBy example:lastMove .
+      example:whitePlaces a gameplay:Placement ; gameplay:moveOfGame example:game .
+      example:deadWhiteStone a gameplay:DeadStone ;
+        gameplay:placedBy example:whitePlaces ${capture} .
+      example:blackPlaces a gameplay:Placement ; gameplay:follows example:whitePlaces .
+      example:blackStone a gameplay:Stone ; gameplay:placedBy example:blackPlaces .
+      example:lastMove a gameplay:${kindOfWhitesLastMove} ;
+        gameplay:color gameplay:White ;
+        gameplay:follows example:blackPlaces .`);
+  }
+
+  function breaking(rule: string) {
+    return [{ focus: "https://example.com/gameplay#deadWhiteStone", rule }];
+  }
+
+  describe("the Move that ended its Game", () => {
+    it("can be an Acceptance, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          deadStoneInGameEndedBy("Acceptance"),
+        ),
+        [],
+      );
+    });
+
+    it("can't be a Resignation, after which nothing is scored", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          deadStoneInGameEndedBy("Resignation"),
+        ),
+        breaking(DEAD_STONES_ONLY_AFTER_ACCEPTANCE),
+      );
+    });
+
+    it("can't be a Pass, after which every Stone still on the Board counts", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          deadStoneInGameEndedBy("Pass"),
+        ),
+        breaking(DEAD_STONES_ONLY_AFTER_ACCEPTANCE),
+      );
+    });
+  });
+
+  describe("its Capture", () => {
+    it("can't have happened, since it was still on the Board at Game End", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          deadStoneInGameEndedBy(
+            "Acceptance",
+            "; gameplay:capturedBy example:blackPlaces",
+          ),
+        ),
+        breaking(DEAD_STONE_NEVER_CAPTURED),
+      );
+    });
+  });
+});
+
+describe("After both Players pass in the same Round, the candidates for Dead Stones", () => {
+  function answeredProposal(whitesAnswer: string, blacksAnswer: string) {
+    const blacksAnswerStatement = blacksAnswer
+      ? `example:blacksAnswer a gameplay:${blacksAnswer} ;
+          gameplay:color gameplay:Black ;
+          gameplay:follows example:whitesAnswer .`
+      : "";
+    return `
+      @prefix point: <https://go.swille.site/data/gameplay/point/> .
+      example:blackPlaces a gameplay:Placement ; gameplay:color gameplay:Black .
+      example:blackStone a gameplay:Stone ; gameplay:placedBy example:blackPlaces .
+      example:whitePlaces a gameplay:Placement ;
+        gameplay:color gameplay:White ;
+        gameplay:follows example:blackPlaces .
+      example:whiteStone a gameplay:Stone ; gameplay:placedBy example:whitePlaces .
+      example:blackPasses a gameplay:Pass ;
+        gameplay:color gameplay:Black ;
+        gameplay:follows example:whitePlaces .
+      example:whitePasses a gameplay:Pass ;
+        gameplay:color gameplay:White ;
+        gameplay:follows example:blackPasses .
+      example:blacksProposal a gameplay:DeadStoneProposal ;
+        gameplay:color gameplay:Black ;
+        gameplay:follows example:whitePasses .
+      example:whitesAnswer a gameplay:${whitesAnswer} ;
+        gameplay:color gameplay:White ;
+        gameplay:follows example:blacksProposal .
+      ${blacksAnswerStatement}`;
+  }
+
+  function identifiedBy(
+    identifyingMove: string,
+    whitesAnswer: string,
+    blacksAnswer = "",
+  ) {
+    return statements(`${answeredProposal(whitesAnswer, blacksAnswer)}
+      example:${identifyingMove} gameplay:identifiesCandidate point:4-5 .`);
+  }
+
+  function breakingFor(identifyingMove: string) {
+    return [
+      {
+        focus: `https://example.com/gameplay#${identifyingMove}`,
+        rule: ONLY_PROPOSAL_OR_WHITES_ACCEPTANCE_IDENTIFIES,
+      },
+    ];
+  }
+
+  describe("the Move that identifies them", () => {
+    it("can be Black's Dead Stone Proposal, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          identifiedBy("blacksProposal", "Acceptance", "Acceptance"),
+        ),
+        [],
+      );
+    });
+
+    it("can be White's Acceptance of the proposal, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          identifiedBy("whitesAnswer", "Acceptance", "Acceptance"),
+        ),
+        [],
+      );
+    });
+
+    it("can't be White's Dispute of the proposal", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          identifiedBy("whitesAnswer", "Dispute"),
+        ),
+        breakingFor("whitesAnswer"),
+      );
+    });
+
+    it("can't be Black's Acceptance of White's candidates", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          identifiedBy("blacksAnswer", "Acceptance", "Acceptance"),
+        ),
+        breakingFor("blacksAnswer"),
+      );
+    });
+
+    it("can't be Black's Dispute of White's candidates", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          identifiedBy("blacksAnswer", "Acceptance", "Dispute"),
+        ),
+        breakingFor("blacksAnswer"),
+      );
+    });
+
+    it("can't be a Pass", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          identifiedBy("whitePasses", "Acceptance", "Acceptance"),
+        ),
+        breakingFor("whitePasses"),
+      );
+    });
+  });
+});
+
+describe("A Dead Stone Proposal in a Game on a 9×9 Board", () => {
+  function proposalIdentifying(column: number, row: number) {
+    return statements(`
+      @prefix point: <https://go.swille.site/data/gameplay/point/> .
+      example:game a gameplay:Game ; gameplay:playedOn example:board .
+      example:board a gameplay:Board ; gameplay:boardSize gameplay:NineByNine .
+      example:blacksProposal a gameplay:DeadStoneProposal ;
+        gameplay:moveOfGame example:game ;
+        gameplay:identifiesCandidate example:point .
+      example:point a gameplay:Point ; gameplay:column ${column} ; gameplay:row ${row} .`);
+  }
+
+  const outsideTheBoard = [
+    {
+      focus: "https://example.com/gameplay#blacksProposal",
+      rule: CANDIDATE_WITHIN_BOARD_SIZE,
+    },
+  ];
+
+  describe("the Point of a candidate it identifies", () => {
+    it("can be at the ninth column and row, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(proposalIdentifying(9, 9)),
+        [],
+      );
+    });
+
+    it("can't be past the ninth column", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(proposalIdentifying(10, 5)),
+        outsideTheBoard,
+      );
+    });
+
+    it("can't be past the ninth row", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(proposalIdentifying(5, 10)),
+        outsideTheBoard,
+      );
+    });
+
+    it("can't be before the first column or row", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(proposalIdentifying(0, 5)),
+        outsideTheBoard,
       );
     });
   });

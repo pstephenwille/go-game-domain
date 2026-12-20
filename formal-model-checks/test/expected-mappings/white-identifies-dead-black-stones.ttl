@@ -72,13 +72,15 @@
   gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
   gameplay:follows <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-6> ;
   gameplay:moveNumber 7 ;
-  gameplay:color gameplay:Black .
+  gameplay:color gameplay:Black ;
+  gameplay:identifiesCandidate point:4-5 .
 
 <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-8> a gameplay:Acceptance ;
   gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
   gameplay:follows <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-7> ;
   gameplay:moveNumber 8 ;
-  gameplay:color gameplay:White .
+  gameplay:color gameplay:White ;
+  gameplay:identifiesCandidate point:1-1 .
 
 <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-9> a gameplay:Acceptance ;
   gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;

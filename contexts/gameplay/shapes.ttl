@@ -268,3 +268,58 @@ gameplay:MoveOfTheGameItsRoundIsInShape a sh:NodeShape ;
       }
     """
   ] .
+
+gameplay:DeadStonesOnlyAfterAcceptanceShape a sh:NodeShape ;
+  sh:targetClass gameplay:DeadStone ;
+  sh:sparql [
+    sh:message "Only a Game ended by an Acceptance has Dead Stones" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT $this WHERE {
+        $this gameplay:placedBy/gameplay:moveOfGame/gameplay:endedBy ?lastMove .
+        FILTER NOT EXISTS { ?lastMove a gameplay:Acceptance }
+      }
+    """
+  ] .
+
+gameplay:DeadStoneNeverCapturedShape a sh:NodeShape ;
+  sh:targetClass gameplay:DeadStone ;
+  sh:property [
+    sh:path gameplay:capturedBy ;
+    sh:maxCount 0 ;
+    sh:message "A Dead Stone was never captured"
+  ] .
+
+gameplay:OnlyProposalOrWhitesAcceptanceIdentifiesShape a sh:NodeShape ;
+  sh:targetSubjectsOf gameplay:identifiesCandidate ;
+  sh:sparql [
+    sh:message "Only a Dead Stone Proposal, or White's Acceptance of one, identifies candidates" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:identifiesCandidate ?candidate .
+        FILTER NOT EXISTS { $this a gameplay:DeadStoneProposal }
+        FILTER NOT EXISTS {
+          $this a gameplay:Acceptance ;
+            gameplay:color gameplay:White ;
+            gameplay:follows ?proposal .
+          ?proposal a gameplay:DeadStoneProposal .
+        }
+      }
+    """
+  ] .
+
+gameplay:CandidateWithinBoardSizeShape a sh:NodeShape ;
+  sh:targetSubjectsOf gameplay:identifiesCandidate ;
+  sh:sparql [
+    sh:message "A candidate lies on a Point within its Game's Board Size" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:moveOfGame/gameplay:playedOn/gameplay:boardSize/gameplay:lineCount ?lineCount ;
+          gameplay:identifiesCandidate ?candidate .
+        ?candidate gameplay:column ?column ; gameplay:row ?row .
+        FILTER (?column < 1 || ?row < 1 || ?column > ?lineCount || ?row > ?lineCount)
+      }
+    """
+  ] .

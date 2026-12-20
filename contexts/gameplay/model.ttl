@@ -7,9 +7,35 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://go.swille.site/domain/gameplay> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.17.4/gameplay> ;
+  owl:versionIRI <https://go.swille.site/domain/0.17.5/gameplay> ;
   rdfs:label "Gameplay" ;
-  owl:imports <https://go.swille.site/domain/0.17.4/players> .
+  owl:imports <https://go.swille.site/domain/0.17.5/players> .
+
+gameplay:Ruleset a owl:Class ;
+  skos:prefLabel "Ruleset" .
+
+gameplay:AGARuleset a gameplay:Ruleset ;
+  rdfs:label "AGA rules" ;
+  rdfs:comment "The American Go Association rules, which every Game uses." ;
+  gameplay:scoringMethod gameplay:AreaScoring ;
+  gameplay:komi 7.5 .
+
+gameplay:scoringMethod a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "scoring method" ;
+  rdfs:comment "The Scoring Method the Ruleset uses." ;
+  rdfs:domain gameplay:Ruleset ;
+  rdfs:range gameplay:ScoringMethod .
+
+gameplay:ScoringMethod a owl:Class ;
+  skos:prefLabel "Scoring Method" .
+
+gameplay:AreaScoring a gameplay:ScoringMethod ;
+  skos:prefLabel "Area Scoring" .
+
+gameplay:komi a owl:DatatypeProperty, owl:FunctionalProperty ;
+  skos:prefLabel "Komi" ;
+  rdfs:domain gameplay:Ruleset ;
+  rdfs:range xsd:decimal .
 
 gameplay:Game a owl:Class ;
   skos:prefLabel "Game" .
@@ -314,4 +340,14 @@ gameplay:hasLiberty a owl:ObjectProperty ;
   skos:prefLabel "Liberty" ;
   rdfs:comment "An empty Point next to one of the String's Stones." ;
   rdfs:domain gameplay:String ;
+  rdfs:range gameplay:Point .
+
+gameplay:DeadStone a owl:Class ;
+  rdfs:subClassOf gameplay:Stone ;
+  skos:prefLabel "Dead Stone" .
+
+gameplay:identifiesCandidate a owl:ObjectProperty ;
+  rdfs:label "identifies candidate" ;
+  rdfs:comment "A Point whose Stone the Move identifies as dead, along with the rest of its String." ;
+  rdfs:domain gameplay:Move ;
   rdfs:range gameplay:Point .

@@ -1,13 +1,13 @@
 import { loadTurtle } from "./formal-model.ts";
 import { type GlossaryTerm, parseGlossaryTerms } from "./glossary.ts";
 
+/**
+ * Classes, properties and named individuals can all model a glossary term, so
+ * every skos:prefLabel in a module names one.
+ */
 const MODELED_TERM_LABELS = `
-  PREFIX owl: <http://www.w3.org/2002/07/owl#>
   PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
-  SELECT ?label WHERE {
-    VALUES ?kind { owl:Class owl:ObjectProperty owl:DatatypeProperty }
-    ?modeledTerm a ?kind ; skos:prefLabel ?label
-  }
+  SELECT ?label WHERE { ?modeledTerm skos:prefLabel ?label }
 `;
 
 export interface ModeledTermDisagreement {

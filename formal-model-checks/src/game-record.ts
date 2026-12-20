@@ -20,6 +20,7 @@ export interface RecordedMove {
   moveNumber: number;
   color: Color;
   point?: RecordedPoint;
+  candidates?: RecordedPoint[];
 }
 
 export interface GameRecord {
@@ -74,19 +75,39 @@ function writeStonePlaced(
     ${writePoint(point)}`;
 }
 
+function writeCandidatesIdentified(
+  game: string,
+  candidates: RecordedPoint[],
+  position: number,
+) {
+  return candidates
+    .map(
+      (candidate) => `
+    <${game}#move-${position}> gameplay:identifiesCandidate <${pointIdentifier(candidate)}> .
+    ${writePoint(candidate)}`,
+    )
+    .join("\n");
+}
+
 function writeMove(game: string, recordedMove: RecordedMove, position: number) {
   const follows =
     position > 1 ? `gameplay:follows <${game}#move-${position - 1}> ;` : "";
   const stonePlaced = recordedMove.point
     ? writeStonePlaced(game, recordedMove.point, position)
     : "";
+  const candidatesIdentified = writeCandidatesIdentified(
+    game,
+    recordedMove.candidates ?? [],
+    position,
+  );
   return `
     <${game}#move-${position}> a ${KIND_OF_MOVE[recordedMove.type]} ;
       gameplay:moveOfGame <${game}> ;
       ${follows}
       gameplay:moveNumber ${recordedMove.moveNumber} ;
       gameplay:color ${COLOR[recordedMove.color]} .
-    ${stonePlaced}`;
+    ${stonePlaced}
+    ${candidatesIdentified}`;
 }
 
 /**

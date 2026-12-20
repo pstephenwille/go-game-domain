@@ -21,6 +21,10 @@ _Avoid_: User (the identity service's term), member
 **Player Name**:
 The name a Player chooses for other Players to see.
 _Avoid_: Display name, username
+
+**Guest Access**:
+The kind of access a visitor without an account has.
+_Avoid_: Anonymous
 `;
 
 const PREFIXES = `
@@ -107,12 +111,42 @@ describe("A property in a context's module of the formal model", () => {
   });
 });
 
+describe("A named individual in a context's module of the formal model", () => {
+  describe("the glossary term its skos:prefLabel names", () => {
+    it("can be a term in its context's glossary, which agrees with the glossary", () => {
+      const module = `${PREFIXES}
+        players:GuestAccess a players:Access ; skos:prefLabel "Guest Access" .`;
+
+      assert.deepEqual(
+        findModeledTermsDisagreeingWithGlossary(GLOSSARY, module),
+        [],
+      );
+    });
+
+    it("can't be a word the glossary says to avoid", () => {
+      const module = `${PREFIXES}
+        players:Anonymous a players:Access ; skos:prefLabel "Anonymous" .`;
+
+      assert.deepEqual(
+        findModeledTermsDisagreeingWithGlossary(GLOSSARY, module),
+        [
+          {
+            label: "Anonymous",
+            problem: "names a word the glossary says to avoid for Guest Access",
+          },
+        ],
+      );
+    });
+  });
+});
+
 describe("A term in a context's glossary", () => {
-  describe("the class or property that models it", () => {
-    it("can be a class or a property, which leaves nothing unmodeled", () => {
+  describe("the class, property or named individual that models it", () => {
+    it("can be a class, a property or a named individual, which leaves nothing unmodeled", () => {
       const module = `${PREFIXES}
         players:Player a owl:Class ; skos:prefLabel "Player" .
-        players:playerName a owl:DatatypeProperty ; skos:prefLabel "Player Name" .`;
+        players:playerName a owl:DatatypeProperty ; skos:prefLabel "Player Name" .
+        players:GuestAccess a players:Access ; skos:prefLabel "Guest Access" .`;
 
       assert.deepEqual(findTermsNotModeled(GLOSSARY, module), []);
     });
@@ -121,7 +155,10 @@ describe("A term in a context's glossary", () => {
       const module = `${PREFIXES}
         players:Player a owl:Class ; skos:prefLabel "Player" .`;
 
-      assert.deepEqual(findTermsNotModeled(GLOSSARY, module), ["Player Name"]);
+      assert.deepEqual(findTermsNotModeled(GLOSSARY, module), [
+        "Player Name",
+        "Guest Access",
+      ]);
     });
   });
 });
