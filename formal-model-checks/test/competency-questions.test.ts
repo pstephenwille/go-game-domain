@@ -350,3 +350,41 @@ describe("Questions the formal model answers about which Placements are legal", 
     );
   });
 });
+
+describe("Questions the formal model answers about Notifications and Replays", () => {
+  it("Which Player was a Notification sent to, and about which Game?", () => {
+    const notificationSent = exampleData(`
+      example:game a gameplay:Game ;
+        gameplay:blackPlayer example:creator ;
+        gameplay:whitePlayer example:friend .
+      example:yourTurn a gameplay:Notification ;
+        gameplay:notifies example:friend ;
+        gameplay:aboutGame example:game .`);
+
+    assert.deepEqual(
+      answerQuestion(
+        question(`
+          SELECT ?player ?game WHERE {
+            example:yourTurn gameplay:notifies ?player ;
+              gameplay:aboutGame ?game .
+          }`),
+        notificationSent,
+      ),
+      [{ player: example("friend"), game: example("game") }],
+    );
+  });
+
+  it("What does a Replay step through?", () => {
+    assert.deepEqual(
+      answerQuestion(
+        question(`
+          PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+          SELECT ?steppedThrough WHERE {
+            gameplay:replays rdfs:range ?steppedThrough .
+          }`),
+        exampleData(""),
+      ),
+      [{ steppedThrough: "https://go.swille.site/domain/gameplay#GameRecord" }],
+    );
+  });
+});
