@@ -323,3 +323,13 @@ gameplay:CandidateWithinBoardSizeShape a sh:NodeShape ;
       }
     """
   ] .
+
+gameplay:NoSelfCaptureShape a sh:NodeShape ;
+  sh:targetClass gameplay:SelfCapture ;
+  sh:sparql [
+    sh:message "A Game holds no Self-Capture, which is illegal" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT $this WHERE { $this a gameplay:SelfCapture }
+    """
+  ] .
