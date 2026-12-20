@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Gameplay
-  version: 0.13.0
+  version: 0.19.2
   description: Play a game of Go.
 security:
   - identityToken: []
@@ -9,11 +9,11 @@ paths:
   /games:
     get:
       operationId: getGames
-      summary: Read all of the caller's Games
-      description: Every Game the caller plays, finished or not, in no particular order. It may lag a moment behind the Game itself.
+      summary: Read every Game the caller agreed to play
+      description: Every Game the caller agreed to play, finished or not, in no particular order. It may lag a moment behind the Game itself.
       responses:
         "200":
-          description: The caller's Games
+          description: Every Game the caller agreed to play
           content:
             application/json:
               schema:
