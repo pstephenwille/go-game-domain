@@ -24,6 +24,10 @@ _Avoid_: Area counting, Chinese counting, territory scoring (a different method)
 The amount added to White's score at Game End to make up for Black moving first. It is 7.5, and the half prevents a tie.
 _Avoid_: Compensation, handicap (a different thing)
 
+**Score**:
+A Player's total at Game End under Area Scoring: the number of their Stones on the Board plus the empty Points surrounded only by their Stones, once any Dead Stones are removed, with Komi added to White's. A Game that ended with a Resignation has no Scores.
+_Avoid_: points, count, total
+
 **Situational Superko**:
 The rule that a Placement may not return the Board to an earlier state in the Game with the same Player's Turn next.
 _Avoid_: Ko rule, repetition
@@ -122,6 +126,10 @@ _Avoid_: Dead group, prisoner (a different thing)
 **Dead Stone Proposal**:
 A Move by which Black, after both Players have passed in the same Round, identifies the White Stones they believe are dead, its candidates. Identifying a Stone identifies every Stone in its String, since they live or die together. It may identify none.
 _Avoid_: Marking, scoring phase
+
+**Candidate**:
+A Stone that a Dead Stone Proposal or an Acceptance identifies as dead, for the other Player to answer. Identifying a Stone identifies every Stone in its String.
+_Avoid_: marked stone, suggestion
 
 **Acceptance**:
 A Move by which a Player agrees to the other Player's candidates. White's Acceptance of a Dead Stone Proposal may identify Black Stones they believe are dead, its own candidates, for Black to answer. When no candidates are left unanswered, every accepted candidate becomes a Dead Stone and the Game ends.

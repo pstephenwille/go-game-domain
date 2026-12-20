@@ -3,12 +3,14 @@ import { describe, it } from "node:test";
 import { answerQuestion } from "../src/competency-questions.ts";
 
 const PREFIXES = `
+  PREFIX gist: <https://w3id.org/semanticarts/ns/ontology/gist/>
   PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
   PREFIX players: <https://go.swille.site/domain/players#>
   PREFIX example: <https://example.com/gameplay#>
 `;
 
 const DATA_PREFIXES = `
+  @prefix gist: <https://w3id.org/semanticarts/ns/ontology/gist/> .
   @prefix gameplay: <https://go.swille.site/domain/gameplay#> .
   @prefix players: <https://go.swille.site/domain/players#> .
   @prefix point: <https://go.swille.site/data/gameplay/point/> .
@@ -323,6 +325,62 @@ describe("Questions the formal model answers about who won a Game", () => {
         gameWhiteWon,
       ),
       [{ player: example("whitePlayer") }],
+    );
+  });
+});
+
+describe("Questions the formal model answers about the Scores at Game End", () => {
+  const scoredGameWhiteWon = exampleData(`
+    example:game a gameplay:Game ;
+      gameplay:blackPlayer example:blackPlayer ;
+      gameplay:whitePlayer example:whitePlayer ;
+      gameplay:winner example:whitePlayer .
+    example:blacksScore a gameplay:Score ;
+      gameplay:scoreOf example:game ;
+      gameplay:scoreFor example:blackPlayer ;
+      gist:numericValue 40.0 .
+    example:whitesScore a gameplay:Score ;
+      gameplay:scoreOf example:game ;
+      gameplay:scoreFor example:whitePlayer ;
+      gist:numericValue 48.5 .`);
+
+  it("What was each Player's Score at Game End?", () => {
+    assert.deepEqual(
+      answerQuestion(
+        question(`
+          SELECT ?player ?score WHERE {
+            ?gamesScore gameplay:scoreOf example:game ;
+              gameplay:scoreFor ?player ;
+              gist:numericValue ?score .
+          }
+          ORDER BY ?player`),
+        scoredGameWhiteWon,
+      ),
+      [
+        { player: example("blackPlayer"), score: "40" },
+        { player: example("whitePlayer"), score: "48.5" },
+      ],
+    );
+  });
+
+  it("By how much did the Winner win?", () => {
+    assert.deepEqual(
+      answerQuestion(
+        question(`
+          SELECT ?winner ?margin WHERE {
+            example:game gameplay:winner ?winner .
+            ?winnersScore gameplay:scoreOf example:game ;
+              gameplay:scoreFor ?winner ;
+              gist:numericValue ?winningScore .
+            ?otherScore gameplay:scoreOf example:game ;
+              gameplay:scoreFor ?otherPlayer ;
+              gist:numericValue ?losingScore .
+            FILTER (?otherPlayer != ?winner)
+            BIND (?winningScore - ?losingScore AS ?margin)
+          }`),
+        scoredGameWhiteWon,
+      ),
+      [{ winner: example("whitePlayer"), margin: "8.5" }],
     );
   });
 });
