@@ -9,6 +9,8 @@ import {
 
 const ONLY_WHITE_MAY_ANSWER = "Only White may answer a Dead Stone Proposal";
 const ONE_MOVE_PER_TURN = "A Turn holds exactly one Move";
+const PLAYERS_ALTERNATE =
+  "The Players alternate Moves, except that Black moves again after Black's Dispute";
 const ROUND_STARTS_WITH_BLACK =
   "A Round starts with Black's Turn and has at most one Turn for White";
 const ROUND_ENDS_AT_BLACKS_TURN =
@@ -18,10 +20,18 @@ const MOVE_NUMBERS_RUN_IN_ORDER =
 const TWO_DIFFERENT_PLAYERS = "A Game is played by two different Players";
 const ENDED_BY_A_KIND_THAT_CAN_END_IT =
   "A Game ends only with a Resignation, an Acceptance or a Pass";
+const ENDED_BY_WHITES_PASS_AFTER_BLACKS =
+  "A Game ended by a Pass ends with White's Pass, right after Black's";
+const ENDED_BY_A_PASS_ONLY_AFTER_A_DISPUTE =
+  "A Game ends with a Pass only after a Dispute";
+const NO_MOVE_AFTER_GAME_END =
+  "No Move comes after the Move that ended its Game";
 const PLAYERS_MATCH_COLOR_ASSIGNMENT =
   "A Game's Players have the Colors its Challenge's Color Assignment gave them";
 
 const ONE_STONE_PER_PLACEMENT = "A Placement places exactly one Stone";
+const PLACED_ON_AN_EMPTY_POINT =
+  "A Placement places its Stone on an empty Point";
 
 const STONE_WITHIN_BOARD_SIZE =
   "A Stone lies on a Point within its Game's Board Size";
@@ -58,6 +68,8 @@ const NO_SELF_CAPTURE = "A Game holds no Self-Capture, which is illegal";
 const WINNER_PLAYS_IN_THE_GAME = "A Game's Winner is one of its two Players";
 const ONE_WINNER = "A Game has at most one Winner";
 const WINNER_ONLY_AFTER_GAME_END = "Only a Game that has ended has a Winner";
+const RESIGNING_PLAYER_LOSES =
+  "When a Player resigns, the Winner is the other Player";
 
 const BLACK_PLAYER_ID = "a3e5b8d2-41c7-4f0a-8b6e-7d9c2e1f4b02";
 const WHITE_PLAYER_ID = "c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03";
@@ -149,7 +161,10 @@ describe("After both Players pass in the same Round, Black proposes which White 
         await findPartsOfGameBreakingGameplayRules(
           gameEndingWith(blacksAcceptance),
         ),
-        [{ part: "move 6", rule: ONLY_WHITE_MAY_ANSWER }],
+        [
+          { part: "move 6", rule: ONLY_WHITE_MAY_ANSWER },
+          { part: "move 6", rule: PLAYERS_ALTERNATE },
+        ],
       );
     });
 
@@ -160,7 +175,10 @@ describe("After both Players pass in the same Round, Black proposes which White 
         await findPartsOfGameBreakingGameplayRules(
           gameEndingWith(blacksDispute),
         ),
-        [{ part: "move 6", rule: ONLY_WHITE_MAY_ANSWER }],
+        [
+          { part: "move 6", rule: ONLY_WHITE_MAY_ANSWER },
+          { part: "move 6", rule: PLAYERS_ALTERNATE },
+        ],
       );
     });
   });
@@ -244,6 +262,65 @@ describe("A Game recorded in a Game Record", () => {
       assert.deepEqual(
         await findPartsOfGameBreakingGameplayRules(playingThemself),
         [{ part: "game", rule: TWO_DIFFERENT_PLAYERS }],
+      );
+    });
+  });
+});
+
+describe("The Moves of a Game, in the order its Game Record holds them", () => {
+  describe("the Move after Black places a Stone", () => {
+    it("can be White's, which follows the rules", async () => {
+      assert.deepEqual(
+        await findPartsOfGameBreakingGameplayRules(
+          game(blackPlaces, whitePlaces),
+        ),
+        [],
+      );
+    });
+
+    it("can't be Black's again", async () => {
+      const blackPlacesAgain = placement(2, "black", 3, 3);
+
+      assert.deepEqual(
+        await findPartsOfGameBreakingGameplayRules(
+          game(blackPlaces, blackPlacesAgain),
+        ),
+        [{ part: "move 2", rule: PLAYERS_ALTERNATE }],
+      );
+    });
+  });
+
+  describe("the Move after Black disputes White's candidates", () => {
+    const whitesAcceptance = move(6, "white", "acceptance");
+    const blacksDispute = move(7, "black", "dispute");
+
+    it("can be Black's, since the Game continues with Black's Turn", async () => {
+      const blackPlacesAfterTheDispute = placement(8, "black", 3, 3);
+
+      assert.deepEqual(
+        await findPartsOfGameBreakingGameplayRules(
+          gameEndingWith(
+            whitesAcceptance,
+            blacksDispute,
+            blackPlacesAfterTheDispute,
+          ),
+        ),
+        [],
+      );
+    });
+
+    it("can't be White's", async () => {
+      const whitePlacesAfterTheDispute = placement(8, "white", 3, 3);
+
+      assert.deepEqual(
+        await findPartsOfGameBreakingGameplayRules(
+          gameEndingWith(
+            whitesAcceptance,
+            blacksDispute,
+            whitePlacesAfterTheDispute,
+          ),
+        ),
+        [{ part: "move 8", rule: PLAYERS_ALTERNATE }],
       );
     });
   });
@@ -346,6 +423,10 @@ describe("A Round in a Game", () => {
           {
             focus: "https://example.com/gameplay#round",
             rule: ROUND_STARTS_WITH_BLACK,
+          },
+          {
+            focus: "https://example.com/gameplay#whitePlacesAgain",
+            rule: PLAYERS_ALTERNATE,
           },
         ],
       );
@@ -525,6 +606,56 @@ describe("A Stone placed on a 9×9 Board", () => {
       assert.deepEqual(
         await findStatementsBreakingGameplayRules(stoneOnPoint(0, 5)),
         outsideTheBoard,
+      );
+    });
+  });
+});
+
+describe("Black places a Stone on the Point where White placed one earlier", () => {
+  function blackPlacesWhereWhitePlaced(whiteStoneCapture: string) {
+    return statements(`
+      example:whitePlaces a gameplay:Placement .
+      example:whiteStone a gameplay:Stone ;
+        gameplay:placedBy example:whitePlaces ;
+        gameplay:onPoint example:centerPoint ${whiteStoneCapture} .
+      example:blacksCapture a gameplay:Placement ; gameplay:follows example:whitePlaces .
+      example:capturingStone a gameplay:Stone ;
+        gameplay:placedBy example:blacksCapture ;
+        gameplay:onPoint example:pointBesideTheCenter .
+      example:whitePlacesElsewhere a gameplay:Placement ; gameplay:follows example:blacksCapture .
+      example:secondWhiteStone a gameplay:Stone ;
+        gameplay:placedBy example:whitePlacesElsewhere ;
+        gameplay:onPoint example:cornerPoint .
+      example:blackPlacesOnTheCenter a gameplay:Placement ;
+        gameplay:follows example:whitePlacesElsewhere .
+      example:blackStone a gameplay:Stone ;
+        gameplay:placedBy example:blackPlacesOnTheCenter ;
+        gameplay:onPoint example:centerPoint .`);
+  }
+
+  describe("the White Stone on that Point", () => {
+    it("can have been captured before, which leaves the Point empty", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          blackPlacesWhereWhitePlaced(
+            "; gameplay:capturedBy example:blacksCapture",
+          ),
+        ),
+        [],
+      );
+    });
+
+    it("can't still be on the Board", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          blackPlacesWhereWhitePlaced(""),
+        ),
+        [
+          {
+            focus: "https://example.com/gameplay#blackStone",
+            rule: PLACED_ON_AN_EMPTY_POINT,
+          },
+        ],
       );
     });
   });
@@ -773,7 +904,22 @@ describe("Black captures White's corner Stone by placing a second Stone beside i
 });
 
 describe("A White Stone both Players agreed was dead", () => {
+  const disputeThenBlackPasses = `
+    example:whitesDispute a gameplay:Dispute ;
+      gameplay:color gameplay:White ;
+      gameplay:follows example:blackPlaces .
+    example:blackPasses a gameplay:Pass ;
+      gameplay:color gameplay:Black ;
+      gameplay:follows example:whitesDispute .`;
+
   function deadStoneInGameEndedBy(kindOfWhitesLastMove: string, capture = "") {
+    const endsWithBothPassing = kindOfWhitesLastMove === "Pass";
+    const movesBeforeTheLast = endsWithBothPassing
+      ? disputeThenBlackPasses
+      : "";
+    const moveBeforeTheLast = endsWithBothPassing
+      ? "example:blackPasses"
+      : "example:blackPlaces";
     return statements(`
       example:game a gameplay:Game ; gameplay:endedBy example:lastMove .
       example:whitePlaces a gameplay:Placement ; gameplay:moveOfGame example:game .
@@ -781,9 +927,10 @@ describe("A White Stone both Players agreed was dead", () => {
         gameplay:placedBy example:whitePlaces ${capture} .
       example:blackPlaces a gameplay:Placement ; gameplay:follows example:whitePlaces .
       example:blackStone a gameplay:Stone ; gameplay:placedBy example:blackPlaces .
+      ${movesBeforeTheLast}
       example:lastMove a gameplay:${kindOfWhitesLastMove} ;
         gameplay:color gameplay:White ;
-        gameplay:follows example:blackPlaces .`);
+        gameplay:follows ${moveBeforeTheLast} .`);
   }
 
   function breaking(rule: string) {
@@ -1124,6 +1271,150 @@ describe("A Game started by accepting a Challenge for a 13×13 Board", () => {
   });
 });
 
+describe("A Game that ended with a Pass", () => {
+  const passesThenWhitesDispute = `
+    example:blackPasses a gameplay:Pass ; gameplay:color gameplay:Black .
+    example:whitePasses a gameplay:Pass ;
+      gameplay:color gameplay:White ;
+      gameplay:follows example:blackPasses .
+    example:blacksProposal a gameplay:DeadStoneProposal ;
+      gameplay:color gameplay:Black ;
+      gameplay:follows example:whitePasses .
+    example:whitesDispute a gameplay:Dispute ;
+      gameplay:color gameplay:White ;
+      gameplay:follows example:blacksProposal .`;
+
+  function gameEndedBy(lastMove: string, moves: string) {
+    return statements(`
+      example:game a gameplay:Game ; gameplay:endedBy example:${lastMove} .
+      ${moves}`);
+  }
+
+  function breaking(rule: string) {
+    return [{ focus: "https://example.com/gameplay#game", rule }];
+  }
+
+  describe("its last Move", () => {
+    it("can be White's Pass right after Black's, after a Dispute, which follows the rules", async () => {
+      const bothPassAfterTheDispute = `${passesThenWhitesDispute}
+        example:blackPassesAgain a gameplay:Pass ;
+          gameplay:color gameplay:Black ;
+          gameplay:follows example:whitesDispute .
+        example:whitePassesAgain a gameplay:Pass ;
+          gameplay:color gameplay:White ;
+          gameplay:follows example:blackPassesAgain .`;
+
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameEndedBy("whitePassesAgain", bothPassAfterTheDispute),
+        ),
+        [],
+      );
+    });
+
+    it("can't be Black's Pass, since White must be the last to pass", async () => {
+      const blackPassesAfterTheDispute = `${passesThenWhitesDispute}
+        example:blackPassesAgain a gameplay:Pass ;
+          gameplay:color gameplay:Black ;
+          gameplay:follows example:whitesDispute .`;
+
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameEndedBy("blackPassesAgain", blackPassesAfterTheDispute),
+        ),
+        breaking(ENDED_BY_WHITES_PASS_AFTER_BLACKS),
+      );
+    });
+
+    it("can't be White's Pass after Black places a Stone", async () => {
+      const whitePassesAfterBlackPlaces = `${passesThenWhitesDispute}
+        example:blackPlaces a gameplay:Placement ;
+          gameplay:color gameplay:Black ;
+          gameplay:follows example:whitesDispute .
+        example:blackStone a gameplay:Stone ; gameplay:placedBy example:blackPlaces .
+        example:whitePassesAgain a gameplay:Pass ;
+          gameplay:color gameplay:White ;
+          gameplay:follows example:blackPlaces .`;
+
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameEndedBy("whitePassesAgain", whitePassesAfterBlackPlaces),
+        ),
+        breaking(ENDED_BY_WHITES_PASS_AFTER_BLACKS),
+      );
+    });
+
+    it("can't come before any Dispute, since Black must then propose Dead Stones", async () => {
+      const bothPassBeforeAnyDispute = `
+        example:blackPasses a gameplay:Pass ; gameplay:color gameplay:Black .
+        example:whitePasses a gameplay:Pass ;
+          gameplay:color gameplay:White ;
+          gameplay:follows example:blackPasses .`;
+
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameEndedBy("whitePasses", bothPassBeforeAnyDispute),
+        ),
+        breaking(ENDED_BY_A_PASS_ONLY_AFTER_A_DISPUTE),
+      );
+    });
+  });
+});
+
+describe("A Game that ended when Black resigned", () => {
+  function gameWithMovesAfterTheResignation(movesAfter: string) {
+    return statements(`
+      example:game a gameplay:Game ; gameplay:endedBy example:blacksResignation .
+      example:blackPlaces a gameplay:Placement ;
+        gameplay:color gameplay:Black ;
+        gameplay:moveOfGame example:game .
+      example:blackStone a gameplay:Stone ; gameplay:placedBy example:blackPlaces .
+      example:whitePlaces a gameplay:Placement ;
+        gameplay:color gameplay:White ;
+        gameplay:moveOfGame example:game ;
+        gameplay:follows example:blackPlaces .
+      example:whiteStone a gameplay:Stone ; gameplay:placedBy example:whitePlaces .
+      example:blacksResignation a gameplay:Resignation ;
+        gameplay:color gameplay:Black ;
+        gameplay:moveOfGame example:game ;
+        gameplay:follows example:whitePlaces .
+      ${movesAfter}`);
+  }
+
+  describe("the Moves after Black's Resignation", () => {
+    it("can be none, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameWithMovesAfterTheResignation(""),
+        ),
+        [],
+      );
+    });
+
+    it("can't include a White Placement, since the Game is over", async () => {
+      const whitePlacesAfterTheResignation = `
+        example:whitePlacesAgain a gameplay:Placement ;
+          gameplay:color gameplay:White ;
+          gameplay:moveOfGame example:game ;
+          gameplay:follows example:blacksResignation .
+        example:secondWhiteStone a gameplay:Stone ;
+          gameplay:placedBy example:whitePlacesAgain .`;
+
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameWithMovesAfterTheResignation(whitePlacesAfterTheResignation),
+        ),
+        [
+          {
+            focus: "https://example.com/gameplay#whitePlacesAgain",
+            rule: NO_MOVE_AFTER_GAME_END,
+          },
+        ],
+      );
+    });
+  });
+});
+
 describe("The published Game Record fixtures", () => {
   for (const { name, gameRecord } of readPublishedGameRecords()) {
     it(`agree with every rule on the facts a Game Record records: ${name}`, async () => {
@@ -1138,7 +1429,7 @@ describe("The published Game Record fixtures", () => {
 describe("At Game End, the engine works out who won a Game between two Players", () => {
   function gameWon(
     winners: string,
-    gameEnd = "gameplay:endedBy example:blacksResignation ;",
+    gameEnd = "gameplay:endedBy example:whitesAcceptance ;",
   ) {
     return statements(`
       example:game a gameplay:Game ;
@@ -1146,8 +1437,8 @@ describe("At Game End, the engine works out who won a Game between two Players",
         gameplay:blackPlayer example:blackPlayer ;
         gameplay:whitePlayer example:whitePlayer ;
         gameplay:winner ${winners} .
-      example:blacksResignation a gameplay:Resignation ;
-        gameplay:color gameplay:Black ;
+      example:whitesAcceptance a gameplay:Acceptance ;
+        gameplay:color gameplay:White ;
         gameplay:moveOfGame example:game .`);
   }
 
@@ -1196,6 +1487,67 @@ describe("At Game End, the engine works out who won a Game between two Players",
           gameWon("example:whitePlayer", ""),
         ),
         breaking(WINNER_ONLY_AFTER_GAME_END),
+      );
+    });
+  });
+});
+
+describe("A Game that ended when a Player resigned", () => {
+  function gameResignedBy(resigningColor: string, winner: string) {
+    return statements(`
+      example:game a gameplay:Game ;
+        gameplay:endedBy example:resignation ;
+        gameplay:blackPlayer example:blackPlayer ;
+        gameplay:whitePlayer example:whitePlayer ;
+        gameplay:winner ${winner} .
+      example:resignation a gameplay:Resignation ;
+        gameplay:color gameplay:${resigningColor} ;
+        gameplay:moveOfGame example:game .`);
+  }
+
+  const breakingWinnerIsTheOtherPlayer = [
+    {
+      focus: "https://example.com/gameplay#game",
+      rule: RESIGNING_PLAYER_LOSES,
+    },
+  ];
+
+  describe("its Winner, after Black resigned", () => {
+    it("can be the White Player, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameResignedBy("Black", "example:whitePlayer"),
+        ),
+        [],
+      );
+    });
+
+    it("can't be the Black Player, who forfeited the Game", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameResignedBy("Black", "example:blackPlayer"),
+        ),
+        breakingWinnerIsTheOtherPlayer,
+      );
+    });
+  });
+
+  describe("its Winner, after White resigned", () => {
+    it("can be the Black Player, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameResignedBy("White", "example:blackPlayer"),
+        ),
+        [],
+      );
+    });
+
+    it("can't be the White Player, who forfeited the Game", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameResignedBy("White", "example:whitePlayer"),
+        ),
+        breakingWinnerIsTheOtherPlayer,
       );
     });
   });

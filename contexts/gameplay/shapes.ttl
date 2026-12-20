@@ -364,3 +364,113 @@ gameplay:WinnerOnlyAfterGameEndShape a sh:NodeShape ;
       }
     """
   ] .
+
+gameplay:ResigningPlayerLosesShape a sh:NodeShape ;
+  sh:targetClass gameplay:Game ;
+  sh:sparql [
+    sh:message "When a Player resigns, the Winner is the other Player" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:endedBy ?resignation ;
+          gameplay:winner ?winner .
+        ?resignation a gameplay:Resignation .
+        {
+          ?resignation gameplay:color gameplay:Black .
+          $this gameplay:blackPlayer ?winner .
+        } UNION {
+          ?resignation gameplay:color gameplay:White .
+          $this gameplay:whitePlayer ?winner .
+        }
+      }
+    """
+  ] .
+
+gameplay:PlacedOnAnEmptyPointShape a sh:NodeShape ;
+  sh:targetClass gameplay:Stone ;
+  sh:sparql [
+    sh:message "A Placement places its Stone on an empty Point" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:placedBy ?placement ;
+          gameplay:onPoint ?point .
+        ?earlierStone gameplay:onPoint ?point ;
+          gameplay:placedBy ?earlierPlacement .
+        ?placement gameplay:follows+ ?earlierPlacement .
+        FILTER NOT EXISTS {
+          ?earlierStone gameplay:capturedBy ?capture .
+          ?placement gameplay:follows+ ?capture .
+        }
+      }
+    """
+  ] .
+
+gameplay:EndedByWhitesPassAfterBlacksShape a sh:NodeShape ;
+  sh:targetClass gameplay:Game ;
+  sh:sparql [
+    sh:message "A Game ended by a Pass ends with White's Pass, right after Black's" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:endedBy ?lastPass .
+        ?lastPass a gameplay:Pass .
+        FILTER NOT EXISTS {
+          ?lastPass gameplay:color gameplay:White ;
+            gameplay:follows ?blacksPass .
+          ?blacksPass a gameplay:Pass ; gameplay:color gameplay:Black .
+        }
+      }
+    """
+  ] .
+
+gameplay:EndedByAPassOnlyAfterADisputeShape a sh:NodeShape ;
+  sh:targetClass gameplay:Game ;
+  sh:sparql [
+    sh:message "A Game ends with a Pass only after a Dispute" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:endedBy ?lastPass .
+        ?lastPass a gameplay:Pass .
+        FILTER NOT EXISTS {
+          ?lastPass gameplay:follows+ ?dispute .
+          ?dispute a gameplay:Dispute .
+        }
+      }
+    """
+  ] .
+
+gameplay:NoMoveAfterGameEndShape a sh:NodeShape ;
+  sh:targetClass gameplay:Move ;
+  sh:sparql [
+    sh:message "No Move comes after the Move that ended its Game" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:follows+ ?lastMove .
+        ?game gameplay:endedBy ?lastMove .
+      }
+    """
+  ] .
+
+gameplay:PlayersAlternateShape a sh:NodeShape ;
+  sh:targetClass gameplay:Move ;
+  sh:sparql [
+    sh:message "The Players alternate Moves, except that Black moves again after Black's Dispute" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:follows ?previousMove ;
+          gameplay:color ?color .
+        ?previousMove gameplay:color ?previousColor .
+        BIND (EXISTS {
+          ?previousMove a gameplay:Dispute ; gameplay:color gameplay:Black .
+        } AS ?blackMovesAgain)
+        FILTER (
+          (?blackMovesAgain && ?color != gameplay:Black) ||
+          (!?blackMovesAgain && ?color = ?previousColor)
+        )
+      }
+    """
+  ] .
