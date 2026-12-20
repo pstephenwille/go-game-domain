@@ -105,6 +105,11 @@ gameplay:GameShape a sh:NodeShape ;
     ) ;
     sh:message "A Game ends only with a Resignation, an Acceptance or a Pass"
   ] ;
+  sh:property [
+    sh:path gameplay:winner ;
+    sh:maxCount 1 ;
+    sh:message "A Game has at most one Winner"
+  ] ;
   sh:sparql [
     sh:message "A Game's Players have the Colors its Challenge's Color Assignment gave them" ;
     sh:select """
@@ -331,5 +336,31 @@ gameplay:NoSelfCaptureShape a sh:NodeShape ;
     sh:select """
       PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
       SELECT $this WHERE { $this a gameplay:SelfCapture }
+    """
+  ] .
+
+gameplay:WinnerPlaysInTheGameShape a sh:NodeShape ;
+  sh:targetClass gameplay:Game ;
+  sh:sparql [
+    sh:message "A Game's Winner is one of its two Players" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:winner ?winner .
+        FILTER NOT EXISTS { $this gameplay:blackPlayer|gameplay:whitePlayer ?winner }
+      }
+    """
+  ] .
+
+gameplay:WinnerOnlyAfterGameEndShape a sh:NodeShape ;
+  sh:targetClass gameplay:Game ;
+  sh:sparql [
+    sh:message "Only a Game that has ended has a Winner" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:winner ?winner .
+        FILTER NOT EXISTS { $this gameplay:endedBy ?lastMove }
+      }
     """
   ] .

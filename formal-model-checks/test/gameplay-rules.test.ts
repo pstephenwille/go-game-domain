@@ -55,6 +55,10 @@ const CANDIDATE_WITHIN_BOARD_SIZE =
 
 const NO_SELF_CAPTURE = "A Game holds no Self-Capture, which is illegal";
 
+const WINNER_PLAYS_IN_THE_GAME = "A Game's Winner is one of its two Players";
+const ONE_WINNER = "A Game has at most one Winner";
+const WINNER_ONLY_AFTER_GAME_END = "Only a Game that has ended has a Winner";
+
 const BLACK_PLAYER_ID = "a3e5b8d2-41c7-4f0a-8b6e-7d9c2e1f4b02";
 const WHITE_PLAYER_ID = "c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03";
 
@@ -1129,4 +1133,70 @@ describe("The published Game Record fixtures", () => {
       );
     });
   }
+});
+
+describe("At Game End, the engine works out who won a Game between two Players", () => {
+  function gameWon(
+    winners: string,
+    gameEnd = "gameplay:endedBy example:blacksResignation ;",
+  ) {
+    return statements(`
+      example:game a gameplay:Game ;
+        ${gameEnd}
+        gameplay:blackPlayer example:blackPlayer ;
+        gameplay:whitePlayer example:whitePlayer ;
+        gameplay:winner ${winners} .
+      example:blacksResignation a gameplay:Resignation ;
+        gameplay:color gameplay:Black ;
+        gameplay:moveOfGame example:game .`);
+  }
+
+  function breaking(rule: string) {
+    return [{ focus: "https://example.com/gameplay#game", rule }];
+  }
+
+  describe("its Winner", () => {
+    it("can be the White Player, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameWon("example:whitePlayer"),
+        ),
+        [],
+      );
+    });
+
+    it("can be the Black Player, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameWon("example:blackPlayer"),
+        ),
+        [],
+      );
+    });
+
+    it("can't be a Player who didn't play in the Game", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(gameWon("example:onlooker")),
+        breaking(WINNER_PLAYS_IN_THE_GAME),
+      );
+    });
+
+    it("can't be both Players, since there is always exactly one", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameWon("example:blackPlayer, example:whitePlayer"),
+        ),
+        breaking(ONE_WINNER),
+      );
+    });
+
+    it("can't be decided before Game End", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameWon("example:whitePlayer", ""),
+        ),
+        breaking(WINNER_ONLY_AFTER_GAME_END),
+      );
+    });
+  });
 });

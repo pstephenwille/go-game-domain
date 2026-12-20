@@ -131,6 +131,10 @@ _Avoid_: Agreement, confirmation
 A Move by which a Player refuses the other Player's candidates. No Stones are removed, even those already accepted, and the Game continues with Black's Turn. If both Players then pass in the same Round, the Game ends and every Stone still on the Board counts.
 _Avoid_: Rejection, counter-proposal
 
+**Winner**:
+The Player the Game is decided for at Game End. When a Player resigns, it is the other Player. Otherwise it is the Player with the higher score under Area Scoring, once Komi is added to White's, so there is always exactly one.
+_Avoid_: Victor, champion
+
 ## Notifications
 
 **Notification**:
