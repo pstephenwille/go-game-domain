@@ -18,4 +18,4 @@ A module property that relates things the other way round to a gist property sit
 - Running `pnpm reason` locally needs Docker running. CI's Ubuntu runners have Docker.
 - ROBOT parses each file on its own, so each fixture and contradiction is checked as an ontology that imports the core model; otherwise its object properties would read as annotations, which a reasoner can't contradict.
 - The modules import each other by version IRIs that aren't served on the web, so the runner writes an XML catalog from the modules' IRIs before each run.
-- A new class should come with the classes it can't share members with, and a contradiction showing that the model rejects the overlap.
+- A new class should come with the classes it can't share members with, and a contradiction showing that the model rejects the overlap. ADR 0013 narrows this to the cases where something depends on it.
