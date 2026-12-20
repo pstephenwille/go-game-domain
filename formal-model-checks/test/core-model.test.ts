@@ -320,6 +320,12 @@ describe("The published core of the formal model", () => {
           "https://w3id.org/semanticarts/ns/ontology/gist/hasParty",
       },
       {
+        moduleProperty: "https://go.swille.site/domain/gameplay#winner",
+        relation: "subPropertyOf",
+        upperProperty:
+          "https://w3id.org/semanticarts/ns/ontology/gist/hasParty",
+      },
+      {
         moduleProperty: "https://go.swille.site/domain/players#createdBy",
         relation: "subPropertyOf",
         upperProperty:

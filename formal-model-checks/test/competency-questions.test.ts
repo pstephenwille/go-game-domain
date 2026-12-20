@@ -307,6 +307,26 @@ describe("Questions the formal model answers about Dead Stones", () => {
   });
 });
 
+describe("Questions the formal model answers about who won a Game", () => {
+  it("Who won the Game?", () => {
+    const gameWhiteWon = exampleData(`
+      example:game a gameplay:Game ;
+        gameplay:blackPlayer example:blackPlayer ;
+        gameplay:whitePlayer example:whitePlayer ;
+        gameplay:winner example:whitePlayer .`);
+
+    assert.deepEqual(
+      answerQuestion(
+        question(
+          "SELECT ?player WHERE { example:game gameplay:winner ?player }",
+        ),
+        gameWhiteWon,
+      ),
+      [{ player: example("whitePlayer") }],
+    );
+  });
+});
+
 describe("Questions the formal model answers about which Placements are legal", () => {
   it("Which Rules do the AGA rules include?", () => {
     assert.deepEqual(
