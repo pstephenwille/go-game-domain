@@ -99,6 +99,164 @@ describe("Questions the formal model answers about Players and their Challenges"
   });
 });
 
+describe("Questions the formal model answers about what Players did with their Challenges", () => {
+  const challengesAndTheirGames = exampleData(`
+    example:creator a players:Player ; players:playerName "Ada" .
+    example:friend a players:Player ; players:playerName "Grace" .
+    example:newcomer a players:Player ; players:playerName "Alan" .
+    example:olderPendingChallenge a players:PendingChallenge ;
+      players:createdBy example:creator ;
+      players:boardSizeChosen 13 ;
+      players:createdAt "2026-12-14T08:00:00Z"^^xsd:dateTime .
+    example:newerPendingChallenge a players:PendingChallenge ;
+      players:createdBy example:creator ;
+      players:boardSizeChosen 9 ;
+      players:createdAt "2026-12-16T08:00:00Z"^^xsd:dateTime .
+    example:canceledChallenge a players:Challenge ;
+      players:createdBy example:creator ;
+      players:createdAt "2026-12-15T08:00:00Z"^^xsd:dateTime .
+    example:cancellation a players:Cancellation ;
+      players:cancels example:canceledChallenge ;
+      players:canceledBy example:creator .
+    example:acceptedChallenge a players:Challenge ;
+      players:createdBy example:creator ;
+      players:acceptedBy example:friend .
+    example:challengeTheFriendShared a players:Challenge ;
+      players:createdBy example:friend ;
+      players:acceptedBy example:creator .
+    example:gameWithTheFriend a gameplay:Game ;
+      gameplay:startedBy example:acceptedChallenge ;
+      gameplay:startedAt "2026-12-15T10:00:00Z"^^xsd:dateTime ;
+      gameplay:blackPlayer example:friend ;
+      gameplay:whitePlayer example:creator ;
+      gameplay:winner example:creator .
+    example:returnGame a gameplay:Game ;
+      gameplay:startedBy example:challengeTheFriendShared ;
+      gameplay:blackPlayer example:creator ;
+      gameplay:whitePlayer example:friend ;
+      gameplay:winner example:friend .`);
+
+  function ask(sparql: string) {
+    return answerQuestion(question(sparql), challengesAndTheirGames);
+  }
+
+  it("Which of a Player's Pending Challenges are there, newest first?", () => {
+    assert.deepEqual(
+      ask(`
+        SELECT ?challenge WHERE {
+          ?challenge a players:PendingChallenge ;
+            players:createdBy example:creator ;
+            players:createdAt ?created .
+        }
+        ORDER BY DESC(?created)`),
+      [
+        { challenge: example("newerPendingChallenge") },
+        { challenge: example("olderPendingChallenge") },
+      ],
+    );
+  });
+
+  it("Which Board Size did the creator choose for a Challenge?", () => {
+    assert.deepEqual(
+      ask(`
+        SELECT ?lineCount WHERE {
+          example:olderPendingChallenge players:boardSizeChosen ?lineCount .
+        }`),
+      [{ lineCount: "13" }],
+    );
+  });
+
+  it("Who canceled a Challenge, and when was it created?", () => {
+    assert.deepEqual(
+      ask(`
+        SELECT ?canceler ?created WHERE {
+          ?cancellation players:cancels example:canceledChallenge ;
+            players:canceledBy ?canceler .
+          example:canceledChallenge players:createdAt ?created .
+        }`),
+      [{ canceler: example("creator"), created: "2026-12-15T08:00:00Z" }],
+    );
+  });
+
+  it("Which Challenges did a Player accept?", () => {
+    assert.deepEqual(
+      ask(`
+        SELECT ?challenge WHERE {
+          ?challenge players:acceptedBy example:friend .
+        }`),
+      [{ challenge: example("acceptedChallenge") }],
+    );
+  });
+
+  it("When was a Challenge accepted, which is when its Game started?", () => {
+    assert.deepEqual(
+      ask(`
+        SELECT ?accepted WHERE {
+          ?game gameplay:startedBy example:acceptedChallenge ;
+            gameplay:startedAt ?accepted .
+        }`),
+      [{ accepted: "2026-12-15T10:00:00Z" }],
+    );
+  });
+
+  it("Which Games came from Challenges a Player created?", () => {
+    assert.deepEqual(
+      ask(`
+        SELECT ?game WHERE {
+          ?game gameplay:startedBy/players:createdBy example:creator .
+        }`),
+      [{ game: example("gameWithTheFriend") }],
+    );
+  });
+
+  it("Whom has a Player played against, and by what Player Name?", () => {
+    assert.deepEqual(
+      ask(`
+        SELECT DISTINCT ?opponent ?name WHERE {
+          {
+            ?game gameplay:blackPlayer example:creator ;
+              gameplay:whitePlayer ?opponent .
+          } UNION {
+            ?game gameplay:whitePlayer example:creator ;
+              gameplay:blackPlayer ?opponent .
+          }
+          ?opponent players:playerName ?name .
+        }`),
+      [{ opponent: example("friend"), name: "Grace" }],
+    );
+  });
+
+  it("How many Games has each Player won?", () => {
+    assert.deepEqual(
+      ask(`
+        SELECT ?player (COUNT(?game) AS ?gamesWon) WHERE {
+          ?game gameplay:winner ?player .
+        }
+        GROUP BY ?player
+        ORDER BY ?player`),
+      [
+        { player: example("creator"), gamesWon: "1" },
+        { player: example("friend"), gamesWon: "1" },
+      ],
+    );
+  });
+
+  it("Which Players have never played a Game?", () => {
+    assert.deepEqual(
+      ask(`
+        SELECT ?player WHERE {
+          ?player a players:Player .
+          FILTER NOT EXISTS {
+            { ?game gameplay:blackPlayer ?player }
+            UNION
+            { ?game gameplay:whitePlayer ?player }
+          }
+        }`),
+      [{ player: example("newcomer") }],
+    );
+  });
+});
+
 describe("Questions the formal model answers about how a Game is structured", () => {
   const twoRounds = exampleData(`
     example:firstRound a gameplay:Round ; gameplay:roundOfGame example:game .
