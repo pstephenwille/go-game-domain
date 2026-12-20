@@ -38,6 +38,12 @@ const STONE_WITHIN_BOARD_SIZE =
 
 const CAPTURED_BY_A_LATER_PLACEMENT =
   "A Stone can be captured only by a later Placement";
+const CAPTURED_WHEN_ITS_LAST_LIBERTY_IS_TAKEN =
+  "A Stone is captured only when a Placement takes its String's last Liberty";
+const CAPTURES_ONLY_THE_OTHER_PLAYERS_STONES =
+  "A Placement captures only the other Player's Stones";
+const CAPTURES_THE_WHOLE_STRING =
+  "A Placement that captures a Stone captures every Stone in its String";
 
 const STAR_POINT_WITHIN_BOARD_SIZE =
   "A Board Size's Star Points lie within its lines";
@@ -913,7 +919,146 @@ describe("Black captures White's corner Stone by placing a second Stone beside i
         await findStatementsBreakingGameplayRules(
           cornerString("point:2-1, point:1-2"),
         ),
-        breaking(LIBERTIES_EMPTY_AFTER_MOVE),
+        [
+          ...breaking(LIBERTIES_EMPTY_AFTER_MOVE),
+          {
+            focus: "https://example.com/gameplay#whiteCornerStone",
+            rule: CAPTURED_WHEN_ITS_LAST_LIBERTY_IS_TAKEN,
+          },
+        ],
+      );
+    });
+  });
+});
+
+describe("Black captures White's two Stones on the edge by taking their last Liberty", () => {
+  interface EdgeCapture {
+    blacksSecondPoint?: string;
+    capturingPoint?: string;
+    liberties?: string;
+    blacksFirstStoneCaptured?: boolean;
+    whitesEdgeStoneCaptured?: boolean;
+  }
+
+  function edgeCapture({
+    blacksSecondPoint = "point:2-2",
+    capturingPoint = "point:1-3",
+    liberties = "point:1-3",
+    blacksFirstStoneCaptured = false,
+    whitesEdgeStoneCaptured = true,
+  }: EdgeCapture) {
+    const blacksFirstStoneCapture = blacksFirstStoneCaptured
+      ? "example:blacksFirstStone gameplay:capturedBy example:blackCaptures ."
+      : "";
+    const whitesEdgeStoneCapture = whitesEdgeStoneCaptured
+      ? "example:whitesEdgeStone gameplay:capturedBy example:blackCaptures ."
+      : "";
+    return statements(`
+      @prefix point: <https://go.swille.site/data/gameplay/point/> .
+      example:blackPlaces a gameplay:Placement ; gameplay:color gameplay:Black .
+      example:blacksFirstStone a gameplay:Stone ;
+        gameplay:placedBy example:blackPlaces ;
+        gameplay:onPoint point:2-1 .
+      example:whitePlaces a gameplay:Placement ;
+        gameplay:color gameplay:White ;
+        gameplay:follows example:blackPlaces .
+      example:whitesCornerStone a gameplay:Stone ;
+        gameplay:placedBy example:whitePlaces ;
+        gameplay:onPoint point:1-1 ;
+        gameplay:capturedBy example:blackCaptures .
+      example:blackPlacesAgain a gameplay:Placement ;
+        gameplay:color gameplay:Black ;
+        gameplay:follows example:whitePlaces .
+      example:blacksSecondStone a gameplay:Stone ;
+        gameplay:placedBy example:blackPlacesAgain ;
+        gameplay:onPoint ${blacksSecondPoint} .
+      example:whitePlacesAgain a gameplay:Placement ;
+        gameplay:color gameplay:White ;
+        gameplay:follows example:blackPlacesAgain .
+      example:whitesEdgeStone a gameplay:Stone ;
+        gameplay:placedBy example:whitePlacesAgain ;
+        gameplay:onPoint point:1-2 .
+      ${whitesEdgeStoneCapture}
+      example:whitesString a gameplay:String ;
+        gameplay:afterMove example:whitePlacesAgain ;
+        gameplay:hasStone example:whitesCornerStone, example:whitesEdgeStone ;
+        gameplay:hasLiberty ${liberties} .
+      example:blackCaptures a gameplay:Placement ;
+        gameplay:color gameplay:Black ;
+        gameplay:follows example:whitePlacesAgain .
+      example:capturingStone a gameplay:Stone ;
+        gameplay:placedBy example:blackCaptures ;
+        gameplay:onPoint ${capturingPoint} .
+      ${blacksFirstStoneCapture}
+      point:1-1 a gameplay:Point ; gameplay:column 1 ; gameplay:row 1 .
+      point:1-2 a gameplay:Point ; gameplay:column 1 ; gameplay:row 2 .
+      point:1-3 a gameplay:Point ; gameplay:column 1 ; gameplay:row 3 .
+      point:2-1 a gameplay:Point ; gameplay:column 2 ; gameplay:row 1 .
+      point:2-2 a gameplay:Point ; gameplay:column 2 ; gameplay:row 2 .
+      point:5-5 a gameplay:Point ; gameplay:column 5 ; gameplay:row 5 .`);
+  }
+
+  function breakingForBothWhiteStones(rule: string) {
+    return [
+      { focus: "https://example.com/gameplay#whitesCornerStone", rule },
+      { focus: "https://example.com/gameplay#whitesEdgeStone", rule },
+    ];
+  }
+
+  describe("the Placement that captures them", () => {
+    it("can take the one Liberty their String had left, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(edgeCapture({})),
+        [],
+      );
+    });
+
+    it("can't be on a Point that isn't their String's Liberty", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          edgeCapture({ capturingPoint: "point:5-5" }),
+        ),
+        breakingForBothWhiteStones(CAPTURED_WHEN_ITS_LAST_LIBERTY_IS_TAKEN),
+      );
+    });
+
+    it("can't capture them while their String has another Liberty", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          edgeCapture({
+            blacksSecondPoint: "point:5-5",
+            liberties: "point:1-3, point:2-2",
+          }),
+        ),
+        breakingForBothWhiteStones(CAPTURED_WHEN_ITS_LAST_LIBERTY_IS_TAKEN),
+      );
+    });
+
+    it("can't capture one of Black's own Stones as well", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          edgeCapture({ blacksFirstStoneCaptured: true }),
+        ),
+        [
+          {
+            focus: "https://example.com/gameplay#blacksFirstStone",
+            rule: CAPTURES_ONLY_THE_OTHER_PLAYERS_STONES,
+          },
+        ],
+      );
+    });
+
+    it("can't capture White's corner Stone and leave the other Stone of its String on the Board", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          edgeCapture({ whitesEdgeStoneCaptured: false }),
+        ),
+        [
+          {
+            focus: "https://example.com/gameplay#whitesEdgeStone",
+            rule: CAPTURES_THE_WHOLE_STRING,
+          },
+        ],
       );
     });
   });
