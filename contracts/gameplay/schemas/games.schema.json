@@ -1,6 +1,6 @@
 {
   "title": "Games",
-  "description": "All of one Player's Games.",
+  "description": "Every Game the caller agreed to play, finished or not, each with when it was last played.",
   "type": "object",
   "required": ["games"],
   "additionalProperties": false,
