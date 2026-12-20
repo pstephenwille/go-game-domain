@@ -309,6 +309,12 @@ describe("The published core of the formal model", () => {
           "https://w3id.org/semanticarts/ns/ontology/gist/isMemberOf",
       },
       {
+        moduleProperty: "https://go.swille.site/domain/gameplay#madeAt",
+        relation: "subPropertyOf",
+        upperProperty:
+          "https://w3id.org/semanticarts/ns/ontology/gist/actualEndMicrosecond",
+      },
+      {
         moduleProperty: "https://go.swille.site/domain/gameplay#madeInTurn",
         relation: "subPropertyOf",
         upperProperty:
@@ -339,6 +345,12 @@ describe("The published core of the formal model", () => {
           "https://w3id.org/semanticarts/ns/ontology/gist/isPartOf",
       },
       {
+        moduleProperty: "https://go.swille.site/domain/gameplay#startedAt",
+        relation: "subPropertyOf",
+        upperProperty:
+          "https://w3id.org/semanticarts/ns/ontology/gist/actualStartMicrosecond",
+      },
+      {
         moduleProperty: "https://go.swille.site/domain/gameplay#turnOfRound",
         relation: "subPropertyOf",
         upperProperty:
@@ -355,6 +367,12 @@ describe("The published core of the formal model", () => {
         relation: "subPropertyOf",
         upperProperty:
           "https://w3id.org/semanticarts/ns/ontology/gist/hasParty",
+      },
+      {
+        moduleProperty: "https://go.swille.site/domain/players#createdAt",
+        relation: "subPropertyOf",
+        upperProperty:
+          "https://w3id.org/semanticarts/ns/ontology/gist/actualStartMicrosecond",
       },
       {
         moduleProperty: "https://go.swille.site/domain/players#createdBy",

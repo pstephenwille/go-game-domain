@@ -7,6 +7,7 @@ const PREFIXES = `
   PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
   PREFIX players: <https://go.swille.site/domain/players#>
   PREFIX example: <https://example.com/gameplay#>
+  PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 `;
 
 const DATA_PREFIXES = `
@@ -15,6 +16,7 @@ const DATA_PREFIXES = `
   @prefix players: <https://go.swille.site/domain/players#> .
   @prefix point: <https://go.swille.site/data/gameplay/point/> .
   @prefix example: <https://example.com/gameplay#> .
+  @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 `;
 
 function question(sparql: string) {
@@ -463,6 +465,126 @@ describe("Questions the formal model answers about Notifications and Replays", (
         exampleData(""),
       ),
       [{ steppedThrough: "https://go.swille.site/domain/gameplay#GameRecord" }],
+    );
+  });
+});
+
+describe("Questions the formal model answers about when things happen", () => {
+  const twoGamesFromChallenges = exampleData(`
+    example:challenge a players:Challenge ;
+      players:createdBy example:creator ;
+      players:acceptedBy example:friend ;
+      players:createdAt "2026-12-15T09:00:00Z"^^xsd:dateTime .
+    example:game a gameplay:Game ;
+      gameplay:startedBy example:challenge ;
+      gameplay:startedAt "2026-12-15T09:30:00Z"^^xsd:dateTime ;
+      gameplay:endedBy example:whiteResigns .
+    example:blackPlaces a gameplay:Placement ;
+      gameplay:moveOfGame example:game ;
+      gameplay:madeAt "2026-12-15T09:31:00Z"^^xsd:dateTime .
+    example:whiteResigns a gameplay:Resignation ;
+      gameplay:moveOfGame example:game ;
+      gameplay:follows example:blackPlaces ;
+      gameplay:madeAt "2026-12-16T18:00:00Z"^^xsd:dateTime .
+    example:gameNotYetMovedIn a gameplay:Game ;
+      gameplay:startedAt "2026-12-08T12:00:00Z"^^xsd:dateTime .`);
+
+  it("When was this Challenge created?", () => {
+    assert.deepEqual(
+      answerQuestion(
+        question(`
+          SELECT ?created WHERE {
+            example:challenge players:createdAt ?created .
+          }`),
+        twoGamesFromChallenges,
+      ),
+      [{ created: "2026-12-15T09:00:00Z" }],
+    );
+  });
+
+  it("When did this Game start, which is when its Challenge was accepted?", () => {
+    assert.deepEqual(
+      answerQuestion(
+        question(`
+          SELECT ?started WHERE {
+            example:game gameplay:startedAt ?started .
+          }`),
+        twoGamesFromChallenges,
+      ),
+      [{ started: "2026-12-15T09:30:00Z" }],
+    );
+  });
+
+  it("When was each Move made?", () => {
+    assert.deepEqual(
+      answerQuestion(
+        question(`
+          SELECT ?move ?made WHERE {
+            ?move gameplay:moveOfGame example:game ;
+              gameplay:madeAt ?made .
+          }
+          ORDER BY ?made`),
+        twoGamesFromChallenges,
+      ),
+      [
+        { move: example("blackPlaces"), made: "2026-12-15T09:31:00Z" },
+        { move: example("whiteResigns"), made: "2026-12-16T18:00:00Z" },
+      ],
+    );
+  });
+
+  it("When did this Game end, which is when the Move that ended it was made?", () => {
+    assert.deepEqual(
+      answerQuestion(
+        question(`
+          SELECT ?ended WHERE {
+            example:game gameplay:endedBy/gameplay:madeAt ?ended .
+          }`),
+        twoGamesFromChallenges,
+      ),
+      [{ ended: "2026-12-16T18:00:00Z" }],
+    );
+  });
+
+  const LAST_PLAYED = `
+    SELECT ?game (COALESCE(MAX(?made), SAMPLE(?started)) AS ?lastPlayed) WHERE {
+      ?game a gameplay:Game ;
+        gameplay:startedAt ?started .
+      OPTIONAL {
+        ?move gameplay:moveOfGame ?game ;
+          gameplay:madeAt ?made .
+      }
+    }
+    GROUP BY ?game`;
+
+  it("When was each Game last played: its latest Move, or its start if no Move has been made?", () => {
+    assert.deepEqual(
+      answerQuestion(
+        question(`${LAST_PLAYED} ORDER BY ?game`),
+        twoGamesFromChallenges,
+      ),
+      [
+        { game: example("game"), lastPlayed: "2026-12-16T18:00:00Z" },
+        {
+          game: example("gameNotYetMovedIn"),
+          lastPlayed: "2026-12-08T12:00:00Z",
+        },
+      ],
+    );
+  });
+
+  it("Which Games were played in the week starting Monday, December 14, 2026?", () => {
+    assert.deepEqual(
+      answerQuestion(
+        question(`
+          SELECT ?game WHERE {
+            { ${LAST_PLAYED} }
+            FILTER (?lastPlayed >= "2026-12-14T00:00:00Z"^^xsd:dateTime &&
+              ?lastPlayed < "2026-12-21T00:00:00Z"^^xsd:dateTime)
+          }`),
+        twoGamesFromChallenges,
+      ),
+      [{ game: example("game") }],
     );
   });
 });

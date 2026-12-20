@@ -5,6 +5,7 @@ import { findStatementsBreakingPlayersRules } from "../src/players-rules.ts";
 const PREFIXES = `
   @prefix players: <https://go.swille.site/domain/players#> .
   @prefix example: <https://example.com/players#> .
+  @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 `;
 
 const CHALLENGE = "https://example.com/players#challenge";
@@ -65,6 +66,27 @@ describe("A Challenge its creator has shared", () => {
         ],
       );
     });
+  });
+});
+
+describe("A Challenge its creator has shared, and when it was created", () => {
+  it("can be one time, which follows the rules", async () => {
+    const createdOnce = players(
+      'example:challenge players:createdAt "2026-12-15T09:00:00Z"^^xsd:dateTime .',
+    );
+
+    assert.deepEqual(await findStatementsBreakingPlayersRules(createdOnce), []);
+  });
+
+  it("can't be two different times", async () => {
+    const createdTwice = players(`
+      example:challenge players:createdAt
+        "2026-12-15T09:00:00Z"^^xsd:dateTime,
+        "2026-12-15T09:05:00Z"^^xsd:dateTime .`);
+
+    assert.deepEqual(await findStatementsBreakingPlayersRules(createdTwice), [
+      { focus: CHALLENGE, rule: "A Challenge was created at one time" },
+    ]);
   });
 });
 

@@ -110,6 +110,11 @@ gameplay:GameShape a sh:NodeShape ;
     sh:maxCount 1 ;
     sh:message "A Game has at most one Winner"
   ] ;
+  sh:property [
+    sh:path gameplay:startedAt ;
+    sh:maxCount 1 ;
+    sh:message "A Game started at one time"
+  ] ;
   sh:sparql [
     sh:message "A Game's Players have the Colors its Challenge's Color Assignment gave them" ;
     sh:select """
@@ -533,6 +538,57 @@ gameplay:WinnerHasTheHigherScoreShape a sh:NodeShape ;
           gameplay:scoreFor ?otherPlayer ;
           gist:numericValue ?otherPlayersScore .
         FILTER (?otherPlayer != ?winner && ?otherPlayersScore >= ?winningScore)
+      }
+    """
+  ] .
+
+gameplay:MoveMadeAtOneTimeShape a sh:NodeShape ;
+  sh:targetClass gameplay:Move ;
+  sh:property [
+    sh:path gameplay:madeAt ;
+    sh:maxCount 1 ;
+    sh:message "A Move was made at one time"
+  ] .
+
+gameplay:NoMoveBeforeGameStartShape a sh:NodeShape ;
+  sh:targetClass gameplay:Move ;
+  sh:sparql [
+    sh:message "No Move is made before its Game started" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:moveOfGame/gameplay:startedAt ?gameStarted ;
+          gameplay:madeAt ?moveMade .
+        FILTER (?moveMade < ?gameStarted)
+      }
+    """
+  ] .
+
+gameplay:NoMoveBeforeTheMoveItFollowsShape a sh:NodeShape ;
+  sh:targetClass gameplay:Move ;
+  sh:sparql [
+    sh:message "No Move is made before the Move it follows" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:follows/gameplay:madeAt ?previousMoveMade ;
+          gameplay:madeAt ?moveMade .
+        FILTER (?moveMade < ?previousMoveMade)
+      }
+    """
+  ] .
+
+gameplay:NoGameBeforeItsChallengeShape a sh:NodeShape ;
+  sh:targetClass gameplay:Game ;
+  sh:sparql [
+    sh:message "No Game starts before its Challenge was created" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      PREFIX players: <https://go.swille.site/domain/players#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:startedBy/players:createdAt ?challengeCreated ;
+          gameplay:startedAt ?gameStarted .
+        FILTER (?gameStarted < ?challengeCreated)
       }
     """
   ] .

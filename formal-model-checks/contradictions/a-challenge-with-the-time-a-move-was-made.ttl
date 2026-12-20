@@ -1,0 +1,7 @@
+@prefix gameplay: <https://go.swille.site/domain/gameplay#> .
+@prefix players: <https://go.swille.site/domain/players#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix example: <https://example.com/players#> .
+
+example:challenge a players:Challenge ;
+  gameplay:madeAt "2026-12-15T09:00:00Z"^^xsd:dateTime .

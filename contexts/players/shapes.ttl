@@ -14,6 +14,14 @@ players:PendingChallengeShape a sh:NodeShape ;
     sh:message "A Pending Challenge has not been accepted or canceled"
   ] .
 
+players:ChallengeShape a sh:NodeShape ;
+  sh:targetClass players:Challenge ;
+  sh:property [
+    sh:path players:createdAt ;
+    sh:maxCount 1 ;
+    sh:message "A Challenge was created at one time"
+  ] .
+
 players:CancellationShape a sh:NodeShape ;
   sh:targetClass players:Cancellation ;
   sh:property [

@@ -1,0 +1,6 @@
+@prefix gameplay: <https://go.swille.site/domain/gameplay#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix example: <https://example.com/gameplay#> .
+
+example:blackPasses a gameplay:Pass ;
+  gameplay:madeAt "2026-12-15T09:31:00Z"^^xsd:dateTime, "2026-12-15T09:32:00Z"^^xsd:dateTime .
