@@ -306,3 +306,47 @@ describe("Questions the formal model answers about Dead Stones", () => {
     );
   });
 });
+
+describe("Questions the formal model answers about which Placements are legal", () => {
+  it("Which Rules do the AGA rules include?", () => {
+    assert.deepEqual(
+      answerQuestion(
+        question(
+          "SELECT ?rule WHERE { gameplay:AGARuleset gameplay:hasRule ?rule }",
+        ),
+        exampleData(""),
+      ),
+      [{ rule: "https://go.swille.site/domain/gameplay#SituationalSuperko" }],
+    );
+  });
+
+  it("Which term in the formal model names a Capture?", () => {
+    assert.deepEqual(
+      answerQuestion(
+        question(`
+          PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+          SELECT ?term WHERE { ?term skos:prefLabel "Capture" }`),
+        exampleData(""),
+      ),
+      [{ term: "https://go.swille.site/domain/gameplay#capturedBy" }],
+    );
+  });
+
+  it("Which kinds of Placement does the formal model define?", () => {
+    assert.deepEqual(
+      answerQuestion(
+        question(`
+          PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+          SELECT ?kindOfPlacement WHERE {
+            ?kindOfPlacement rdfs:subClassOf gameplay:Placement .
+          }`),
+        exampleData(""),
+      ),
+      [
+        {
+          kindOfPlacement: "https://go.swille.site/domain/gameplay#SelfCapture",
+        },
+      ],
+    );
+  });
+});

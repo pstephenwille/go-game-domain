@@ -5,12 +5,12 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
 <https://go.swille.site/domain/core> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.17.5/core> ;
+  owl:versionIRI <https://go.swille.site/domain/0.17.6/core> ;
   rdfs:label "Core" ;
   owl:imports
     <https://w3id.org/semanticarts/ontology/gistCore14.1.0> ,
-    <https://go.swille.site/domain/0.17.5/gameplay> ,
-    <https://go.swille.site/domain/0.17.5/players> .
+    <https://go.swille.site/domain/0.17.6/gameplay> ,
+    <https://go.swille.site/domain/0.17.6/players> .
 
 gameplay:Game rdfs:subClassOf gist:Event .
 
@@ -33,6 +33,8 @@ gameplay:Point rdfs:subClassOf gist:NetworkNode .
 gameplay:Stone rdfs:subClassOf gist:PhysicalIdentifiableItem .
 
 gameplay:String rdfs:subClassOf gist:Collection .
+
+gameplay:Rule rdfs:subClassOf gist:Specification .
 
 gameplay:Ruleset rdfs:subClassOf gist:Specification .
 

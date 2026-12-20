@@ -8,6 +8,10 @@ The rules of Go as played on this site: how Moves are made, when a Game ends, an
 The rules by which a Game is played and scored. Every Game uses the American Go Association (AGA) rules with Area Scoring, under which White must be the last to pass.
 _Avoid_: Rules variant, game mode
 
+**Rule**:
+One part of the Ruleset, saying what a Player may or must do, or how a Game is scored. Situational Superko is one.
+_Avoid_: Law, regulation
+
 **Scoring Method**:
 The way a Game's winner is worked out at Game End. Every Game uses Area Scoring.
 _Avoid_: Counting, scoring system

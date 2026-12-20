@@ -53,6 +53,8 @@ const ONLY_PROPOSAL_OR_WHITES_ACCEPTANCE_IDENTIFIES =
 const CANDIDATE_WITHIN_BOARD_SIZE =
   "A candidate lies on a Point within its Game's Board Size";
 
+const NO_SELF_CAPTURE = "A Game holds no Self-Capture, which is illegal";
+
 const BLACK_PLAYER_ID = "a3e5b8d2-41c7-4f0a-8b6e-7d9c2e1f4b02";
 const WHITE_PLAYER_ID = "c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03";
 
@@ -519,6 +521,42 @@ describe("A Stone placed on a 9×9 Board", () => {
       assert.deepEqual(
         await findStatementsBreakingGameplayRules(stoneOnPoint(0, 5)),
         outsideTheBoard,
+      );
+    });
+  });
+});
+
+describe("A Black Placement in a Game", () => {
+  function blackPlacementOfKind(kind: string) {
+    return statements(`
+      example:game a gameplay:Game .
+      example:blackPlaces a gameplay:${kind} ;
+        gameplay:color gameplay:Black ;
+        gameplay:moveOfGame example:game .
+      example:blackStone a gameplay:Stone ; gameplay:placedBy example:blackPlaces .`);
+  }
+
+  describe("its kind of Placement", () => {
+    it("can be an ordinary Placement, which follows the rules", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          blackPlacementOfKind("Placement"),
+        ),
+        [],
+      );
+    });
+
+    it("can't be a Self-Capture, which would leave one of Black's own Strings with no Liberties", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          blackPlacementOfKind("SelfCapture"),
+        ),
+        [
+          {
+            focus: "https://example.com/gameplay#blackPlaces",
+            rule: NO_SELF_CAPTURE,
+          },
+        ],
       );
     });
   });

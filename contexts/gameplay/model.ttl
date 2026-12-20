@@ -7,9 +7,9 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://go.swille.site/domain/gameplay> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.17.5/gameplay> ;
+  owl:versionIRI <https://go.swille.site/domain/0.17.6/gameplay> ;
   rdfs:label "Gameplay" ;
-  owl:imports <https://go.swille.site/domain/0.17.5/players> .
+  owl:imports <https://go.swille.site/domain/0.17.6/players> .
 
 gameplay:Ruleset a owl:Class ;
   skos:prefLabel "Ruleset" .
@@ -18,7 +18,21 @@ gameplay:AGARuleset a gameplay:Ruleset ;
   rdfs:label "AGA rules" ;
   rdfs:comment "The American Go Association rules, which every Game uses." ;
   gameplay:scoringMethod gameplay:AreaScoring ;
-  gameplay:komi 7.5 .
+  gameplay:komi 7.5 ;
+  gameplay:hasRule gameplay:SituationalSuperko .
+
+gameplay:Rule a owl:Class ;
+  skos:prefLabel "Rule" .
+
+gameplay:hasRule a owl:ObjectProperty ;
+  rdfs:label "has Rule" ;
+  rdfs:comment "A Rule that is part of the Ruleset. Only the Rules the glossary names are modeled." ;
+  rdfs:domain gameplay:Ruleset ;
+  rdfs:range gameplay:Rule .
+
+gameplay:SituationalSuperko a gameplay:Rule ;
+  skos:prefLabel "Situational Superko" ;
+  rdfs:comment "AGA Rule 6. The engine enforces it, since it compares the Board with every earlier state in the Game." .
 
 gameplay:scoringMethod a owl:ObjectProperty, owl:FunctionalProperty ;
   rdfs:label "scoring method" ;
@@ -228,6 +242,11 @@ gameplay:Placement a owl:Class ;
   rdfs:subClassOf gameplay:Move ;
   skos:prefLabel "Placement" .
 
+gameplay:SelfCapture a owl:Class ;
+  rdfs:subClassOf gameplay:Placement ;
+  skos:prefLabel "Self-Capture" ;
+  rdfs:comment "Illegal, so a Game holds none. The engine rejects it." .
+
 gameplay:Pass a owl:Class ;
   rdfs:subClassOf gameplay:Move ;
   skos:prefLabel "Pass" .
@@ -309,7 +328,7 @@ gameplay:onPoint a owl:ObjectProperty, owl:FunctionalProperty ;
   rdfs:range gameplay:Point .
 
 gameplay:capturedBy a owl:ObjectProperty, owl:FunctionalProperty ;
-  rdfs:label "captured by" ;
+  skos:prefLabel "Capture" ;
   rdfs:comment "The Placement whose Capture removed the Stone from the Board." ;
   rdfs:domain gameplay:Stone ;
   rdfs:range gameplay:Placement .

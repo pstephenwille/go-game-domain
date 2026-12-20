@@ -186,6 +186,11 @@ describe("The published core of the formal model", () => {
         upperClass: "https://w3id.org/semanticarts/ns/ontology/gist/Event",
       },
       {
+        moduleClass: "https://go.swille.site/domain/gameplay#Rule",
+        upperClass:
+          "https://w3id.org/semanticarts/ns/ontology/gist/Specification",
+      },
+      {
         moduleClass: "https://go.swille.site/domain/gameplay#Ruleset",
         upperClass:
           "https://w3id.org/semanticarts/ns/ontology/gist/Specification",

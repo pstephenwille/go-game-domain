@@ -8,7 +8,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://go.swille.site/domain/players> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.17.5/players> ;
+  owl:versionIRI <https://go.swille.site/domain/0.17.6/players> ;
   rdfs:label "Players" .
 
 players:Player a owl:Class ;
