@@ -5,8 +5,10 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://go.swille.site/domain/players> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.18.2/players> ;
+  owl:versionIRI <https://go.swille.site/domain/0.19.0/players> ;
   rdfs:label "Players" .
+
+skos:prefLabel a owl:AnnotationProperty .
 
 players:Player a owl:Class ;
   skos:prefLabel "Player" .
@@ -76,3 +78,11 @@ players:assignsWhiteTo a owl:ObjectProperty, owl:FunctionalProperty ;
   rdfs:comment "The Player who plays White, one of Gameplay's Colors." ;
   rdfs:domain players:ColorAssignment ;
   rdfs:range players:Player .
+
+[] a owl:AllDisjointClasses ;
+  owl:members (
+    players:Player
+    players:Challenge
+    players:Cancellation
+    players:ColorAssignment
+  ) .

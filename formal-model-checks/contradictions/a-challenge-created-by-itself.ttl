@@ -1,0 +1,7 @@
+@prefix gameplay: <https://go.swille.site/domain/gameplay#> .
+@prefix players: <https://go.swille.site/domain/players#> .
+@prefix gist: <https://w3id.org/semanticarts/ns/ontology/gist/> .
+@prefix example: <https://example.com/gameplay#> .
+
+example:challenge a players:Challenge ;
+  players:createdBy example:challenge .
