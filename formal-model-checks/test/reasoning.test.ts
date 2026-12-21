@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 import {
+  clearWorkingFolder,
   readImportCatalogEntries,
   readReasonerVerdict,
   writeImportCatalog,
@@ -127,5 +131,43 @@ describe("Statements checked against the formal model by the reasoner", () => {
   <http://www.w3.org/2002/07/owl#imports> <https://go.swille.site/domain/core> .
 ${statements}`,
     );
+  });
+});
+
+describe("The working folder the reasoner writes its files to", () => {
+  function workingFolderFromAnEarlierRun() {
+    const workingFolder = join(
+      mkdtempSync(join(tmpdir(), "reasoning-")),
+      ".reasoning",
+    );
+    mkdirSync(join(workingFolder, "checked"), { recursive: true });
+    writeFileSync(
+      join(workingFolder, "explanation-of-a-fixed-failure.ttl.md"),
+      "",
+    );
+    writeFileSync(
+      join(workingFolder, "checked", "a-deleted-contradiction.ttl"),
+      "",
+    );
+    return workingFolder;
+  }
+
+  it("starts each run empty, so no explanation of an earlier failure is left to mislead", () => {
+    const workingFolder = workingFolderFromAnEarlierRun();
+
+    clearWorkingFolder(workingFolder);
+
+    assert.deepEqual(readdirSync(workingFolder), []);
+  });
+
+  it("is created when no earlier run left one", () => {
+    const workingFolder = join(
+      mkdtempSync(join(tmpdir(), "reasoning-")),
+      ".reasoning",
+    );
+
+    clearWorkingFolder(workingFolder);
+
+    assert.deepEqual(readdirSync(workingFolder), []);
   });
 });

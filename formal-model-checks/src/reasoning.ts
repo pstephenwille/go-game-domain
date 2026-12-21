@@ -1,3 +1,4 @@
+import { mkdirSync, rmSync } from "node:fs";
 import { loadTurtle } from "./formal-model.ts";
 
 const INCONSISTENT = "The ontology is inconsistent";
@@ -101,4 +102,13 @@ export function writeStatementsImportingTheModel(
   return `<${ontologyIri}> a <http://www.w3.org/2002/07/owl#Ontology> ;
   <http://www.w3.org/2002/07/owl#imports> <${CORE_MODEL_IRI}> .
 ${statements}`;
+}
+
+/**
+ * ROBOT writes an explanation only when a check fails, so a file left from an
+ * earlier run would look like a current failure.
+ */
+export function clearWorkingFolder(workingFolder: string) {
+  rmSync(workingFolder, { recursive: true, force: true });
+  mkdirSync(workingFolder, { recursive: true });
 }
