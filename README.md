@@ -20,7 +20,11 @@ Then provide a token that can read packages:
 | Path | Content |
 |---|---|
 | `domain.json` | The manifest: contexts and layout version |
-| `GLOSSARY-MAP.md`, `contexts/` | Terms |
+| `GLOSSARY-MAP.md`, `contexts/*/GLOSSARY.md` | Terms, as natural-language definitions |
+| `contexts/*/model.ttl`, `core-model.ttl` | The formal model: each context's module, and their alignment to gist (ADR 0009) |
+| `contexts/*/shapes.ttl` | Each context's domain rules, in SHACL |
+| `governance-shapes.ttl` | The rules every module of the formal model follows |
+| `vendor/gist/` | The pinned release of gist, the upper ontology |
 | `contracts/` | OpenAPI and AsyncAPI contracts, and their JSON Schemas |
 | `fixtures/` | Example records |
 | `docs/adr/` | Decisions |
