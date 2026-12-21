@@ -5,6 +5,7 @@ import { readContextNames, readDomainFile } from "./formal-model.ts";
 import { writeGameRecordAsTurtle } from "./game-record.ts";
 import { readPublishedGameRecords } from "./gameplay-rules.ts";
 import {
+  clearWorkingFolder,
   readImportCatalogEntries,
   readReasonerVerdict,
   writeImportCatalog,
@@ -198,7 +199,8 @@ async function runProfileCheck() {
 
 async function main() {
   await requireDocker();
-  mkdirSync(`${repoFolder}${CHECKED_FOLDER}`, { recursive: true });
+  clearWorkingFolder(`${repoFolder}${WORKING_FOLDER}`);
+  mkdirSync(`${repoFolder}${CHECKED_FOLDER}`);
   writeCatalog();
   const modelCheck: ReasoningCheck = {
     name: "The formal model is consistent, with no unsatisfiable classes",
