@@ -1,8 +1,8 @@
 asyncapi: 3.0.0
 info:
   title: Gameplay events
-  version: 0.9.0
-  description: What Players are told while a game is played, and what other services are told when it ends.
+  version: 0.10.0
+  description: What Players are told while a game is played.
 defaultContentType: application/json
 channels:
   game:
@@ -123,15 +123,6 @@ channels:
         summary: It is the Player's turn, or the other Player's Move ended the Game.
         payload:
           $ref: ./schemas/notification.schema.json
-  gameEnds:
-    address: gameplay.game-ended
-    description: Events on the Gameplay event bus with source go-game.gameplay and detail type GameEnded. The payload is the event's detail.
-    messages:
-      GameEnded:
-        title: Game ended
-        summary: A Game reached Game End, so its Game Record is finished.
-        payload:
-          $ref: ./schemas/game-ended.schema.json
 operations:
   announceStonePlaced:
     action: send
@@ -175,9 +166,3 @@ operations:
       $ref: "#/channels/notifications"
     messages:
       - $ref: "#/channels/notifications/messages/Notification"
-  announceGameEnded:
-    action: send
-    channel:
-      $ref: "#/channels/gameEnds"
-    messages:
-      - $ref: "#/channels/gameEnds/messages/GameEnded"
