@@ -1,6 +1,6 @@
 {
   "name": "@pstephenwille/go-game-domain",
-  "version": "0.21.0",
+  "version": "0.21.1",
   "description": "Glossaries, decisions, contracts and example records for the Go game",
   "license": "UNLICENSED",
   "repository": {
@@ -22,6 +22,7 @@
     "vendor"
   ],
   "scripts": {
+    "build": "tsc -p tsconfig.mappings.json",
     "check": "biome check .",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"formal-model-checks/test/**/*.test.ts\"",

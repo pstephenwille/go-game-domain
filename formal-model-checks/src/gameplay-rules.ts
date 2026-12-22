@@ -1,6 +1,9 @@
 import { readdirSync } from "node:fs";
+import {
+  type GameRecord,
+  writeGameRecordAsTurtle,
+} from "../../contexts/gameplay/mappings/game-record.ts";
 import { loadTurtle, readDomainFile } from "./formal-model.ts";
-import { type GameRecord, writeGameRecordAsTurtle } from "./game-record.ts";
 import { findRuleViolations } from "./shacl.ts";
 
 const GAME_RECORD_FIXTURES = "fixtures/game-record";

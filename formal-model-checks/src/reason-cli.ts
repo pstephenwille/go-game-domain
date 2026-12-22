@@ -1,8 +1,8 @@
 import { execFile } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { promisify } from "node:util";
+import { writeGameRecordAsTurtle } from "../../contexts/gameplay/mappings/game-record.ts";
 import { readContextNames, readDomainFile } from "./formal-model.ts";
-import { writeGameRecordAsTurtle } from "./game-record.ts";
 import { readPublishedGameRecords } from "./gameplay-rules.ts";
 import {
   clearWorkingFolder,

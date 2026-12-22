@@ -23,6 +23,7 @@ Then provide a token that can read packages:
 | `GLOSSARY-MAP.md`, `contexts/*/GLOSSARY.md` | Terms, as natural-language definitions |
 | `contexts/*/model.ttl`, `core-model.ttl` | The formal model: each context's module, and their alignment to gist (ADR 0009) |
 | `contexts/*/shapes.ttl` | Each context's domain rules, in SHACL |
+| `contexts/*/mappings/` | Code that states a context's records in its module of the formal model, shipped as JavaScript (ADR 0015). The knowledge graph imports `@pstephenwille/go-game-domain/contexts/gameplay/mappings/game-record.js`. |
 | `governance-shapes.ttl` | The rules every module of the formal model follows |
 | `vendor/gist/` | The pinned release of gist, the upper ontology |
 | `contracts/` | OpenAPI and AsyncAPI contracts, and their JSON Schemas |

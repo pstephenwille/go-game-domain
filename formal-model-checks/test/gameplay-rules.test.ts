@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { GameRecord, RecordedMove } from "../src/game-record.ts";
+import type {
+  GameRecord,
+  RecordedMove,
+} from "../../contexts/gameplay/mappings/game-record.ts";
 import {
   findPartsOfGameBreakingGameplayRules,
   findStatementsBreakingGameplayRules,

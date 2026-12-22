@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { writeGameRecordAsTurtle } from "../../contexts/gameplay/mappings/game-record.ts";
 import { readDomainFile } from "../src/formal-model.ts";
-import { writeGameRecordAsTurtle } from "../src/game-record.ts";
 import { readPublishedGameRecords } from "../src/gameplay-rules.ts";
 import { findGraphDifferences } from "../src/graph-differences.ts";
 
