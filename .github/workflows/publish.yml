@@ -16,8 +16,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: pstephenwille/go-game-org-ai/actions/validate-domain@v0.4.0
-      - uses: pstephenwille/go-game-org-ai/actions/check-breaking-changes@v0.4.0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - name: Compile the mappings the package ships
+        run: pnpm build
+      - uses: pstephenwille/go-game-org-ai/actions/validate-domain@v0.5.0
+      - uses: pstephenwille/go-game-org-ai/actions/check-breaking-changes@v0.5.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish if the version is new

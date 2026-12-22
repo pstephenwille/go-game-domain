@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["formal-model-checks"]
+  "include": ["formal-model-checks", "contexts"]
 }

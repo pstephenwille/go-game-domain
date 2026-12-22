@@ -1,2 +1,4 @@
 node_modules/
 .reasoning/
+contexts/*/mappings/*.js
+contexts/*/mappings/*.d.ts
