@@ -12,3 +12,4 @@ Two things decided it. Events sent over API Gateway WebSockets need AsyncAPI, wh
 
 - YAML has no compiler, so CI validates every contract and fixture.
 - Each consumer picks its own generator.
+- A generic context with no domain language keeps its contract in its own repo (ADR 0019).
