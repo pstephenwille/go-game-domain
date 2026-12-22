@@ -2,12 +2,17 @@
   "title": "Dead Stone Proposal",
   "description": "A recorded Move by which Black, after both Players passed in the same Round, identified the White Stones they believe are dead. Identifying a Stone identified every Stone connected to it.",
   "type": "object",
-  "required": ["type", "moveNumber", "color", "candidates"],
+  "required": ["type", "moveNumber", "color", "candidates", "madeAt"],
   "additionalProperties": false,
   "properties": {
     "type": { "const": "dead-stone-proposal" },
     "moveNumber": { "type": "integer", "minimum": 1 },
     "color": { "const": "black" },
+    "madeAt": {
+      "description": "When the backend recorded the Move.",
+      "type": "string",
+      "format": "date-time"
+    },
     "candidates": {
       "description": "The Points of the identified White Stones. They become Dead Stones only if White accepts and no candidates are left unanswered.",
       "type": "array",

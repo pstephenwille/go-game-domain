@@ -79,6 +79,9 @@ const RESIGNING_PLAYER_LOSES =
 const SCORE_FOR_A_PLAYER_OF_THE_GAME =
   "A Score is for one of its Game's two Players";
 const ONE_SCORE_PER_PLAYER = "Each Player has at most one Score in a Game";
+const ENDED_GAME_HAS_A_WINNER = "A Game that has ended has a Winner";
+const SCORED_UNLESS_RESIGNED =
+  "A Game that didn't end with a Resignation has a Score for each Player";
 const NO_SCORES_AFTER_RESIGNATION =
   "A Game that ended with a Resignation has no Scores";
 const WINNER_HAS_THE_HIGHER_SCORE = "The Winner has the higher Score";
@@ -93,13 +96,22 @@ const NO_GAME_BEFORE_ITS_CHALLENGE =
 
 const BLACK_PLAYER_ID = "a3e5b8d2-41c7-4f0a-8b6e-7d9c2e1f4b02";
 const WHITE_PLAYER_ID = "c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03";
+const GAME_STARTED_AT = "2026-12-20T15:00:00Z";
+const SECONDS_BETWEEN_MOVES = 30;
+
+function madeAt(moveNumber: number) {
+  const millisecondsSinceGameStart = moveNumber * SECONDS_BETWEEN_MOVES * 1000;
+  return new Date(
+    Date.parse(GAME_STARTED_AT) + millisecondsSinceGameStart,
+  ).toISOString();
+}
 
 function move(
   moveNumber: number,
   color: RecordedMove["color"],
   type: RecordedMove["type"],
 ): RecordedMove {
-  return { moveNumber, color, type };
+  return { moveNumber, color, type, madeAt: madeAt(moveNumber) };
 }
 
 function placement(
@@ -123,6 +135,7 @@ function game(...moves: RecordedMove[]): GameRecord {
     blackPlayerId: BLACK_PLAYER_ID,
     whitePlayerId: WHITE_PLAYER_ID,
     boardSize: 9,
+    startedAt: GAME_STARTED_AT,
     moves,
   };
 }
@@ -148,6 +161,25 @@ const STATEMENT_PREFIXES = `
 
 function statements(turtle: string) {
   return `${STATEMENT_PREFIXES}${turtle}`;
+}
+
+const PLAYERS_OF_THE_GAME = `example:game gameplay:blackPlayer example:blackPlayer ;
+  gameplay:whitePlayer example:whitePlayer .`;
+
+const WHITE_WINS_ON_SCORE = `${PLAYERS_OF_THE_GAME}
+  example:game gameplay:winner example:whitePlayer .
+  example:blacksScore a gameplay:Score ;
+    gameplay:scoreOf example:game ;
+    gameplay:scoreFor example:blackPlayer ;
+    gist:numericValue 40.0 .
+  example:whitesScore a gameplay:Score ;
+    gameplay:scoreOf example:game ;
+    gameplay:scoreFor example:whitePlayer ;
+    gist:numericValue 48.5 .`;
+
+function winsAfterTheOtherResigned(winner: "blackPlayer" | "whitePlayer") {
+  return `${PLAYERS_OF_THE_GAME}
+    example:game gameplay:winner example:${winner} .`;
 }
 
 describe("After both Players pass in the same Round, Black proposes which White Stones are dead", () => {
@@ -1083,6 +1115,7 @@ describe("A White Stone both Players agreed was dead", () => {
       : "example:blackPlaces";
     return statements(`
       example:game a gameplay:Game ; gameplay:endedBy example:lastMove .
+      ${kindOfWhitesLastMove === "Resignation" ? winsAfterTheOtherResigned("blackPlayer") : WHITE_WINS_ON_SCORE}
       example:whitePlaces a gameplay:Placement ; gameplay:moveOfGame example:game .
       example:deadWhiteStone a gameplay:DeadStone ;
         gameplay:placedBy example:whitePlaces ${capture} .
@@ -1327,6 +1360,7 @@ describe("The end of a Game", () => {
     it("can be a Resignation, which follows the rules", async () => {
       const endedByResignation = statements(`
         example:game a gameplay:Game ; gameplay:endedBy example:resignation .
+        ${winsAfterTheOtherResigned("whitePlayer")}
         example:resignation a gameplay:Resignation .`);
 
       assert.deepEqual(
@@ -1338,6 +1372,7 @@ describe("The end of a Game", () => {
     it("can't be a Placement", async () => {
       const endedByPlacement = statements(`
         example:game a gameplay:Game ; gameplay:endedBy example:placement .
+        ${WHITE_WINS_ON_SCORE}
         example:placement a gameplay:Placement .
         example:stone a gameplay:Stone ; gameplay:placedBy example:placement .`);
 
@@ -1448,6 +1483,7 @@ describe("A Game that ended with a Pass", () => {
   function gameEndedBy(lastMove: string, moves: string) {
     return statements(`
       example:game a gameplay:Game ; gameplay:endedBy example:${lastMove} .
+      ${WHITE_WINS_ON_SCORE}
       ${moves}`);
   }
 
@@ -1526,6 +1562,7 @@ describe("A Game that ended when Black resigned", () => {
   function gameWithMovesAfterTheResignation(movesAfter: string) {
     return statements(`
       example:game a gameplay:Game ; gameplay:endedBy example:blacksResignation .
+      ${winsAfterTheOtherResigned("whitePlayer")}
       example:blackPlaces a gameplay:Placement ;
         gameplay:color gameplay:Black ;
         gameplay:moveOfGame example:game .
@@ -1588,9 +1625,13 @@ describe("The published Game Record fixtures", () => {
 });
 
 describe("At Game End, the engine works out who won a Game between two Players", () => {
+  /**
+   * The Resignation names no Color, so that the rules on who may win after a
+   * Resignation, and on Scores, leave the Winner to the rules tested here.
+   */
   function gameWon(
     winners: string,
-    gameEnd = "gameplay:endedBy example:whitesAcceptance ;",
+    gameEnd = "gameplay:endedBy example:resignation ;",
   ) {
     return statements(`
       example:game a gameplay:Game ;
@@ -1598,8 +1639,7 @@ describe("At Game End, the engine works out who won a Game between two Players",
         gameplay:blackPlayer example:blackPlayer ;
         gameplay:whitePlayer example:whitePlayer ;
         gameplay:winner ${winners} .
-      example:whitesAcceptance a gameplay:Acceptance ;
-        gameplay:color gameplay:White ;
+      example:resignation a gameplay:Resignation ;
         gameplay:moveOfGame example:game .`);
   }
 
@@ -1648,6 +1688,22 @@ describe("At Game End, the engine works out who won a Game between two Players",
           gameWon("example:whitePlayer", ""),
         ),
         breaking(WINNER_ONLY_AFTER_GAME_END),
+      );
+    });
+
+    it("can't be missing once the Game has ended", async () => {
+      const gameWithoutAWinner = statements(`
+        example:game a gameplay:Game ;
+          gameplay:endedBy example:blacksResignation ;
+          gameplay:blackPlayer example:blackPlayer ;
+          gameplay:whitePlayer example:whitePlayer .
+        example:blacksResignation a gameplay:Resignation ;
+          gameplay:color gameplay:Black ;
+          gameplay:moveOfGame example:game .`);
+
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(gameWithoutAWinner),
+        breaking(ENDED_GAME_HAS_A_WINNER),
       );
     });
   });
@@ -1751,7 +1807,11 @@ describe("At Game End, the engine scores a Game that White won after both Player
     it("can't include a Player who didn't play in the Game", async () => {
       assert.deepEqual(
         await findStatementsBreakingGameplayRules(
-          scoredGame(whitesScore, score("onlookersScore", "onlooker", 3)),
+          scoredGame(
+            blacksScore,
+            whitesScore,
+            score("onlookersScore", "onlooker", 3),
+          ),
         ),
         [
           {
@@ -1775,6 +1835,30 @@ describe("At Game End, the engine scores a Game that White won after both Player
           {
             focus: "https://example.com/gameplay#game",
             rule: ONE_SCORE_PER_PLAYER,
+          },
+        ],
+      );
+    });
+
+    it("can't leave out Black, since the Game didn't end with a Resignation", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(scoredGame(whitesScore)),
+        [
+          {
+            focus: "https://example.com/gameplay#game",
+            rule: SCORED_UNLESS_RESIGNED,
+          },
+        ],
+      );
+    });
+
+    it("can't be none, since the Game didn't end with a Resignation", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(scoredGame()),
+        [
+          {
+            focus: "https://example.com/gameplay#game",
+            rule: SCORED_UNLESS_RESIGNED,
           },
         ],
       );

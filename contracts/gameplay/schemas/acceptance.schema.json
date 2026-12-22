@@ -2,12 +2,17 @@
   "title": "Acceptance",
   "description": "A recorded Move by which a Player agreed to the other Player's candidates. White's Acceptance of a Dead Stone Proposal may identify Black Stones as its own candidates, for Black to answer. When no candidates were left unanswered, every accepted candidate became a Dead Stone and the Game ended.",
   "type": "object",
-  "required": ["type", "moveNumber", "color"],
+  "required": ["type", "moveNumber", "color", "madeAt"],
   "additionalProperties": false,
   "properties": {
     "type": { "const": "acceptance" },
     "moveNumber": { "type": "integer", "minimum": 1 },
     "color": { "$ref": "./color.schema.json" },
+    "madeAt": {
+      "description": "When the backend recorded the Move.",
+      "type": "string",
+      "format": "date-time"
+    },
     "candidates": {
       "description": "Only on White's Acceptance: the Points of the Black Stones White believes are dead. Identifying a Stone identified every Stone connected to it. They become Dead Stones only if Black accepts.",
       "type": "array",

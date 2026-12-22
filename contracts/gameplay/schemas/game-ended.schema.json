@@ -1,0 +1,16 @@
+{
+  "title": "Game ended",
+  "description": "A Game reached Game End. Carries its finished Game Record. The same event may arrive more than once; the game id identifies repeats.",
+  "type": "object",
+  "required": ["type", "gameRecord"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "GameEnded" },
+    "gameRecord": {
+      "allOf": [
+        { "$ref": "./game-record.schema.json" },
+        { "type": "object", "required": ["winner"] }
+      ]
+    }
+  }
+}

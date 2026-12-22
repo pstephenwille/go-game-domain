@@ -2,11 +2,16 @@
   "title": "Dispute",
   "description": "A recorded Move by which a Player refused the other Player's candidates. No Stones were removed, even those already accepted, and the Game continued with Black's Turn.",
   "type": "object",
-  "required": ["type", "moveNumber", "color"],
+  "required": ["type", "moveNumber", "color", "madeAt"],
   "additionalProperties": false,
   "properties": {
     "type": { "const": "dispute" },
     "moveNumber": { "type": "integer", "minimum": 1 },
-    "color": { "$ref": "./color.schema.json" }
+    "color": { "$ref": "./color.schema.json" },
+    "madeAt": {
+      "description": "When the backend recorded the Move.",
+      "type": "string",
+      "format": "date-time"
+    }
   }
 }

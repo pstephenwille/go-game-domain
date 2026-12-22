@@ -1,8 +1,13 @@
 @prefix gameplay: <https://go.swille.site/domain/gameplay#> .
+@prefix gist: <https://w3id.org/semanticarts/ns/ontology/gist/> .
 @prefix players: <https://go.swille.site/domain/players#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix point: <https://go.swille.site/data/gameplay/point/> .
 
 <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> a gameplay:Game ;
+  gameplay:startedAt "2026-12-20T15:00:00Z"^^xsd:dateTime ;
+  gameplay:winner <urn:uuid:c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03> ;
+  gameplay:endedBy <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-9> ;
   gameplay:blackPlayer <urn:uuid:a3e5b8d2-41c7-4f0a-8b6e-7d9c2e1f4b02> ;
   gameplay:whitePlayer <urn:uuid:c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03> ;
   gameplay:playedOn <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#board> .
@@ -20,7 +25,8 @@
 <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-1> a gameplay:Placement ;
   gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
   gameplay:moveNumber 1 ;
-  gameplay:color gameplay:Black .
+  gameplay:color gameplay:Black ;
+  gameplay:madeAt "2026-12-20T15:00:30Z"^^xsd:dateTime .
 
 <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#stone-1> a gameplay:Stone ;
   gameplay:placedBy <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-1> ;
@@ -30,7 +36,8 @@
   gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
   gameplay:follows <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-1> ;
   gameplay:moveNumber 2 ;
-  gameplay:color gameplay:White .
+  gameplay:color gameplay:White ;
+  gameplay:madeAt "2026-12-20T15:01:00Z"^^xsd:dateTime .
 
 <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#stone-2> a gameplay:Stone ;
   gameplay:placedBy <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-2> ;
@@ -40,7 +47,8 @@
   gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
   gameplay:follows <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-2> ;
   gameplay:moveNumber 3 ;
-  gameplay:color gameplay:Black .
+  gameplay:color gameplay:Black ;
+  gameplay:madeAt "2026-12-20T15:01:30Z"^^xsd:dateTime .
 
 <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#stone-3> a gameplay:Stone ;
   gameplay:placedBy <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-3> ;
@@ -50,7 +58,8 @@
   gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
   gameplay:follows <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-3> ;
   gameplay:moveNumber 4 ;
-  gameplay:color gameplay:White .
+  gameplay:color gameplay:White ;
+  gameplay:madeAt "2026-12-20T15:02:00Z"^^xsd:dateTime .
 
 <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#stone-4> a gameplay:Stone ;
   gameplay:placedBy <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-4> ;
@@ -60,19 +69,22 @@
   gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
   gameplay:follows <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-4> ;
   gameplay:moveNumber 5 ;
-  gameplay:color gameplay:Black .
+  gameplay:color gameplay:Black ;
+  gameplay:madeAt "2026-12-20T15:02:30Z"^^xsd:dateTime .
 
 <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-6> a gameplay:Pass ;
   gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
   gameplay:follows <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-5> ;
   gameplay:moveNumber 6 ;
-  gameplay:color gameplay:White .
+  gameplay:color gameplay:White ;
+  gameplay:madeAt "2026-12-20T15:03:00Z"^^xsd:dateTime .
 
 <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-7> a gameplay:DeadStoneProposal ;
   gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
   gameplay:follows <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-6> ;
   gameplay:moveNumber 7 ;
   gameplay:color gameplay:Black ;
+  gameplay:madeAt "2026-12-20T15:03:30Z"^^xsd:dateTime ;
   gameplay:identifiesCandidate point:4-5 .
 
 <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-8> a gameplay:Acceptance ;
@@ -80,13 +92,15 @@
   gameplay:follows <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-7> ;
   gameplay:moveNumber 8 ;
   gameplay:color gameplay:White ;
+  gameplay:madeAt "2026-12-20T15:04:00Z"^^xsd:dateTime ;
   gameplay:identifiesCandidate point:1-1 .
 
 <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-9> a gameplay:Acceptance ;
   gameplay:moveOfGame <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
   gameplay:follows <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#move-8> ;
   gameplay:moveNumber 9 ;
-  gameplay:color gameplay:Black .
+  gameplay:color gameplay:Black ;
+  gameplay:madeAt "2026-12-20T15:04:30Z"^^xsd:dateTime .
 
 point:5-5 a gameplay:Point ;
   gameplay:column 5 ;
@@ -103,3 +117,13 @@ point:1-1 a gameplay:Point ;
 point:7-7 a gameplay:Point ;
   gameplay:column 7 ;
   gameplay:row 7 .
+
+<urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#score-black> a gameplay:Score ;
+  gameplay:scoreOf <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
+  gameplay:scoreFor <urn:uuid:a3e5b8d2-41c7-4f0a-8b6e-7d9c2e1f4b02> ;
+  gist:numericValue 1.0 .
+
+<urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05#score-white> a gameplay:Score ;
+  gameplay:scoreOf <urn:uuid:8b2e4f6a-1c3d-4e5f-9a7b-0d1c2e3f4a05> ;
+  gameplay:scoreFor <urn:uuid:c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03> ;
+  gist:numericValue 8.5 .

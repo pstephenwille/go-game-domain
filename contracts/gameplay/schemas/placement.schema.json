@@ -2,12 +2,17 @@
   "title": "Placement",
   "description": "A recorded move that put a stone on the board.",
   "type": "object",
-  "required": ["type", "moveNumber", "color", "point"],
+  "required": ["type", "moveNumber", "color", "point", "madeAt"],
   "additionalProperties": false,
   "properties": {
     "type": { "const": "placement" },
     "moveNumber": { "type": "integer", "minimum": 1 },
     "color": { "$ref": "./color.schema.json" },
+    "madeAt": {
+      "description": "When the backend recorded the Move.",
+      "type": "string",
+      "format": "date-time"
+    },
     "point": { "$ref": "./point.schema.json" }
   }
 }

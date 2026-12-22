@@ -1,12 +1,13 @@
 {
   "title": "Game Record",
-  "description": "The Color each Player plays and every Move of the Game, in the order they were made.",
+  "description": "Everything that happened in a Game: the Color each Player plays, when the Game started, every Move and when it was made, and, once the Game has ended, its Winner and Scores.",
   "type": "object",
   "required": [
     "gameId",
     "blackPlayerId",
     "whitePlayerId",
     "boardSize",
+    "startedAt",
     "moves"
   ],
   "additionalProperties": false,
@@ -15,10 +16,29 @@
     "blackPlayerId": { "type": "string", "format": "uuid" },
     "whitePlayerId": { "type": "string", "format": "uuid" },
     "boardSize": { "$ref": "./board-size.schema.json" },
+    "startedAt": {
+      "description": "When the Challenge was accepted.",
+      "type": "string",
+      "format": "date-time"
+    },
     "moves": {
       "description": "Moves in the order they were made.",
       "type": "array",
       "items": { "$ref": "./move.schema.json" }
+    },
+    "winner": {
+      "description": "The Winner's Color, once the Game has ended.",
+      "$ref": "./color.schema.json"
+    },
+    "scores": {
+      "description": "Each Player's Score, once the Game has ended, unless it ended with a Resignation.",
+      "type": "object",
+      "required": ["black", "white"],
+      "additionalProperties": false,
+      "properties": {
+        "black": { "type": "number", "minimum": 0 },
+        "white": { "type": "number", "minimum": 0 }
+      }
     }
   }
 }
