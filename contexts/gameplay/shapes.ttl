@@ -423,6 +423,19 @@ gameplay:WinnerOnlyAfterGameEndShape a sh:NodeShape ;
     """
   ] .
 
+gameplay:EndedGameHasAWinnerShape a sh:NodeShape ;
+  sh:targetClass gameplay:Game ;
+  sh:sparql [
+    sh:message "A Game that has ended has a Winner" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:endedBy ?lastMove .
+        FILTER NOT EXISTS { $this gameplay:winner ?winner }
+      }
+    """
+  ] .
+
 gameplay:ResigningPlayerLosesShape a sh:NodeShape ;
   sh:targetClass gameplay:Game ;
   sh:sparql [
@@ -571,6 +584,21 @@ gameplay:NoScoresAfterResignationShape a sh:NodeShape ;
         $this gameplay:endedBy ?resignation .
         ?resignation a gameplay:Resignation .
         ?gamesScore gameplay:scoreOf $this .
+      }
+    """
+  ] .
+
+gameplay:ScoredUnlessResignedShape a sh:NodeShape ;
+  sh:targetClass gameplay:Game ;
+  sh:sparql [
+    sh:message "A Game that didn't end with a Resignation has a Score for each Player" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:endedBy ?lastMove ;
+          gameplay:blackPlayer|gameplay:whitePlayer ?player .
+        FILTER NOT EXISTS { ?lastMove a gameplay:Resignation }
+        FILTER NOT EXISTS { ?playersScore gameplay:scoreOf $this ; gameplay:scoreFor ?player }
       }
     """
   ] .

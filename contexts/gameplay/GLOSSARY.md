@@ -106,7 +106,7 @@ _Avoid_: Quit, surrender
 ## Game Record
 
 **Game Record**:
-The Color each Player plays and every Move of the Game, in the order they were made.
+The record of everything that happened in a Game: the Color each Player plays, when the Game started, every Move and when it was made, and, once the Game has ended, its Winner and Scores.
 _Avoid_: Move log, history, kifu
 
 **Replay**:

@@ -2,11 +2,16 @@
   "title": "Pass",
   "description": "A recorded Move that gave the turn to the other Player without placing a Stone.",
   "type": "object",
-  "required": ["type", "moveNumber", "color"],
+  "required": ["type", "moveNumber", "color", "madeAt"],
   "additionalProperties": false,
   "properties": {
     "type": { "const": "pass" },
     "moveNumber": { "type": "integer", "minimum": 1 },
-    "color": { "$ref": "./color.schema.json" }
+    "color": { "$ref": "./color.schema.json" },
+    "madeAt": {
+      "description": "When the backend recorded the Move.",
+      "type": "string",
+      "format": "date-time"
+    }
   }
 }

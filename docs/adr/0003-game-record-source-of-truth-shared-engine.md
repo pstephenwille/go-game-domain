@@ -1,5 +1,7 @@
 # Game Record as source of truth, one engine in browser and backend
 
+Partly superseded by [ADR 0014](./0014-the-game-record-records-its-result-and-times.md): the result is now recorded at Game End.
+
 Each game is stored as its Game Record: the ordered list of moves and how the game ended. Board positions, captures and scores are derived by replaying the record through the rules engine, never stored as primary data. The same engine runs in both the browser and the backend. The browser uses it for instant Replay and to check moves locally before sending them. The backend uses it to decide whether a move is legal and what the final result is, and its decision is final. A client never has the last word on legality or score.
 
 This is a single event-sourced model. CQRS read models, such as game history and player profiles, are added in the history slice and built from Game Records. They are not introduced before a slice needs them.

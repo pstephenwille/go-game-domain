@@ -3,45 +3,69 @@
   "blackPlayerId": "a3e5b8d2-41c7-4f0a-8b6e-7d9c2e1f4b02",
   "whitePlayerId": "c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03",
   "boardSize": 9,
+  "startedAt": "2026-12-20T15:00:00Z",
   "moves": [
     {
       "type": "placement",
       "moveNumber": 1,
       "color": "black",
-      "point": { "column": 5, "row": 5 }
+      "point": { "column": 5, "row": 5 },
+      "madeAt": "2026-12-20T15:00:30Z"
     },
     {
       "type": "placement",
       "moveNumber": 2,
       "color": "white",
-      "point": { "column": 4, "row": 5 }
+      "point": { "column": 4, "row": 5 },
+      "madeAt": "2026-12-20T15:01:00Z"
     },
     {
       "type": "placement",
       "moveNumber": 3,
       "color": "black",
-      "point": { "column": 1, "row": 1 }
+      "point": { "column": 1, "row": 1 },
+      "madeAt": "2026-12-20T15:01:30Z"
     },
     {
       "type": "placement",
       "moveNumber": 4,
       "color": "white",
-      "point": { "column": 7, "row": 7 }
+      "point": { "column": 7, "row": 7 },
+      "madeAt": "2026-12-20T15:02:00Z"
     },
-    { "type": "pass", "moveNumber": 5, "color": "black" },
-    { "type": "pass", "moveNumber": 6, "color": "white" },
+    {
+      "type": "pass",
+      "moveNumber": 5,
+      "color": "black",
+      "madeAt": "2026-12-20T15:02:30Z"
+    },
+    {
+      "type": "pass",
+      "moveNumber": 6,
+      "color": "white",
+      "madeAt": "2026-12-20T15:03:00Z"
+    },
     {
       "type": "dead-stone-proposal",
       "moveNumber": 7,
       "color": "black",
-      "candidates": [{ "column": 4, "row": 5 }]
+      "candidates": [{ "column": 4, "row": 5 }],
+      "madeAt": "2026-12-20T15:03:30Z"
     },
     {
       "type": "acceptance",
       "moveNumber": 8,
       "color": "white",
-      "candidates": [{ "column": 1, "row": 1 }]
+      "candidates": [{ "column": 1, "row": 1 }],
+      "madeAt": "2026-12-20T15:04:00Z"
     },
-    { "type": "acceptance", "moveNumber": 9, "color": "black" }
-  ]
+    {
+      "type": "acceptance",
+      "moveNumber": 9,
+      "color": "black",
+      "madeAt": "2026-12-20T15:04:30Z"
+    }
+  ],
+  "winner": "white",
+  "scores": { "black": 1, "white": 8.5 }
 }
