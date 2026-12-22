@@ -7,9 +7,9 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://go.swille.site/domain/gameplay> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.20.0/gameplay> ;
+  owl:versionIRI <https://go.swille.site/domain/0.21.0/gameplay> ;
   rdfs:label "Gameplay" ;
-  owl:imports <https://go.swille.site/domain/0.20.0/players> .
+  owl:imports <https://go.swille.site/domain/0.21.0/players> .
 
 skos:prefLabel a owl:AnnotationProperty .
 
