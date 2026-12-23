@@ -1,6 +1,6 @@
 {
   "title": "Resignation",
-  "description": "A recorded Move by which a Player forfeited the Game to the other Player.",
+  "description": "A recorded Move by which a Player forfeited the Game to their Opponent.",
   "type": "object",
   "required": ["type", "moveNumber", "color", "madeAt"],
   "additionalProperties": false,

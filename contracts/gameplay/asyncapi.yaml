@@ -120,7 +120,7 @@ channels:
     messages:
       Notification:
         title: Notification
-        summary: It is the Player's turn, or the other Player's Move ended the Game.
+        summary: It is the Player's turn, or their Opponent's Move ended the Game.
         payload:
           $ref: ./schemas/notification.schema.json
 operations:

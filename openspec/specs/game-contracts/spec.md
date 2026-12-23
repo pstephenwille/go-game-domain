@@ -138,7 +138,7 @@ The Gameplay contract SHALL let a Player of a game submit a Placement by giving 
 - **THEN** the request is rejected as illegal, with a reason the client can act on
 
 #### Scenario: Not this Player's turn
-- **WHEN** a Player submits a Placement on the other Player's turn
+- **WHEN** a Player submits a Placement on their Opponent's turn
 - **THEN** the request is rejected as a conflict
 
 #### Scenario: Stale move number
@@ -187,7 +187,7 @@ The Gameplay contract SHALL let Black submit a Dead Stone Proposal, giving the P
 - **WHEN** a Dead Stone Proposal identifies a Point holding a Black Stone
 - **THEN** the request is rejected as illegal (own-stone)
 
-### Requirement: Answer the other Player's candidates
+### Requirement: Answer the Opponent's candidates
 The Gameplay contract SHALL let White answer a Dead Stone Proposal with an Acceptance or a Dispute, and let White's Acceptance identify the Black Stones White believes are dead, its own candidates, which Black then answers with an Acceptance or a Dispute. Each answer gives the move number the Player believes comes next.
 
 #### Scenario: White's Acceptance with no candidates ends the Game

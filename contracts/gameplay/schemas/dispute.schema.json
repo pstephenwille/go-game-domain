@@ -1,6 +1,6 @@
 {
   "title": "Dispute",
-  "description": "A recorded Move by which a Player refused the other Player's candidates. No Stones were removed, even those already accepted, and the Game continued with Black's Turn.",
+  "description": "A recorded Move by which a Player refused their Opponent's candidates. No Stones were removed, and the Game continued with Black's Turn. When Black disputed the candidates in White's Acceptance, the White Stones that White accepted as dead stayed on the Board too.",
   "type": "object",
   "required": ["type", "moveNumber", "color", "madeAt"],
   "additionalProperties": false,

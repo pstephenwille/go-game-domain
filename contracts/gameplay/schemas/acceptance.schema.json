@@ -1,6 +1,6 @@
 {
   "title": "Acceptance",
-  "description": "A recorded Move by which a Player agreed to the other Player's candidates. White's Acceptance of a Dead Stone Proposal may identify Black Stones as its own candidates, for Black to answer. When no candidates were left unanswered, every accepted candidate became a Dead Stone and the Game ended.",
+  "description": "A recorded Move by which a Player agreed to their Opponent's candidates. White's Acceptance of a Dead Stone Proposal may identify Black Stones as its own candidates, for Black to answer. When no candidates were left unanswered, every accepted candidate became a Dead Stone and the Game ended.",
   "type": "object",
   "required": ["type", "moveNumber", "color", "madeAt"],
   "additionalProperties": false,

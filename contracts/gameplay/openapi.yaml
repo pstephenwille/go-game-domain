@@ -217,8 +217,8 @@ paths:
       - $ref: "#/components/parameters/gameId"
     post:
       operationId: acceptDeadStones
-      summary: Accept the other Player's candidates
-      description: A Player's answer that agrees to the other Player's candidates. White's Acceptance of a Dead Stone Proposal may identify Black Stones as its own candidates, for Black to answer. When no candidates are left unanswered, every accepted candidate becomes a Dead Stone and the Game ends.
+      summary: Accept the Opponent's candidates
+      description: A Player's answer that agrees to their Opponent's candidates. White's Acceptance of a Dead Stone Proposal may identify Black Stones as its own candidates, for Black to answer. When no candidates are left unanswered, every accepted candidate becomes a Dead Stone and the Game ends.
       requestBody:
         required: true
         content:
@@ -270,8 +270,8 @@ paths:
       - $ref: "#/components/parameters/gameId"
     post:
       operationId: disputeDeadStones
-      summary: Dispute the other Player's candidates
-      description: A Player's answer that removes no Stones, even those already accepted, and continues the Game with Black's Turn. Both Players passing in the same Round then ends the Game, and every Stone still on the Board counts.
+      summary: Dispute the Opponent's candidates
+      description: A Player's answer that removes no Stones and continues the Game with Black's Turn. When Black disputes the candidates in White's Acceptance, the White Stones that White accepted as dead stay on the Board too. Both Players passing in the same Round then ends the Game, and every Stone still on the Board counts.
       requestBody:
         required: true
         content:
@@ -373,7 +373,7 @@ components:
           schema:
             $ref: ./schemas/gameplay-problem.schema.json
     NotNextMove:
-      description: The move number is not the next one (stale-move-number), the Game has ended (game-ended), or it is the other Player's turn (not-your-turn)
+      description: The move number is not the next one (stale-move-number), the Game has ended (game-ended), or it is the Opponent's turn (not-your-turn)
       content:
         application/problem+json:
           schema:

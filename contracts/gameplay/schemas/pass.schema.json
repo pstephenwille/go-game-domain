@@ -1,6 +1,6 @@
 {
   "title": "Pass",
-  "description": "A recorded Move that gave the turn to the other Player without placing a Stone.",
+  "description": "A recorded Move that gave the turn to the Opponent without placing a Stone.",
   "type": "object",
   "required": ["type", "moveNumber", "color", "madeAt"],
   "additionalProperties": false,
