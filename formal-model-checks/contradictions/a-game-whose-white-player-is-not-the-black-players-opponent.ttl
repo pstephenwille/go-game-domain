@@ -1,0 +1,13 @@
+@prefix gameplay: <https://go.swille.site/domain/gameplay#> .
+@prefix players: <https://go.swille.site/domain/players#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix example: <https://example.com/gameplay#> .
+
+example:game a gameplay:Game ;
+  gameplay:blackPlayer example:ada ;
+  gameplay:whitePlayer example:grace .
+
+[] a owl:NegativePropertyAssertion ;
+  owl:sourceIndividual example:grace ;
+  owl:assertionProperty gameplay:opponent ;
+  owl:targetIndividual example:ada .
