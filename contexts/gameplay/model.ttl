@@ -7,9 +7,9 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://go.swille.site/domain/gameplay> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.21.1/gameplay> ;
+  owl:versionIRI <https://go.swille.site/domain/0.21.2/gameplay> ;
   rdfs:label "Gameplay" ;
-  owl:imports <https://go.swille.site/domain/0.21.1/players> .
+  owl:imports <https://go.swille.site/domain/0.21.2/players> .
 
 skos:prefLabel a owl:AnnotationProperty .
 
@@ -78,6 +78,13 @@ gameplay:whitePlayer a owl:ObjectProperty, owl:FunctionalProperty ;
   rdfs:label "White Player" ;
   rdfs:comment "The Player who plays White in the Game." ;
   rdfs:domain gameplay:Game ;
+  rdfs:range players:Player .
+
+gameplay:opponent a owl:ObjectProperty, owl:SymmetricProperty ;
+  skos:prefLabel "Opponent" ;
+  rdfs:comment "Two Players are each other's Opponent when one plays Black and the other White in the same Game. It follows from the Game's Players, so no system records it." ;
+  owl:propertyChainAxiom ( [ owl:inverseOf gameplay:blackPlayer ] gameplay:whitePlayer ) ;
+  rdfs:domain players:Player ;
   rdfs:range players:Player .
 
 gameplay:endedBy a owl:ObjectProperty, owl:FunctionalProperty ;

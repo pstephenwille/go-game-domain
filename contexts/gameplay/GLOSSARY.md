@@ -42,6 +42,10 @@ _Avoid_: Suicide, self-atari (a different thing)
 One contest of Go between two Players, from the moment a Challenge is accepted until Game End.
 _Avoid_: Match, session
 
+**Opponent**:
+The other Player in a Player's Game. Each Game has two Players, and each is the other's Opponent.
+_Avoid_: Enemy, adversary, other Player
+
 **Board**:
 The square grid of lines on which a Game is played. Each place where two lines intersect is a Point.
 _Avoid_: Goban
@@ -92,15 +96,15 @@ A Move that places one of the Player's Stones on an empty Point.
 _Avoid_: Stone drop
 
 **Capture**:
-Removing a String of the other Player's Stones from the Board after a Placement takes its last Liberty.
+Removing a String of the Opponent's Stones from the Board after a Placement takes its last Liberty.
 _Avoid_: Kill, eat
 
 **Pass**:
-A Move that gives the Turn to the other Player without placing a Stone.
+A Move that gives the Turn to the Opponent without placing a Stone.
 _Avoid_: Skip
 
 **Resignation**:
-A Move by which a Player forfeits the Game to the other Player.
+A Move by which a Player forfeits the Game to their Opponent.
 _Avoid_: Quit, surrender
 
 ## Game Record
@@ -128,19 +132,19 @@ A Move by which Black, after both Players have passed in the same Round, identif
 _Avoid_: Marking, scoring phase
 
 **Candidate**:
-A Stone that a Dead Stone Proposal or an Acceptance identifies as dead, for the other Player to answer. Identifying a Stone identifies every Stone in its String.
+A Stone that a Dead Stone Proposal or an Acceptance identifies as dead, for the Opponent to answer. Identifying a Stone identifies every Stone in its String.
 _Avoid_: marked stone, suggestion
 
 **Acceptance**:
-A Move by which a Player agrees to the other Player's candidates. White's Acceptance of a Dead Stone Proposal may identify Black Stones they believe are dead, its own candidates, for Black to answer. When no candidates are left unanswered, every accepted candidate becomes a Dead Stone and the Game ends.
+A Move by which a Player agrees to their Opponent's candidates. White's Acceptance of a Dead Stone Proposal may identify Black Stones they believe are dead, its own candidates, for Black to answer. When no candidates are left unanswered, every accepted candidate becomes a Dead Stone and the Game ends.
 _Avoid_: Agreement, confirmation
 
 **Dispute**:
-A Move by which a Player refuses the other Player's candidates. No Stones are removed, even those already accepted, and the Game continues with Black's Turn. If both Players then pass in the same Round, the Game ends and every Stone still on the Board counts.
+A Move by which a Player refuses their Opponent's candidates. No Stones are removed, and the Game continues with Black's Turn. When Black disputes the candidates in White's Acceptance, the White Stones that White accepted as dead stay on the Board too. If both Players then pass in the same Round, the Game ends and every Stone still on the Board counts.
 _Avoid_: Rejection, counter-proposal
 
 **Winner**:
-The Player the Game is decided for at Game End. When a Player resigns, it is the other Player. Otherwise it is the Player with the higher score under Area Scoring, once Komi is added to White's, so there is always exactly one.
+The Player the Game is decided for at Game End. When a Player resigns, it is their Opponent. Otherwise it is the Player with the higher score under Area Scoring, once Komi is added to White's, so there is always exactly one.
 _Avoid_: Victor, champion
 
 ## Notifications

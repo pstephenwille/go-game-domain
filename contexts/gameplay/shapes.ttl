@@ -203,7 +203,7 @@ gameplay:CapturedWhenItsLastLibertyIsTakenShape a sh:NodeShape ;
 gameplay:CapturesOnlyTheOtherPlayersStonesShape a sh:NodeShape ;
   sh:targetClass gameplay:Stone ;
   sh:sparql [
-    sh:message "A Placement captures only the other Player's Stones" ;
+    sh:message "A Placement captures only the Opponent's Stones" ;
     sh:select """
       PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
       SELECT DISTINCT $this WHERE {
@@ -439,7 +439,7 @@ gameplay:EndedGameHasAWinnerShape a sh:NodeShape ;
 gameplay:ResigningPlayerLosesShape a sh:NodeShape ;
   sh:targetClass gameplay:Game ;
   sh:sparql [
-    sh:message "When a Player resigns, the Winner is the other Player" ;
+    sh:message "When a Player resigns, the Winner is their Opponent" ;
     sh:select """
       PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
       SELECT DISTINCT $this WHERE {

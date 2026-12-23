@@ -15,7 +15,7 @@ _Avoid_: Display name, username, nickname, handle
 ## Friend Games
 
 **Challenge**:
-A link a Player shares to start a Game with a friend. The first other Player to accept it plays that Game, and no one can accept it again. Someone without an account must create one before accepting.
+A link a Player shares to start a Game with a friend. The first Player other than its creator to accept it becomes their Opponent in that Game, and no one can accept it again. Someone without an account must create one before accepting.
 _Avoid_: Invite, invitation, game request
 
 **Pending Challenge**:

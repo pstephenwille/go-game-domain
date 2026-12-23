@@ -44,7 +44,7 @@ const CAPTURED_BY_A_LATER_PLACEMENT =
 const CAPTURED_WHEN_ITS_LAST_LIBERTY_IS_TAKEN =
   "A Stone is captured only when a Placement takes its String's last Liberty";
 const CAPTURES_ONLY_THE_OTHER_PLAYERS_STONES =
-  "A Placement captures only the other Player's Stones";
+  "A Placement captures only the Opponent's Stones";
 const CAPTURES_THE_WHOLE_STRING =
   "A Placement that captures a Stone captures every Stone in its String";
 
@@ -78,7 +78,7 @@ const WINNER_PLAYS_IN_THE_GAME = "A Game's Winner is one of its two Players";
 const ONE_WINNER = "A Game has at most one Winner";
 const WINNER_ONLY_AFTER_GAME_END = "Only a Game that has ended has a Winner";
 const RESIGNING_PLAYER_LOSES =
-  "When a Player resigns, the Winner is the other Player";
+  "When a Player resigns, the Winner is their Opponent";
 const SCORE_FOR_A_PLAYER_OF_THE_GAME =
   "A Score is for one of its Game's two Players";
 const ONE_SCORE_PER_PLAYER = "Each Player has at most one Score in a Game";
@@ -1869,7 +1869,7 @@ describe("At Game End, the engine scores a Game that White won after both Player
   });
 
   describe("the Winner's Score", () => {
-    it("can't be lower than the other Player's", async () => {
+    it("can't be lower than the Opponent's", async () => {
       const blacksHigherScore = score("blacksScore", "blackPlayer", 50);
 
       assert.deepEqual(
