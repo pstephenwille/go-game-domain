@@ -283,6 +283,11 @@ describe("The published core of the formal model", () => {
         upperProperty: "https://w3id.org/semanticarts/ns/ontology/gist/isAbout",
       },
       {
+        moduleProperty: "https://go.swille.site/domain/gameplay#aboutRematch",
+        relation: "subPropertyOf",
+        upperProperty: "https://w3id.org/semanticarts/ns/ontology/gist/isAbout",
+      },
+      {
         moduleProperty: "https://go.swille.site/domain/gameplay#adjacentTo",
         relation: "subPropertyOf",
         upperProperty:

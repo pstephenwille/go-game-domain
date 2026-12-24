@@ -7,9 +7,9 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://go.swille.site/domain/gameplay> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.22.0/gameplay> ;
+  owl:versionIRI <https://go.swille.site/domain/0.23.0/gameplay> ;
   rdfs:label "Gameplay" ;
-  owl:imports <https://go.swille.site/domain/0.22.0/players> .
+  owl:imports <https://go.swille.site/domain/0.23.0/players> .
 
 skos:prefLabel a owl:AnnotationProperty .
 
@@ -441,9 +441,15 @@ gameplay:notifies a owl:ObjectProperty, owl:FunctionalProperty ;
 
 gameplay:aboutGame a owl:ObjectProperty, owl:FunctionalProperty ;
   rdfs:label "about Game" ;
-  rdfs:comment "The Game whose Turn or Game End the Notification tells of." ;
+  rdfs:comment "The Game whose Turn or Game End the Notification tells of or, for a Rematch, the ended Game it follows." ;
   rdfs:domain gameplay:Notification ;
   rdfs:range gameplay:Game .
+
+gameplay:aboutRematch a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "about Rematch" ;
+  rdfs:comment "The Rematch whose offer, acceptance or Decline the Notification tells of, if it is about one." ;
+  rdfs:domain gameplay:Notification ;
+  rdfs:range players:Rematch .
 
 [] a owl:AllDisjointClasses ;
   rdfs:comment "Each Move is of one kind only." ;

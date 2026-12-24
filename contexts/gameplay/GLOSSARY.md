@@ -150,5 +150,5 @@ _Avoid_: Victor, champion
 ## Notifications
 
 **Notification**:
-A message telling a Player that it's their Turn in a Game, or that the Game has ended. It can reach them when the site is closed.
+A message telling a Player that it's their Turn in a Game, that the Game has ended, or that their Opponent has offered, accepted or declined a Rematch. It can reach them when the site is closed.
 _Avoid_: Alert, push

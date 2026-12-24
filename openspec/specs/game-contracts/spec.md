@@ -75,7 +75,7 @@ The Players contract SHALL let a signed-in Player choose their own Player Name a
 - **THEN** the response has no name
 
 ### Requirement: Announce game-start
-The Players contract SHALL define a game-start event carrying the game's id, the id of the Player for each color, and the Board Size chosen for the Challenge.
+The Players contract SHALL define a game-start event carrying the game's id, the id of the Player for each color, their Player Names if they have them, and the Board Size chosen for the Challenge.
 
 #### Scenario: Gameplay receives game-start
 - **WHEN** a Challenge is accepted
@@ -85,9 +85,32 @@ The Players contract SHALL define a game-start event carrying the game's id, the
 - **WHEN** a Challenge on Board Size 13 is accepted
 - **THEN** the event carries Board Size 13
 
+#### Scenario: Player without a Player Name
+- **WHEN** a Challenge is accepted and White has no Player Name
+- **THEN** the event carries Black's Player Name and none for White
+
 #### Scenario: Event delivered twice
 - **WHEN** the same game-start event arrives again
 - **THEN** its game id lets the receiver recognize it and create no second game
+
+### Requirement: Announce offers and answers of Rematches
+The Players contract SHALL define events for a Rematch being offered, accepted and declined. Each SHALL carry the ended Game's id, both Players' ids, and the Player Name, if they have one, of the Player who offered or answered.
+
+#### Scenario: Rematch offer announced
+- **WHEN** a Player offers a Rematch
+- **THEN** the event alone gives Gameplay everything it needs to notify the Opponent without calling Players
+
+#### Scenario: Rematch acceptance announced
+- **WHEN** the Opponent accepts a Rematch
+- **THEN** the event also carries the id of the new Game
+
+#### Scenario: Rematch Decline announced
+- **WHEN** the Opponent declines a Rematch
+- **THEN** the event names the Opponent and carries no new Game
+
+#### Scenario: Rematch canceled without an event
+- **WHEN** a Player cancels a Rematch they offered
+- **THEN** no event is sent
 
 ### Requirement: Read a game
 The Gameplay contract SHALL let either Player of a game read its Game Record.
@@ -120,7 +143,15 @@ The Gameplay contract SHALL let a Player turn their Notifications on and off in 
 
 #### Scenario: Turned on
 - **WHEN** a Player turns Notifications on in a browser
-- **THEN** that browser is sent Notifications naming the game, and whether it is the Player's turn or the game has ended
+- **THEN** that browser is sent Notifications naming the game, and whether it is the Player's turn, the game has ended, or a Rematch was offered, accepted or declined
+
+#### Scenario: Opponent named
+- **WHEN** a Notification is sent and the Opponent's Player Name is known
+- **THEN** it carries that name
+
+#### Scenario: Notification of an accepted Rematch
+- **WHEN** a Player is notified that their Rematch was accepted
+- **THEN** the Notification carries the ids of both the ended Game and the new one
 
 #### Scenario: Turned off twice
 - **WHEN** a Player turns Notifications off in a browser where they are already off

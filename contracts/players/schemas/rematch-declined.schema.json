@@ -1,0 +1,31 @@
+{
+  "title": "Rematch declined",
+  "description": "The Opponent declined a Rematch. The same event may arrive more than once.",
+  "type": "object",
+  "required": ["type", "endedGameId", "creatorPlayerId", "opponentPlayerId"],
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "const": "RematchDeclined"
+    },
+    "endedGameId": {
+      "description": "The ended Game the Rematch follows.",
+      "type": "string",
+      "format": "uuid"
+    },
+    "creatorPlayerId": {
+      "description": "The Player who offered the Rematch.",
+      "type": "string",
+      "format": "uuid"
+    },
+    "opponentPlayerId": {
+      "description": "The Player it was offered to.",
+      "type": "string",
+      "format": "uuid"
+    },
+    "opponentPlayerName": {
+      "description": "The Player Name of the Opponent at the time. Absent if they had none.",
+      "$ref": "./player-name.schema.json"
+    }
+  }
+}

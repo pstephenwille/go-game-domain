@@ -1,0 +1,31 @@
+{
+  "title": "Rematch offered",
+  "description": "A Player offered their Opponent a Rematch. The same event may arrive more than once.",
+  "type": "object",
+  "required": ["type", "endedGameId", "creatorPlayerId", "opponentPlayerId"],
+  "additionalProperties": false,
+  "properties": {
+    "type": {
+      "const": "RematchOffered"
+    },
+    "endedGameId": {
+      "description": "The ended Game the Rematch follows.",
+      "type": "string",
+      "format": "uuid"
+    },
+    "creatorPlayerId": {
+      "description": "The Player who offered the Rematch.",
+      "type": "string",
+      "format": "uuid"
+    },
+    "opponentPlayerId": {
+      "description": "The Player it was offered to.",
+      "type": "string",
+      "format": "uuid"
+    },
+    "creatorPlayerName": {
+      "description": "The Player Name of the Player who offered the Rematch at the time. Absent if they had none.",
+      "$ref": "./player-name.schema.json"
+    }
+  }
+}
