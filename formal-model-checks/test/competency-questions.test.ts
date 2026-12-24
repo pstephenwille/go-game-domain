@@ -673,6 +673,31 @@ describe("Questions the formal model answers about Notifications and Replays", (
     );
   });
 
+  it("Which Rematch was a Notification about, and which Game had ended?", () => {
+    const rematchNotificationSent = exampleData(`
+      example:game a gameplay:Game ;
+        gameplay:blackPlayer example:creator ;
+        gameplay:whitePlayer example:friend .
+      example:rematch a players:Rematch ;
+        players:createdBy example:creator .
+      example:rematchOffered a gameplay:Notification ;
+        gameplay:notifies example:friend ;
+        gameplay:aboutGame example:game ;
+        gameplay:aboutRematch example:rematch .`);
+
+    assert.deepEqual(
+      answerQuestion(
+        question(`
+          SELECT ?rematch ?endedGame WHERE {
+            example:rematchOffered gameplay:aboutRematch ?rematch ;
+              gameplay:aboutGame ?endedGame .
+          }`),
+        rematchNotificationSent,
+      ),
+      [{ rematch: example("rematch"), endedGame: example("game") }],
+    );
+  });
+
   it("What does a Replay step through?", () => {
     assert.deepEqual(
       answerQuestion(

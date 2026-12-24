@@ -1,7 +1,7 @@
 asyncapi: 3.0.0
 info:
   title: Gameplay events
-  version: 0.10.0
+  version: 0.11.0
   description: What Players are told while a game is played.
 defaultContentType: application/json
 channels:
@@ -120,7 +120,7 @@ channels:
     messages:
       Notification:
         title: Notification
-        summary: It is the Player's turn, or their Opponent's Move ended the Game.
+        summary: It is the Player's turn, their Opponent's Move ended the Game, or their Opponent offered, accepted or declined a Rematch.
         payload:
           $ref: ./schemas/notification.schema.json
 operations:

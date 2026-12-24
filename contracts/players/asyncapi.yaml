@@ -1,7 +1,7 @@
 asyncapi: 3.0.0
 info:
   title: Players events
-  version: 0.5.0
+  version: 0.6.0
   description: What Players tells other services, over Amazon EventBridge.
 defaultContentType: application/json
 channels:
@@ -13,6 +13,22 @@ channels:
         title: Game started
         payload:
           $ref: ./schemas/game-started.schema.json
+  rematches:
+    address: players.rematches
+    description: Events on the Players event bus with source go-game.players and the message's name as detail type. The payload is the event's detail. Canceling a Rematch sends none.
+    messages:
+      RematchOffered:
+        title: Rematch offered
+        payload:
+          $ref: ./schemas/rematch-offered.schema.json
+      RematchAccepted:
+        title: Rematch accepted
+        payload:
+          $ref: ./schemas/rematch-accepted.schema.json
+      RematchDeclined:
+        title: Rematch declined
+        payload:
+          $ref: ./schemas/rematch-declined.schema.json
 operations:
   announceGameStarted:
     action: send
@@ -20,3 +36,21 @@ operations:
       $ref: "#/channels/gameStarts"
     messages:
       - $ref: "#/channels/gameStarts/messages/GameStarted"
+  announceRematchOffered:
+    action: send
+    channel:
+      $ref: "#/channels/rematches"
+    messages:
+      - $ref: "#/channels/rematches/messages/RematchOffered"
+  announceRematchAccepted:
+    action: send
+    channel:
+      $ref: "#/channels/rematches"
+    messages:
+      - $ref: "#/channels/rematches/messages/RematchAccepted"
+  announceRematchDeclined:
+    action: send
+    channel:
+      $ref: "#/channels/rematches"
+    messages:
+      - $ref: "#/channels/rematches/messages/RematchDeclined"

@@ -12,11 +12,32 @@
   ],
   "additionalProperties": false,
   "properties": {
-    "type": { "const": "GameStarted" },
-    "gameId": { "type": "string", "format": "uuid" },
-    "blackPlayerId": { "type": "string", "format": "uuid" },
-    "whitePlayerId": { "type": "string", "format": "uuid" },
-    "boardSize": { "$ref": "../../gameplay/schemas/board-size.schema.json" },
+    "type": {
+      "const": "GameStarted"
+    },
+    "gameId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "blackPlayerId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "whitePlayerId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "blackPlayerName": {
+      "description": "Black's Player Name when the Game started. Absent if they had none.",
+      "$ref": "./player-name.schema.json"
+    },
+    "whitePlayerName": {
+      "description": "White's Player Name when the Game started. Absent if they had none.",
+      "$ref": "./player-name.schema.json"
+    },
+    "boardSize": {
+      "$ref": "../../gameplay/schemas/board-size.schema.json"
+    },
     "startedAt": {
       "description": "When the Challenge was accepted.",
       "type": "string",
