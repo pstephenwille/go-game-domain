@@ -259,6 +259,50 @@ gameplay:BoardSizeMatchesChallengeShape a sh:NodeShape ;
     """
   ] .
 
+gameplay:RematchAfterGameEndShape a sh:NodeShape ;
+  sh:targetSubjectsOf gameplay:rematchOf ;
+  sh:property [
+    sh:path ( gameplay:rematchOf gameplay:endedBy ) ;
+    sh:minCount 1 ;
+    sh:message "A Rematch is offered only after its Game ended"
+  ] .
+
+gameplay:RematchBetweenTheSamePlayersShape a sh:NodeShape ;
+  sh:targetSubjectsOf gameplay:rematchOf ;
+  sh:sparql [
+    sh:message "A Rematch is offered by one Player of its Game to the other" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      PREFIX players: <https://go.swille.site/domain/players#>
+      SELECT $this WHERE {
+        $this gameplay:rematchOf ?game ;
+          players:createdBy ?creator ;
+          players:offeredTo ?opponent .
+        ?game gameplay:blackPlayer ?black ;
+          gameplay:whitePlayer ?white .
+        FILTER (
+          !((?creator = ?black && ?opponent = ?white) ||
+            (?creator = ?white && ?opponent = ?black))
+        )
+      }
+    """
+  ] .
+
+gameplay:RematchOnTheSameBoardSizeShape a sh:NodeShape ;
+  sh:targetSubjectsOf gameplay:rematchOf ;
+  sh:sparql [
+    sh:message "A Rematch has the Board Size of the Game it follows" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      PREFIX players: <https://go.swille.site/domain/players#>
+      SELECT $this WHERE {
+        $this players:boardSizeChosen ?chosenLineCount ;
+          gameplay:rematchOf/gameplay:playedOn/gameplay:boardSize/gameplay:lineCount ?lineCount .
+        FILTER (?chosenLineCount != ?lineCount)
+      }
+    """
+  ] .
+
 gameplay:StringOfOneColorShape a sh:NodeShape ;
   sh:targetClass gameplay:String ;
   sh:sparql [

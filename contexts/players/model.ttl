@@ -5,7 +5,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://go.swille.site/domain/players> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.21.2/players> ;
+  owl:versionIRI <https://go.swille.site/domain/0.22.0/players> ;
   rdfs:label "Players" .
 
 skos:prefLabel a owl:AnnotationProperty .
@@ -27,13 +27,13 @@ players:PendingChallenge a owl:Class ;
 
 players:boardSizeChosen a owl:DatatypeProperty, owl:FunctionalProperty ;
   rdfs:label "board size chosen" ;
-  rdfs:comment "How many lines the Board's grid has in each direction, as the Challenge's creator chose. Players imports nothing from Gameplay, so the Board Size is a number here." ;
+  rdfs:comment "How many lines the Board's grid has in each direction, as the Challenge's creator chose. A Rematch has the Board Size of the Game it follows. Players imports nothing from Gameplay, so the Board Size is a number here." ;
   rdfs:domain players:Challenge ;
   rdfs:range xsd:positiveInteger .
 
 players:createdBy a owl:ObjectProperty, owl:FunctionalProperty ;
   rdfs:label "created by" ;
-  rdfs:comment "The Player who shared the Challenge." ;
+  rdfs:comment "The Player who made the Challenge." ;
   rdfs:domain players:Challenge ;
   rdfs:range players:Player .
 
@@ -64,6 +64,31 @@ players:canceledBy a owl:ObjectProperty, owl:FunctionalProperty ;
   rdfs:domain players:Cancellation ;
   rdfs:range players:Player .
 
+players:Rematch a owl:Class ;
+  rdfs:subClassOf players:Challenge ;
+  skos:prefLabel "Rematch" .
+
+players:offeredTo a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "offered to" ;
+  rdfs:comment "The Opponent the Rematch is for, the only Player who can accept or decline it." ;
+  rdfs:domain players:Rematch ;
+  rdfs:range players:Player .
+
+players:Decline a owl:Class ;
+  skos:prefLabel "Decline" .
+
+players:declines a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ;
+  rdfs:label "declines" ;
+  rdfs:comment "The Rematch the Decline turns down." ;
+  rdfs:domain players:Decline ;
+  rdfs:range players:Rematch .
+
+players:declinedBy a owl:ObjectProperty, owl:FunctionalProperty ;
+  rdfs:label "declined by" ;
+  rdfs:comment "The Player who declined the Rematch." ;
+  rdfs:domain players:Decline ;
+  rdfs:range players:Player .
+
 players:ColorAssignment a owl:Class ;
   skos:prefLabel "Color Assignment" .
 
@@ -90,5 +115,6 @@ players:assignsWhiteTo a owl:ObjectProperty, owl:FunctionalProperty ;
     players:Player
     players:Challenge
     players:Cancellation
+    players:Decline
     players:ColorAssignment
   ) .

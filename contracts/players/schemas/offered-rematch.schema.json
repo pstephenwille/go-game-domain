@@ -1,0 +1,8 @@
+{
+  "title": "Offered Rematch",
+  "description": "What offering a Rematch leads to when one is already waiting.",
+  "oneOf": [
+    { "$ref": "./pending-rematch.schema.json" },
+    { "$ref": "./accepted-rematch.schema.json" }
+  ]
+}

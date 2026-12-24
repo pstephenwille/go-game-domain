@@ -99,6 +99,67 @@ describe("Questions the formal model answers about Players and their Challenges"
   });
 });
 
+describe("Questions the formal model answers about Rematches of a Game that ended", () => {
+  const rematchesOfOneGame = exampleData(`
+    example:endedGame a gameplay:Game ;
+      gameplay:blackPlayer example:ada ;
+      gameplay:whitePlayer example:grace .
+    example:declinedRematch a players:Rematch ;
+      gameplay:rematchOf example:endedGame ;
+      players:createdBy example:ada ;
+      players:offeredTo example:grace .
+    example:decline a players:Decline ;
+      players:declines example:declinedRematch ;
+      players:declinedBy example:grace .
+    example:acceptedRematch a players:Rematch ;
+      gameplay:rematchOf example:endedGame ;
+      players:createdBy example:grace ;
+      players:offeredTo example:ada ;
+      players:acceptedBy example:ada .
+    example:nextGame a gameplay:Game ;
+      gameplay:startedBy example:acceptedRematch .
+    example:waitingRematch a players:Rematch, players:PendingChallenge ;
+      gameplay:rematchOf example:endedGame ;
+      players:createdBy example:ada ;
+      players:offeredTo example:grace .`);
+
+  function ask(sparql: string) {
+    return answerQuestion(question(sparql), rematchesOfOneGame);
+  }
+
+  it("Which Rematches are waiting for a Player's answer?", () => {
+    assert.deepEqual(
+      ask(`
+        SELECT ?rematch WHERE {
+          ?rematch a players:PendingChallenge ;
+            players:offeredTo example:grace .
+        }`),
+      [{ rematch: example("waitingRematch") }],
+    );
+  });
+
+  it("Who declined a Rematch?", () => {
+    assert.deepEqual(
+      ask(`
+        SELECT ?player WHERE {
+          ?decline players:declines example:declinedRematch ;
+            players:declinedBy ?player .
+        }`),
+      [{ player: example("grace") }],
+    );
+  });
+
+  it("Which Games started as a Rematch of this one?", () => {
+    assert.deepEqual(
+      ask(`
+        SELECT ?game WHERE {
+          ?game gameplay:startedBy/gameplay:rematchOf example:endedGame .
+        }`),
+      [{ game: example("nextGame") }],
+    );
+  });
+});
+
 describe("Questions the formal model answers about what Players did with their Challenges", () => {
   const challengesAndTheirGames = exampleData(`
     example:creator a players:Player ; players:playerName "Ada" .

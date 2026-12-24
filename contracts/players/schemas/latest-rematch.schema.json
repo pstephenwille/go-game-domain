@@ -1,0 +1,15 @@
+{
+  "title": "Latest Rematch",
+  "description": "The latest Rematch offered from one ended Game. The rematch is absent when none was offered, or the latest was canceled.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "rematch": {
+      "oneOf": [
+        { "$ref": "./pending-rematch.schema.json" },
+        { "$ref": "./accepted-rematch.schema.json" },
+        { "$ref": "./declined-rematch.schema.json" }
+      ]
+    }
+  }
+}

@@ -14,6 +14,11 @@ const COLOR_ASSIGNMENT = "https://example.com/players#colorAssignment";
 const GIVES_COLORS_TO_BOTH_PLAYERS =
   "A Color Assignment gives Black and White to the Challenge's creator and the Player who accepted it";
 
+const NOT_PENDING_ONCE_ANSWERED_OR_CANCELED =
+  "A Pending Challenge has not been accepted, declined or canceled";
+const REMATCH = "https://example.com/players#rematch";
+const DECLINE = "https://example.com/players#decline";
+
 const challengeSharedByCreator = `
   example:challenge a players:Challenge ; players:createdBy example:creator .
   example:creator a players:Player .
@@ -43,7 +48,7 @@ describe("A Challenge its creator has shared", () => {
         [
           {
             focus: CHALLENGE,
-            rule: "A Pending Challenge has not been accepted or canceled",
+            rule: NOT_PENDING_ONCE_ANSWERED_OR_CANCELED,
           },
         ],
       );
@@ -61,7 +66,7 @@ describe("A Challenge its creator has shared", () => {
         [
           {
             focus: CHALLENGE,
-            rule: "A Pending Challenge has not been accepted or canceled",
+            rule: NOT_PENDING_ONCE_ANSWERED_OR_CANCELED,
           },
         ],
       );
@@ -237,6 +242,134 @@ describe("After a friend accepts a Challenge, Colors are assigned at random", ()
           {
             focus: COLOR_ASSIGNMENT,
             rule: "Colors are assigned only once a Challenge is accepted",
+          },
+        ],
+      );
+    });
+  });
+});
+
+describe("After a Game ends, one of its Players offers their Opponent a Rematch", () => {
+  const declinedByOpponent = `
+    example:decline a players:Decline ;
+      players:declines example:rematch ;
+      players:declinedBy example:opponent .`;
+
+  function rematchOffered(whatFollowed: string) {
+    return `${PREFIXES}
+      example:rematch a players:Rematch ;
+        players:createdBy example:creator ;
+        players:offeredTo example:opponent .
+      example:creator a players:Player .
+      example:opponent a players:Player .
+      example:stranger a players:Player .
+      ${whatFollowed}`;
+  }
+
+  describe("the Player who accepts it", () => {
+    it("can be the Opponent it was offered to", async () => {
+      const acceptedByOpponent = rematchOffered(
+        "example:rematch players:acceptedBy example:opponent .",
+      );
+
+      assert.deepEqual(
+        await findStatementsBreakingPlayersRules(acceptedByOpponent),
+        [],
+      );
+    });
+
+    it("can't be any other Player", async () => {
+      const acceptedByStranger = rematchOffered(
+        "example:rematch players:acceptedBy example:stranger .",
+      );
+
+      assert.deepEqual(
+        await findStatementsBreakingPlayersRules(acceptedByStranger),
+        [
+          {
+            focus: REMATCH,
+            rule: "Only the Opponent a Rematch is offered to can accept it",
+          },
+        ],
+      );
+    });
+  });
+
+  describe("the Player who declines it", () => {
+    it("can be the Opponent it was offered to", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingPlayersRules(
+          rematchOffered(declinedByOpponent),
+        ),
+        [],
+      );
+    });
+
+    it("can't be the Player who offered it, who can cancel it instead", async () => {
+      const declinedByCreator = rematchOffered(`
+        example:decline a players:Decline ;
+          players:declines example:rematch ;
+          players:declinedBy example:creator .`);
+
+      assert.deepEqual(
+        await findStatementsBreakingPlayersRules(declinedByCreator),
+        [
+          {
+            focus: DECLINE,
+            rule: "Only the Opponent a Rematch is offered to can decline it",
+          },
+        ],
+      );
+    });
+  });
+
+  describe("the Player who offered it", () => {
+    it("can cancel it while the Opponent hasn't answered", async () => {
+      const canceledByCreator = rematchOffered(`
+        example:cancellation a players:Cancellation ;
+          players:cancels example:rematch ;
+          players:canceledBy example:creator .`);
+
+      assert.deepEqual(
+        await findStatementsBreakingPlayersRules(canceledByCreator),
+        [],
+      );
+    });
+  });
+
+  describe("once the Opponent has declined it", () => {
+    it("can't still be a Pending Challenge", async () => {
+      const declinedButPending = rematchOffered(`${declinedByOpponent}
+        example:rematch a players:PendingChallenge .`);
+
+      assert.deepEqual(
+        await findStatementsBreakingPlayersRules(declinedButPending),
+        [{ focus: REMATCH, rule: NOT_PENDING_ONCE_ANSWERED_OR_CANCELED }],
+      );
+    });
+
+    it("can't be accepted", async () => {
+      const declinedAndAccepted = rematchOffered(`${declinedByOpponent}
+        example:rematch players:acceptedBy example:opponent .`);
+
+      assert.deepEqual(
+        await findStatementsBreakingPlayersRules(declinedAndAccepted),
+        [{ focus: DECLINE, rule: "A declined Rematch is never accepted" }],
+      );
+    });
+
+    it("can't be canceled", async () => {
+      const declinedThenCanceled = rematchOffered(`${declinedByOpponent}
+        example:cancellation a players:Cancellation ;
+          players:cancels example:rematch ;
+          players:canceledBy example:creator .`);
+
+      assert.deepEqual(
+        await findStatementsBreakingPlayersRules(declinedThenCanceled),
+        [
+          {
+            focus: CANCELLATION,
+            rule: "Only a Pending Challenge can be canceled",
           },
         ],
       );

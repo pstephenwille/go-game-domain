@@ -1,0 +1,21 @@
+{
+  "title": "Accepted Rematch",
+  "type": "object",
+  "required": ["status", "endedGameId", "boardSize", "gameId", "color"],
+  "additionalProperties": false,
+  "properties": {
+    "status": { "const": "accepted" },
+    "endedGameId": { "type": "string", "format": "uuid" },
+    "boardSize": { "$ref": "../../gameplay/schemas/board-size.schema.json" },
+    "gameId": {
+      "description": "The new Game the Rematch started.",
+      "type": "string",
+      "format": "uuid"
+    },
+    "color": {
+      "description": "The color assigned to the Player making the request.",
+      "type": "string",
+      "enum": ["black", "white"]
+    }
+  }
+}

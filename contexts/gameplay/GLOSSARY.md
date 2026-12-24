@@ -51,7 +51,7 @@ The square grid of lines on which a Game is played. Each place where two lines i
 _Avoid_: Goban
 
 **Board Size**:
-The dimensions of the Board's grid, counted in lines: 9×9, 13×13 or 19×19. The Player who creates a Challenge chooses it.
+The dimensions of the Board's grid, counted in lines: 9×9, 13×13 or 19×19. The Player who creates a Challenge chooses it. A Rematch has the Board Size of the Game it follows.
 _Avoid_: Grid size, board dimensions
 
 **Point**:
