@@ -40,3 +40,7 @@ jobs:
             echo "$output" >&2
             exit 1
           fi
+      - name: Have Help update to the newest version
+        env:
+          GH_TOKEN: ${{ secrets.GO_GAME_HELP_ACTIONS }}
+        run: gh workflow run update-domain.yml --repo pstephenwille/go-game-help --ref main
