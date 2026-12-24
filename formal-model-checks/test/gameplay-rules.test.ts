@@ -97,6 +97,12 @@ const NO_MOVE_BEFORE_THE_MOVE_IT_FOLLOWS =
 const NO_GAME_BEFORE_ITS_CHALLENGE =
   "No Game starts before its Challenge was created";
 
+const REMATCH_AFTER_GAME_END = "A Rematch is offered only after its Game ended";
+const REMATCH_BETWEEN_THE_SAME_PLAYERS =
+  "A Rematch is offered by one Player of its Game to the other";
+const REMATCH_ON_THE_SAME_BOARD_SIZE =
+  "A Rematch has the Board Size of the Game it follows";
+
 const BLACK_PLAYER_ID = "a3e5b8d2-41c7-4f0a-8b6e-7d9c2e1f4b02";
 const WHITE_PLAYER_ID = "c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03";
 const GAME_STARTED_AT = "2026-12-20T15:00:00Z";
@@ -1465,6 +1471,94 @@ describe("A Game started by accepting a Challenge for a 13×13 Board", () => {
             rule: BOARD_SIZE_MATCHES_CHALLENGE,
           },
         ],
+      );
+    });
+  });
+});
+
+describe("After a Game on a 13×13 Board, one of its Players offers a Rematch", () => {
+  const gameEndedByResignation = `
+    example:resignation a gameplay:Resignation ;
+      gameplay:color gameplay:White .
+    example:game gameplay:endedBy example:resignation ;
+      gameplay:winner example:blackPlayer .`;
+
+  function rematchOf({
+    gameEnd = gameEndedByResignation,
+    creator = "example:whitePlayer",
+    opponent = "example:blackPlayer",
+    lineCount = 13,
+  }) {
+    return statements(`
+      ${PLAYERS_OF_THE_GAME}
+      example:game a gameplay:Game ; gameplay:playedOn example:board .
+      example:board a gameplay:Board ;
+        gameplay:boardSize gameplay:ThirteenByThirteen .
+      ${gameEnd}
+      example:rematch a players:Rematch ;
+        gameplay:rematchOf example:game ;
+        players:createdBy ${creator} ;
+        players:offeredTo ${opponent} ;
+        players:boardSizeChosen ${lineCount} .`);
+  }
+
+  function breaking(rule: string) {
+    return [{ focus: "https://example.com/gameplay#rematch", rule }];
+  }
+
+  describe("the Game it follows", () => {
+    it("can have ended with a Resignation", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(rematchOf({})),
+        [],
+      );
+    });
+
+    it("can't still be in progress", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(rematchOf({ gameEnd: "" })),
+        breaking(REMATCH_AFTER_GAME_END),
+      );
+    });
+  });
+
+  describe("the Players it is between", () => {
+    it("can be the Game's two Players, whichever of them offers it", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          rematchOf({
+            creator: "example:blackPlayer",
+            opponent: "example:whitePlayer",
+          }),
+        ),
+        [],
+      );
+    });
+
+    it("can't include a Player who didn't play in the Game", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          rematchOf({ opponent: "example:stranger" }),
+        ),
+        breaking(REMATCH_BETWEEN_THE_SAME_PLAYERS),
+      );
+    });
+
+    it("can't be the same Player twice", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          rematchOf({ opponent: "example:whitePlayer" }),
+        ),
+        breaking(REMATCH_BETWEEN_THE_SAME_PLAYERS),
+      );
+    });
+  });
+
+  describe("its Board Size", () => {
+    it("can't differ from the Game's", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(rematchOf({ lineCount: 9 })),
+        breaking(REMATCH_ON_THE_SAME_BOARD_SIZE),
       );
     });
   });

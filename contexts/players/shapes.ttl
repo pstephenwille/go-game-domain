@@ -6,12 +6,17 @@ players:PendingChallengeShape a sh:NodeShape ;
   sh:property [
     sh:path players:acceptedBy ;
     sh:maxCount 0 ;
-    sh:message "A Pending Challenge has not been accepted or canceled"
+    sh:message "A Pending Challenge has not been accepted, declined or canceled"
+  ] ;
+  sh:property [
+    sh:path [ sh:inversePath players:declines ] ;
+    sh:maxCount 0 ;
+    sh:message "A Pending Challenge has not been accepted, declined or canceled"
   ] ;
   sh:property [
     sh:path [ sh:inversePath players:cancels ] ;
     sh:maxCount 0 ;
-    sh:message "A Pending Challenge has not been accepted or canceled"
+    sh:message "A Pending Challenge has not been accepted, declined or canceled"
   ] .
 
 players:ChallengeShape a sh:NodeShape ;
@@ -34,6 +39,11 @@ players:CancellationShape a sh:NodeShape ;
     sh:maxCount 0 ;
     sh:message "Only a Pending Challenge can be canceled"
   ] ;
+  sh:property [
+    sh:path ( players:cancels [ sh:inversePath players:declines ] ) ;
+    sh:maxCount 0 ;
+    sh:message "Only a Pending Challenge can be canceled"
+  ] ;
   sh:sparql [
     sh:message "Only the Player who created a Challenge can cancel it" ;
     sh:select """
@@ -42,6 +52,39 @@ players:CancellationShape a sh:NodeShape ;
         $this players:cancels/players:createdBy ?creator ;
           players:canceledBy ?canceler .
         FILTER (?canceler != ?creator)
+      }
+    """
+  ] .
+
+players:RematchShape a sh:NodeShape ;
+  sh:targetClass players:Rematch ;
+  sh:sparql [
+    sh:message "Only the Opponent a Rematch is offered to can accept it" ;
+    sh:select """
+      PREFIX players: <https://go.swille.site/domain/players#>
+      SELECT $this WHERE {
+        $this players:offeredTo ?opponent ;
+          players:acceptedBy ?acceptor .
+        FILTER (?acceptor != ?opponent)
+      }
+    """
+  ] .
+
+players:DeclineShape a sh:NodeShape ;
+  sh:targetClass players:Decline ;
+  sh:property [
+    sh:path ( players:declines players:acceptedBy ) ;
+    sh:maxCount 0 ;
+    sh:message "A declined Rematch is never accepted"
+  ] ;
+  sh:sparql [
+    sh:message "Only the Opponent a Rematch is offered to can decline it" ;
+    sh:select """
+      PREFIX players: <https://go.swille.site/domain/players#>
+      SELECT $this WHERE {
+        $this players:declines/players:offeredTo ?opponent ;
+          players:declinedBy ?decliner .
+        FILTER (?decliner != ?opponent)
       }
     """
   ] .

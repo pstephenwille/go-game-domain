@@ -1,0 +1,13 @@
+{
+  "title": "Pending Rematches",
+  "description": "The Rematches waiting for an answer that one Player offered or was offered, newest first.",
+  "type": "object",
+  "required": ["rematches"],
+  "additionalProperties": false,
+  "properties": {
+    "rematches": {
+      "type": "array",
+      "items": { "$ref": "./pending-rematch.schema.json" }
+    }
+  }
+}

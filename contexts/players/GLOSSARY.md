@@ -15,16 +15,24 @@ _Avoid_: Display name, username, nickname, handle
 ## Friend Games
 
 **Challenge**:
-A link a Player shares to start a Game with a friend. The first Player other than its creator to accept it becomes their Opponent in that Game, and no one can accept it again. Someone without an account must create one before accepting.
+A Player's offer to play a Game. Unless it is a Rematch, its creator shares it as a link, and the first other Player to accept it becomes their Opponent in that Game. No one can accept it again. Someone without an account must create one before accepting.
 _Avoid_: Invite, invitation, game request
 
 **Pending Challenge**:
-A Challenge no one has accepted or canceled yet.
+A Challenge no one has accepted, declined or canceled yet.
 _Avoid_: Open challenge, outstanding challenge, invite
 
 **Cancellation**:
 The Player who created a Pending Challenge ending it for good, so that no one can accept it.
 _Avoid_: Withdrawal, revocation, deletion
+
+**Rematch**:
+A Challenge a Player makes to their Opponent from a Game that has ended, on the same Board Size. Only that Opponent can accept it.
+_Avoid_: Return game, replay
+
+**Decline**:
+The Opponent turning down a Rematch, so that it can no longer be accepted.
+_Avoid_: Rejection, refusal
 
 **Color Assignment**:
 Deciding at random which Player plays Black and which plays White, when a Challenge is accepted.

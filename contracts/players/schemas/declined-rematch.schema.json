@@ -1,0 +1,30 @@
+{
+  "title": "Declined Rematch",
+  "description": "A Rematch the Opponent declined.",
+  "type": "object",
+  "required": [
+    "status",
+    "endedGameId",
+    "boardSize",
+    "creatorPlayerId",
+    "opponentPlayerId",
+    "createdAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "status": { "const": "declined" },
+    "endedGameId": { "type": "string", "format": "uuid" },
+    "boardSize": { "$ref": "../../gameplay/schemas/board-size.schema.json" },
+    "creatorPlayerId": { "type": "string", "format": "uuid" },
+    "opponentPlayerId": {
+      "description": "The only Player who can accept or decline it.",
+      "type": "string",
+      "format": "uuid"
+    },
+    "createdAt": {
+      "description": "When the Rematch was offered.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

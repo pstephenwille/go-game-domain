@@ -353,3 +353,139 @@ The Players contract SHALL let the Player who created a Pending Challenge cancel
 
 - **WHEN** the request carries no valid identity token
 - **THEN** it is rejected as unauthenticated
+
+### Requirement: Offer a Rematch
+
+The Players contract SHALL let either Player of a Game offer their Opponent a Rematch on the same Board Size, any number of times, with at most one from that Game waiting for an answer at a time.
+
+#### Scenario: Rematch offered
+
+- **WHEN** a Player of a Game on Board Size 13 offers a Rematch
+- **THEN** the response has status 201 and a Rematch with a status of pending, Board Size 13, both Players, the ended Game's id and the time it was offered
+
+#### Scenario: Opponent's Rematch already waiting
+
+- **WHEN** a Player offers a Rematch while their Opponent's from the same Game is waiting
+- **THEN** the response has status 200, a status of accepted, the new Game's id and that Player's color
+
+#### Scenario: Own Rematch already waiting
+
+- **WHEN** a Player offers a Rematch while their own from the same Game is waiting
+- **THEN** the response has status 200 and the Rematch that is waiting
+
+#### Scenario: Offered again
+
+- **WHEN** either Player offers a Rematch after an earlier one from the same Game was accepted, declined or canceled
+- **THEN** the response has status 201 and a new Rematch
+
+#### Scenario: Someone else's Game
+
+- **WHEN** a Player who did not play in a Game offers, reads, accepts, declines or cancels a Rematch from it
+- **THEN** the request is rejected as forbidden, with code `not-your-game`
+
+#### Scenario: Unknown Game
+
+- **WHEN** the Game does not exist
+- **THEN** the request is rejected as not found, with code `game-not-found`
+
+### Requirement: Answer a Rematch
+
+The Players contract SHALL let only the Opponent a Rematch was offered to accept it, which assigns colors and starts a Game, or decline it.
+
+#### Scenario: Rematch accepted
+
+- **WHEN** the Opponent accepts a waiting Rematch
+- **THEN** the response contains the new Game's id and the color assigned to that Player
+
+#### Scenario: Repeated acceptance of a Rematch
+
+- **WHEN** the Opponent accepts the same Rematch again
+- **THEN** the response is the same Game and color as before
+
+#### Scenario: Rematch declined
+
+- **WHEN** the Opponent declines a waiting Rematch
+- **THEN** the response has a status of declined, and no one can accept that Rematch
+
+#### Scenario: Own Rematch
+
+- **WHEN** the Player who offered a Rematch accepts or declines it
+- **THEN** the request is rejected as a conflict, with code `own-challenge`
+
+#### Scenario: Declining after accepting
+
+- **WHEN** the Opponent declines a Rematch they already accepted
+- **THEN** the request is rejected as a conflict, with code `challenge-already-accepted`
+
+#### Scenario: No Rematch waiting
+
+- **WHEN** a Player accepts or declines when none was offered, or the latest was declined or canceled
+- **THEN** the request is rejected as not found, with code `challenge-not-found`
+
+### Requirement: Cancel a Rematch
+
+The Players contract SHALL let the Player who offered a waiting Rematch cancel it, which deletes it for good.
+
+#### Scenario: Rematch canceled
+
+- **WHEN** the Player who offered a waiting Rematch cancels it
+- **THEN** the response has status 204 and no body, and neither Player finds it any more
+
+#### Scenario: Opponent's Rematch
+
+- **WHEN** a Player cancels a Rematch their Opponent offered
+- **THEN** the request is rejected as forbidden, with code `not-your-challenge`
+
+#### Scenario: Accepted Rematch
+
+- **WHEN** the Player who offered a Rematch cancels it after it was accepted
+- **THEN** the request is rejected as a conflict, with code `challenge-already-accepted`
+
+#### Scenario: No Rematch to cancel
+
+- **WHEN** a Player cancels when none was offered, or the latest was declined or canceled
+- **THEN** the request is rejected as not found, with code `challenge-not-found`
+
+### Requirement: Find a Rematch
+
+The Players contract SHALL let either Player of a Game read the latest Rematch from it, and list every waiting Rematch they offered or were offered, newest first.
+
+#### Scenario: Opponent finds an offer
+
+- **WHEN** a Player reads the latest Rematch from a Game after their Opponent offered one
+- **THEN** the response contains the Rematch, with a status of pending
+
+#### Scenario: Offer was declined
+
+- **WHEN** either Player reads the latest Rematch after it was declined
+- **THEN** it has a status of declined, until another is offered from the same Game
+
+#### Scenario: Offer was accepted
+
+- **WHEN** either Player reads the latest Rematch after it was accepted
+- **THEN** it has a status of accepted, the new Game's id and that Player's own color
+
+#### Scenario: Nothing offered
+
+- **WHEN** a Player reads the latest Rematch when none was offered, or the latest was canceled
+- **THEN** the response has status 200 and no Rematch
+
+#### Scenario: Waiting Rematches listed
+
+- **WHEN** a Player who offered one Rematch and was offered another lists their waiting Rematches
+- **THEN** the response contains both, the later one first
+
+#### Scenario: Answered Rematches left out
+
+- **WHEN** a Player lists their waiting Rematches after one was accepted or declined
+- **THEN** that Rematch is not in the response
+
+#### Scenario: Rematches kept apart from Challenges to share
+
+- **WHEN** a Player lists the Pending Challenges they created
+- **THEN** the response contains no Rematch, since a Rematch has no link to share
+
+#### Scenario: Rematch requests when not signed in
+
+- **WHEN** any request about a Rematch carries no valid identity token
+- **THEN** it is rejected as unauthenticated
