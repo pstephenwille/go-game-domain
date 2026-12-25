@@ -37,3 +37,5 @@ flowchart TD
 | [`go-game-help-bot`](https://github.com/pstephenwille/go-game-help-bot) | Answers questions about the site and the rules | Uses only the website's tests and the glossaries as its knowledge base | TypeScript, Hono, Claude Haiku 5.5, AWS |
 
 **Help has no documentation of its own.** The help bot answers questions from two sources that already exist: the website's tests, which say what a person can do on each page, and the glossaries, which define the terms and rules of the game. Both change with the software, so nobody maintains a separate set of help pages. The knowledge base automatically expands as features are delivered with their tests.
+
+**The repos keep themselves up to date.** Publishing a shared package starts an upgrade in every repo that uses it, and each repo merges the upgrade only if its own checks pass. If they fail, an AI agent tries to repair the code. Its fix is merged only if those checks pass, and if it can't fix it, it opens the decision to a person.
