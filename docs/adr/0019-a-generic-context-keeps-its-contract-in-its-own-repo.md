@@ -1,6 +1,6 @@
 # A generic context keeps its contract in its own repo
 
-ADR 0006 puts every contract in this package. Help, the generic context that answers questions about the site, keeps its contract in go-game-help instead, which publishes it with its own package for go-game-fe to import. A contract here must belong to a declared context, a declared context must have a glossary, and a glossary must be modeled in the formal model. Help has no domain language of its own, so that chain would make up terms and model them only to publish one request and its schemas.
+ADR 0006 puts every contract in this package. Help, the generic context that answers questions about the site, keeps its contract in go-game-help-bot instead, which publishes it with its own package for go-game-fe to import. A contract here must belong to a declared context, a declared context must have a glossary, and a glossary must be modeled in the formal model. Help has no domain language of its own, so that chain would make up terms and model them only to publish one request and its schemas.
 
 The exception covers only a generic context with no domain language. A context that names domain concepts in its contract publishes it here, as ADR 0006 says.
 
@@ -11,5 +11,5 @@ The exception covers only a generic context with no domain language. A context t
 
 ## Consequences
 
-- go-game-help's CI runs the org's `check-breaking-changes` action on its own contract, since this package's CI does not see it.
+- go-game-help-bot's CI runs the org's `check-breaking-changes` action on its own contract, since this package's CI does not see it.
 - Help is not listed in `GLOSSARY-MAP.md` or `domain.json`, as Identity is not.
