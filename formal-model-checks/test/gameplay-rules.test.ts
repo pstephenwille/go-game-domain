@@ -103,6 +103,11 @@ const REMATCH_BETWEEN_THE_SAME_PLAYERS =
 const REMATCH_ON_THE_SAME_BOARD_SIZE =
   "A Rematch has the Board Size of the Game it follows";
 
+const GAME_HISTORY_HOLDS_ENDED_GAMES =
+  "A Game History holds only Games that have ended";
+const GAME_HISTORY_HOLDS_ITS_PLAYERS_GAMES =
+  "A Game History holds only Games its Player played";
+
 const BLACK_PLAYER_ID = "a3e5b8d2-41c7-4f0a-8b6e-7d9c2e1f4b02";
 const WHITE_PLAYER_ID = "c9f2d6a4-7b38-4e15-a2d0-1e8b5c3f6a03";
 const GAME_STARTED_AT = "2026-12-20T15:00:00Z";
@@ -2147,6 +2152,66 @@ describe("A Game started by accepting a Challenge, in which both Players pass", 
             rule: GAME_STARTED_AT_ONE_TIME,
           },
         ],
+      );
+    });
+  });
+});
+
+describe("A Player's Game History", () => {
+  const gameBlackResigned = `${winsAfterTheOtherResigned("whitePlayer")}
+    example:blackResigns a gameplay:Resignation ;
+      gameplay:moveOfGame example:game ;
+      gameplay:color gameplay:Black .
+    example:game a gameplay:Game ;
+      gameplay:endedBy example:blackResigns .`;
+  const gameInProgress = `${PLAYERS_OF_THE_GAME}
+    example:game a gameplay:Game .`;
+
+  function gameHistoryOf(player: string, playedGame: string) {
+    return statements(`${playedGame}
+      example:gameHistory a gameplay:GameHistory ;
+        gameplay:gameHistoryOf example:${player} ;
+        gameplay:hasEndedGame example:game .`);
+  }
+
+  function breaking(rule: string) {
+    return [{ focus: "https://example.com/gameplay#gameHistory", rule }];
+  }
+
+  describe("a Game in it", () => {
+    it("can be one the Player lost", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameHistoryOf("blackPlayer", gameBlackResigned),
+        ),
+        [],
+      );
+    });
+
+    it("can be one the Player won", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameHistoryOf("whitePlayer", gameBlackResigned),
+        ),
+        [],
+      );
+    });
+
+    it("can't still be in progress", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameHistoryOf("blackPlayer", gameInProgress),
+        ),
+        breaking(GAME_HISTORY_HOLDS_ENDED_GAMES),
+      );
+    });
+
+    it("can't be one between two other Players", async () => {
+      assert.deepEqual(
+        await findStatementsBreakingGameplayRules(
+          gameHistoryOf("someoneElse", gameBlackResigned),
+        ),
+        breaking(GAME_HISTORY_HOLDS_ITS_PLAYERS_GAMES),
       );
     });
   });

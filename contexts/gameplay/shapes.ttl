@@ -717,3 +717,30 @@ gameplay:NoGameBeforeItsChallengeShape a sh:NodeShape ;
       }
     """
   ] .
+
+gameplay:GameHistoryHoldsEndedGamesShape a sh:NodeShape ;
+  sh:targetClass gameplay:GameHistory ;
+  sh:sparql [
+    sh:message "A Game History holds only Games that have ended" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:hasEndedGame ?game .
+        FILTER NOT EXISTS { ?game gameplay:endedBy ?lastMove }
+      }
+    """
+  ] .
+
+gameplay:GameHistoryHoldsItsPlayersGamesShape a sh:NodeShape ;
+  sh:targetClass gameplay:GameHistory ;
+  sh:sparql [
+    sh:message "A Game History holds only Games its Player played" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:gameHistoryOf ?player ;
+          gameplay:hasEndedGame ?game .
+        FILTER NOT EXISTS { ?game gameplay:blackPlayer|gameplay:whitePlayer ?player }
+      }
+    """
+  ] .

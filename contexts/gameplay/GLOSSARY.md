@@ -117,6 +117,10 @@ _Avoid_: Move log, history, kifu
 Stepping through a Game Record to see the state of the Board after each Move.
 _Avoid_: Review, playback
 
+**Game History**:
+Every Game a Player has played that has ended.
+_Avoid_: Past games, archive
+
 ## Game End
 
 **Game End**:
