@@ -192,6 +192,10 @@ describe("The published core of the formal model", () => {
         upperClass: "https://w3id.org/semanticarts/ns/ontology/gist/Event",
       },
       {
+        moduleClass: "https://go.swille.site/domain/gameplay#GameHistory",
+        upperClass: "https://w3id.org/semanticarts/ns/ontology/gist/Collection",
+      },
+      {
         moduleClass: "https://go.swille.site/domain/gameplay#GameRecord",
         upperClass: "https://w3id.org/semanticarts/ns/ontology/gist/Content",
       },
@@ -310,6 +314,12 @@ describe("The published core of the formal model", () => {
         relation: "subPropertyOfInverse",
         upperProperty:
           "https://w3id.org/semanticarts/ns/ontology/gist/precedesDirectly",
+      },
+      {
+        moduleProperty: "https://go.swille.site/domain/gameplay#hasEndedGame",
+        relation: "subPropertyOfInverse",
+        upperProperty:
+          "https://w3id.org/semanticarts/ns/ontology/gist/isMemberOf",
       },
       {
         moduleProperty: "https://go.swille.site/domain/gameplay#hasStone",

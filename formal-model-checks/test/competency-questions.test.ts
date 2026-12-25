@@ -713,6 +713,37 @@ describe("Questions the formal model answers about Notifications and Replays", (
   });
 });
 
+describe("Questions the formal model answers about a Player's Game History", () => {
+  it("Which Games has this Player finished, and who won each?", () => {
+    const twoGamesOneStillInProgress = exampleData(`
+      example:endedGame a gameplay:Game ;
+        gameplay:blackPlayer example:ana ;
+        gameplay:whitePlayer example:ben ;
+        gameplay:endedBy example:benResigns ;
+        gameplay:winner example:ana .
+      example:benResigns a gameplay:Resignation .
+      example:gameInProgress a gameplay:Game ;
+        gameplay:blackPlayer example:ben ;
+        gameplay:whitePlayer example:ana .
+      example:anasGameHistory a gameplay:GameHistory ;
+        gameplay:gameHistoryOf example:ana ;
+        gameplay:hasEndedGame example:endedGame .`);
+
+    assert.deepEqual(
+      answerQuestion(
+        question(`
+          SELECT ?game ?winner WHERE {
+            ?gameHistory gameplay:gameHistoryOf example:ana ;
+              gameplay:hasEndedGame ?game .
+            ?game gameplay:winner ?winner .
+          }`),
+        twoGamesOneStillInProgress,
+      ),
+      [{ game: example("endedGame"), winner: example("ana") }],
+    );
+  });
+});
+
 describe("Questions the formal model answers about when things happen", () => {
   const twoGamesFromChallenges = exampleData(`
     example:challenge a players:Challenge ;

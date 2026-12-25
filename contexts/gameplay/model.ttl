@@ -7,9 +7,9 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://go.swille.site/domain/gameplay> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.23.0/gameplay> ;
+  owl:versionIRI <https://go.swille.site/domain/0.23.1/gameplay> ;
   rdfs:label "Gameplay" ;
-  owl:imports <https://go.swille.site/domain/0.23.0/players> .
+  owl:imports <https://go.swille.site/domain/0.23.1/players> .
 
 skos:prefLabel a owl:AnnotationProperty .
 
@@ -429,6 +429,22 @@ gameplay:replays a owl:ObjectProperty, owl:FunctionalProperty ;
   rdfs:comment "The Game Record the Replay steps through." ;
   rdfs:domain gameplay:Replay ;
   rdfs:range gameplay:GameRecord .
+
+gameplay:GameHistory a owl:Class ;
+  skos:prefLabel "Game History" ;
+  rdfs:comment "Worked out from the Player's Games whenever it's shown, and no system stores it." .
+
+gameplay:gameHistoryOf a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ;
+  rdfs:label "Game History of" ;
+  rdfs:comment "The Player whose Game History it is. Each Player has one." ;
+  rdfs:domain gameplay:GameHistory ;
+  rdfs:range players:Player .
+
+gameplay:hasEndedGame a owl:ObjectProperty ;
+  rdfs:label "has ended Game" ;
+  rdfs:comment "A Game in the Game History. It is in both of its Players' Game Histories." ;
+  rdfs:domain gameplay:GameHistory ;
+  rdfs:range gameplay:Game .
 
 gameplay:Notification a owl:Class ;
   skos:prefLabel "Notification" .
