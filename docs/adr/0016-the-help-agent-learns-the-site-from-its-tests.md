@@ -2,7 +2,7 @@
 
 The help agent answers questions about using the site and about its Rules (issue #142). It learns the site from go-game-fe's tests, unit and e2e, names and bodies, and the Rules from the Gameplay and Players glossaries. Nothing is written for it. The tests already describe each page the way a person sees it: they find buttons and links by role and on-screen label, and their names say what happens ("challenging a friend gives a link to send them"). They change with every change to the site, so the agent never describes a site that no longer exists.
 
-go-game-fe's deploy uploads its tests to go-game-help, which reads them; the glossaries come from the version of this package that go-game-help is built with.
+go-game-fe's deploy uploads its tests to go-game-help-bot, which reads them; the glossaries come from the version of this package that go-game-help-bot is built with.
 
 ## Considered Options
 
@@ -17,4 +17,4 @@ go-game-fe's deploy uploads its tests to go-game-help, which reads them; the glo
 - Test names and labels become text that Players read through the agent. A confusing test name is a bug.
 - Whatever no test covers, the agent doesn't know. The fix for a gap in its answers is a test, not a document.
 - An answer about a Rule takes its meaning from the glossaries alone, in the agent's own words, and says what a Player presses and sees when the Rule applies, from the tests. It is followed by a link to the American Go Association's rules. Until 2026-12-23 it kept to the glossaries' wording, which led the agent to repeat definitions without explaining them.
-- Since go-game-help #39, the agent reads a digest of each test rather than its code: the test's names and what a person presses, fills in and sees, in the site's words. Code reached its answers through test bodies, and the digest is a quarter of their size. The tests stay the only source, and nothing extra is written for it.
+- Since go-game-help-bot #39, the agent reads a digest of each test rather than its code: the test's names and what a person presses, fills in and sees, in the site's words. Code reached its answers through test bodies, and the digest is a quarter of their size. The tests stay the only source, and nothing extra is written for it.
