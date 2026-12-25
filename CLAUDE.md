@@ -22,6 +22,6 @@ Once per clone: `claude plugin install core@go-game-org-ai --scope project`
 
 - Glossaries hold definitions only. Decisions go in ADRs, and plans in `docs/`.
 - A contract change needs a new `version` in `package.json`, because a merge to `main` publishes only new versions. A breaking change raises the minor version until 1.0.0; CI enforces this.
-- A glossary change needs a new `version` too, or Help (`go-game-help-bot`) never learns it; CI enforces this. Publishing starts Help's update, with the secret `GO_GAME_HELP_ACTIONS`.
+- A glossary change needs a new `version` too, or Help (`go-game-help-bot`) never learns it; CI enforces this. Publishing starts an upgrade in every repo that installs this package, with the secret `GO_GAME_CI_ACTIONS` (go-game-org-ai ADR 0002).
 - Contracts are hand-written OpenAPI and AsyncAPI (ADR 0006), laid out as `go-game-org-ai/docs/domain-package-layout.md` requires.
 - Gameplay never calls Players during play (ADR 0005). Keep the contracts consistent with that.
