@@ -1,6 +1,8 @@
 # go-game-domain
 
-The shared language, decisions and contracts for the Go game, published as `@pstephenwille/go-game-domain` on GitHub Packages.
+The shared language, decisions and contracts for a website where people play Go, published as `@pstephenwille/go-game-domain` on GitHub Packages.
+
+The website is also a proving ground for building software with AI agents across several repos. **[How this is built](HOW-THIS-IS-BUILT.md)** shows the whole system and how a shared semantic layer keeps the agents consistent. You can play at [go.swille.site](https://go.swille.site).
 
 ## Install
 
@@ -23,7 +25,7 @@ Then provide a token that can read packages:
 | `GLOSSARY-MAP.md`, `contexts/*/GLOSSARY.md` | Terms, as natural-language definitions |
 | `contexts/*/model.ttl`, `core-model.ttl` | The formal model: each context's module, and their alignment to gist (ADR 0009) |
 | `contexts/*/shapes.ttl` | Each context's domain rules, in SHACL |
-| `contexts/*/mappings/` | Code that states a context's records in its module of the formal model, shipped as JavaScript (ADR 0015). The knowledge graph imports `@pstephenwille/go-game-domain/contexts/gameplay/mappings/game-record.js`. |
+| `contexts/*/mappings/` | Code that states a context's records in its module of the formal model, shipped as JavaScript (ADR 0015). A planned knowledge graph will import `@pstephenwille/go-game-domain/contexts/gameplay/mappings/game-record.js`. |
 | `governance-shapes.ttl` | The rules every module of the formal model follows |
 | `vendor/gist/` | The pinned release of gist, the upper ontology |
 | `contracts/` | OpenAPI and AsyncAPI contracts, and their JSON Schemas |
