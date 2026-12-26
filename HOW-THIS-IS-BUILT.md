@@ -28,6 +28,28 @@ flowchart TD
     code -.->|"new or changed terms, by pull request"| domain
 ```
 
+## The semantic layer at work
+
+Each term is defined once, and every agent builds from that definition. Here is one term, Rematch:
+
+**In the glossary**, as a natural-language definition:
+
+> **Rematch**: A Challenge a Player makes to their Opponent from a Game that has ended, on the same Board Size. Only that Opponent can accept it.
+
+**In the ontology**, as part of the formal model:
+
+```turtle
+players:Rematch a owl:Class ;
+  rdfs:subClassOf players:Challenge ;
+  skos:prefLabel "Rematch" .
+```
+
+Three decisions make it the foundation:
+
+- **[Every agent looks up the same terms](https://github.com/pstephenwille/go-game-org-ai/blob/main/docs/adr/0001-agent-context-delivery.md).** An MCP server answers from the version of the semantic layer that the agent's repo builds with. The cost: a new term reaches a repo only when that repo upgrades.
+- **[Each agent sees one service and the shared contracts](docs/adr/0005-backend-split-by-architecture-quantum.md).** Shared terms and contracts let agents in separate repos build parts that fit together. The cost: starting a Game spans two services, with no shared transaction.
+- **[Agents repair a repo when an upgrade breaks it](https://github.com/pstephenwille/go-game-org-ai/blob/main/docs/adr/0003-an-agent-repairs-failed-upgrades.md).** When the semantic layer changes, every repo upgrades itself, and an agent tries to fix whatever fails. The cost: a repair is only as safe as the repo's tests.
+
 ## The repos
 
 | Repo | What it does | How it connects | Built with |
