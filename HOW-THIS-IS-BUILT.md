@@ -65,3 +65,16 @@ Three decisions make it the foundation:
 **The Help Bot has no documentation of its own.** It answers questions from two sources that already exist: the website's tests, which say what a person can do on each page, and the glossaries, which define the terms and rules of the game. Both change with the software, so nobody maintains a separate set of help pages. The knowledge base automatically expands as features are delivered with their tests.
 
 **The repos keep themselves up to date.** Publishing a shared package starts an upgrade in every repo that uses it, and each repo merges the upgrade only if its own checks pass. If they fail, an AI agent tries to repair the code. Its fix is merged only if those checks pass, and if it can't fix it, it opens the decision to a person.
+
+## What the agents cost, and how well they do
+
+Measured across all seven repos, December 10 to 26, 2026.
+
+- **Agents wrote all 268 merged pull requests.** A person decided what to build.
+- **97% passed CI on the first try** (259 of the 266 with a recorded first run). Agents run the checks themselves before pushing, so this shows what still slips past them.
+- **Where they slipped:** of the seven failures, three were formatting or lint, two were failing tests, one was a missing file, and one was a breaking contract change that its version number didn't announce. CI stopped all seven.
+- **Looking up a term costs about 35 words.** The glossaries, ontology and rules hold more than 7,000, so an agent reads the definition it needs and leaves the rest.
+- **No service is bigger than 5,000 lines of code,** not counting tests, so an agent can take in a whole one.
+- **A repair cost $0.53** and took under six minutes, in a trial where a new version of the semantic layer broke the engine. In a second trial, the fix needed the owner's decision, so the agent stopped and asked, for $0.29.
+
+Not measured: bugs that passed every check, and the cost of the agents' everyday work.
