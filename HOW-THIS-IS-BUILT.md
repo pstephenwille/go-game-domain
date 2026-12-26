@@ -4,6 +4,10 @@ This is a website for playing Go, and a proving ground for building software wit
 
 What keeps the agents consistent is the shared semantic layer. Glossaries give each term of the ubiquitous language a natural-language definition, an ontology states those same terms as a formal model, and SHACL enforces the domain's rules in CI. Agents are instructed to look up a term through an MCP server before naming a domain concept, and a pull request fails if the glossaries and ontology disagree.
 
+**Watch it happen, in 2½ minutes:** how one feature, Rematch, went from an idea to the live site.
+
+[![Watch the video on YouTube: how one feature was built, from idea to live site](https://img.youtube.com/vi/Q804ks46sr4/maxresdefault.jpg)](https://youtu.be/Q804ks46sr4)
+
 ```mermaid
 flowchart TD
     orgAi["<b>go-game-org-ai</b><br/>Agent rules · MCP server · shared CI checks"]
