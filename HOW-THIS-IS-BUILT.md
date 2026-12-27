@@ -66,6 +66,22 @@ Three decisions make it the foundation:
 
 **The repos keep themselves up to date.** Publishing a shared package starts an upgrade in every repo that uses it, and each repo merges the upgrade only if its own checks pass. If they fail, an AI agent tries to repair the code. Its fix is merged only if those checks pass, and if it can't fix it, it opens the decision to a person.
 
+## How well the tests catch mistakes
+
+Agents merge their own work once the checks pass, so the tests have to notice when code is wrong. To find out whether they do, a tool makes one small break in the code at a time, such as changing "more than" to "at least", and runs the tests. The **mutation score** is the share of those breaks that made a test fail.
+
+| Repo | Score now |
+|---|---|
+| [`go-game-engine`](https://github.com/pstephenwille/go-game-engine) | [![Mutation score of go-game-engine](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpstephenwille%2Fgo-game-engine%2Fmutation-score%2Fmutation-score.json&color=blue)](https://github.com/pstephenwille/go-game-engine/actions/workflows/mutation-score.yml) |
+| [`go-game-players`](https://github.com/pstephenwille/go-game-players) | [![Mutation score of go-game-players](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpstephenwille%2Fgo-game-players%2Fmutation-score%2Fmutation-score.json&color=blue)](https://github.com/pstephenwille/go-game-players/actions/workflows/mutation-score.yml) |
+| [`go-game-gameplay`](https://github.com/pstephenwille/go-game-gameplay) | [![Mutation score of go-game-gameplay](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpstephenwille%2Fgo-game-gameplay%2Fmutation-score%2Fmutation-score.json&color=blue)](https://github.com/pstephenwille/go-game-gameplay/actions/workflows/mutation-score.yml) |
+| [`go-game-fe`](https://github.com/pstephenwille/go-game-fe) | [![Mutation score of go-game-fe](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpstephenwille%2Fgo-game-fe%2Fmutation-score%2Fmutation-score.json&color=blue)](https://github.com/pstephenwille/go-game-fe/actions/workflows/mutation-score.yml) |
+| [`go-game-help-bot`](https://github.com/pstephenwille/go-game-help-bot) | [![Mutation score of go-game-help-bot](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpstephenwille%2Fgo-game-help-bot%2Fmutation-score%2Fmutation-score.json&color=blue)](https://github.com/pstephenwille/go-game-help-bot/actions/workflows/mutation-score.yml) |
+
+Each score updates itself after a release. Select a badge to see its runs, whose logs list every break the tests missed.
+
+**What a score can't show:** that a rule is missing, because there is no code to break, or that there are no bugs. Even at 100%, the tests could expect the wrong thing.
+
 ## What the agents cost, and how well they do
 
 Measured across all seven repos, December 10 to 26, 2026.
@@ -77,4 +93,4 @@ Measured across all seven repos, December 10 to 26, 2026.
 - **No service is bigger than 5,000 lines of code,** not counting tests, so an agent can take in a whole one.
 - **A repair cost $0.53** and took under six minutes, in a trial where a new version of the semantic layer broke the engine. In a second trial, the fix needed the owner's decision, so the agent stopped and asked, for $0.29.
 
-Not measured: bugs that passed every check, and the cost of the agents' everyday work.
+The mutation scores above measure how many small breaks in the code the tests catch. Not measured: how many real bugs passed every check, and the cost of the agents' everyday work.
