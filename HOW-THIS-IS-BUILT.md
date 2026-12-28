@@ -101,6 +101,7 @@ Measured across all seven repos, December 10 to 26, 2026.
 - **Where they slipped:** of the seven failures, three were formatting or lint, two were failing tests, one was a missing file, and one was a breaking contract change that its version number didn't announce. CI stopped all seven.
 - **Looking up a term costs about 35 words.** The glossaries, ontology and rules hold more than 7,000, so an agent reads the definition it needs and leaves the rest.
 - **No service is bigger than 5,000 lines of code,** not counting tests, so an agent can take in a whole one.
+- **A pull request costs about $0.86 to build,** and usually between $0.30 and $1.60. (Estimated from 11 pull requests since December 27, 2026, without planning.)
 - **A repair cost $0.53** and took under six minutes, in a trial where a new version of the semantic layer broke the engine. In a second trial, the fix needed the owner's decision, so the agent stopped and asked, for $0.29.
 
-The mutation scores above measure how many small breaks in the code the tests catch. Not measured: how many real bugs passed every check, and the cost of the agents' everyday work.
+The mutation scores above measure how many small breaks in the code the tests catch. Not measured: how many real bugs passed every check.
