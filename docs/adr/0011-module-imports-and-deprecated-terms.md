@@ -16,4 +16,5 @@ A published term is retired by deprecation, not deletion. It keeps its IRI, is m
 
 - A new link between contexts needs a decision about which context is downstream, and that context's module owns it.
 - Before a minor release, every term deprecated in the previous minor release has to be deleted, or the checks fail.
+- A term deleted without having been deprecated in the published version fails the checks too, whatever the new version number. A renamed term counts as deleted.
 - Gameplay's rules can check that a Game agrees with Players' data, such as its Players matching the Color Assignment, without Players knowing about Games.
