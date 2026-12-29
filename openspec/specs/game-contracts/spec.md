@@ -93,6 +93,29 @@ The Players contract SHALL define a game-start event carrying the game's id, the
 - **WHEN** the same game-start event arrives again
 - **THEN** its game id lets the receiver recognize it and create no second game
 
+#### Scenario: Event arrives too late
+- **WHEN** the event arrives 20 hours or more after the Challenge was accepted, and the Game doesn't exist
+- **THEN** Gameplay never creates it, and the Challenge is a Failed Start
+
+### Requirement: Read whether a Game can still be created
+The Players contract SHALL let either Player of a Game read when its Challenge was accepted, and whether the Game can still be created.
+
+#### Scenario: Game still being created
+- **WHEN** a Player reads it within 20 hours of the Challenge being accepted
+- **THEN** the response says that the Game can still be created
+
+#### Scenario: Too late to create the Game
+- **WHEN** a Player reads it 20 hours or more after the Challenge was accepted
+- **THEN** the response says that the Game can't be created any more, without saying whether it already exists
+
+#### Scenario: Unknown Game
+- **WHEN** no accepted Challenge led to the Game
+- **THEN** the request is rejected as not found
+
+#### Scenario: Not a Player of this Game
+- **WHEN** anyone else reads it
+- **THEN** the request is rejected as forbidden
+
 ### Requirement: Announce offers and answers of Rematches
 The Players contract SHALL define events for a Rematch being offered, accepted and declined. Each SHALL carry the ended Game's id, both Players' ids, and the Player Name, if they have one, of the Player who offered or answered.
 

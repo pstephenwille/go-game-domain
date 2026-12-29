@@ -5,7 +5,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://go.swille.site/domain/players> a owl:Ontology ;
-  owl:versionIRI <https://go.swille.site/domain/0.23.2/players> ;
+  owl:versionIRI <https://go.swille.site/domain/0.24.0/players> ;
   rdfs:label "Players" .
 
 skos:prefLabel a owl:AnnotationProperty .
@@ -51,6 +51,11 @@ players:acceptedBy a owl:ObjectProperty, owl:FunctionalProperty ;
 
 players:Cancellation a owl:Class ;
   skos:prefLabel "Cancellation" .
+
+players:FailedStart a owl:Class ;
+  rdfs:subClassOf players:Challenge ;
+  skos:prefLabel "Failed Start" ;
+  rdfs:comment "Neither service records it. It follows from when the Challenge was accepted and from Gameplay having no Game for it (ADR 0021)." .
 
 players:cancels a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ;
   rdfs:label "cancels" ;

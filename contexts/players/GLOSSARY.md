@@ -37,3 +37,7 @@ _Avoid_: Rejection, refusal
 **Color Assignment**:
 Deciding at random which Player plays Black and which plays White, when a Challenge is accepted.
 _Avoid_: Nigiri (the physical method), side selection
+
+**Failed Start**:
+An accepted Challenge that never became a Game, because the site couldn't create the Game within 20 hours. It has no Moves, Winner or Scores, and the two Players need a new Challenge to play.
+_Avoid_: Canceled Game, abandoned Game, void Game, no result

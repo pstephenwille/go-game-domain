@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Players
-  version: 0.11.0
+  version: 0.12.0
   description: Who a Player is, and how one challenges another to a friend Game.
 security:
   - identityToken: []
@@ -260,6 +260,34 @@ paths:
             application/problem+json:
               schema:
                 $ref: ./schemas/players-problem.schema.json
+  /games/{gameId}/start:
+    parameters:
+      - $ref: "#/components/parameters/gameId"
+    get:
+      operationId: readGameStart
+      summary: Read when a Game's Challenge was accepted, and whether the Game can still be created
+      description: >-
+        Only for the Game's two Players. A client asks when Gameplay has no such
+        Game yet. Players doesn't know whether Gameplay has created it. Once
+        canStillStart is false, the client asks Gameplay again. If Gameplay still
+        has no such Game, it is a Failed Start and never will be created.
+      responses:
+        "200":
+          description: When the Challenge was accepted, and whether the Game can still be created
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/game-start.schema.json
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/NotYourGame"
+        "404":
+          description: No accepted Challenge led to such a Game (game-not-found)
+          content:
+            application/problem+json:
+              schema:
+                $ref: ./schemas/players-problem.schema.json
   /players/{playerId}:
     parameters:
       - $ref: "#/components/parameters/playerId"
@@ -317,6 +345,13 @@ components:
         format: uuid
     challengeId:
       name: challengeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    gameId:
+      name: gameId
       in: path
       required: true
       schema:

@@ -185,6 +185,9 @@ describe("Questions the formal model answers about what Players did with their C
     example:challengeTheFriendShared a players:Challenge ;
       players:createdBy example:friend ;
       players:acceptedBy example:creator .
+    example:failedStart a players:FailedStart ;
+      players:createdBy example:friend ;
+      players:acceptedBy example:newcomer .
     example:gameWithTheFriend a gameplay:Game ;
       gameplay:startedBy example:acceptedChallenge ;
       gameplay:startedAt "2026-12-15T10:00:00Z"^^xsd:dateTime ;
@@ -246,6 +249,16 @@ describe("Questions the formal model answers about what Players did with their C
           ?challenge players:acceptedBy example:friend .
         }`),
       [{ challenge: example("acceptedChallenge") }],
+    );
+  });
+
+  it("Which accepted Challenges never became a Game?", () => {
+    assert.deepEqual(
+      ask(`
+        SELECT ?challenge WHERE {
+          ?challenge a players:FailedStart .
+        }`),
+      [{ challenge: example("failedStart") }],
     );
   });
 

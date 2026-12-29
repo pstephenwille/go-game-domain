@@ -1,0 +1,19 @@
+{
+  "title": "Game start",
+  "description": "When a Game's Challenge was accepted, and whether the Game can still be created. Players doesn't know whether Gameplay has created it.",
+  "type": "object",
+  "required": ["gameId", "startedAt", "canStillStart"],
+  "additionalProperties": false,
+  "properties": {
+    "gameId": { "type": "string", "format": "uuid" },
+    "startedAt": {
+      "description": "When the Challenge was accepted.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "canStillStart": {
+      "description": "False from 20 hours after startedAt, when Gameplay no longer creates the Game. It says nothing about a Game that already exists.",
+      "type": "boolean"
+    }
+  }
+}
