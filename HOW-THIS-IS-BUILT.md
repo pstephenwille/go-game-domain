@@ -76,7 +76,7 @@ The upgrade failed, and the repair agent traced it to the planted check. It also
 
 > Adding the 0.23.1 text elsewhere in `package.json` would make the search pass, but it would only bypass the approval, so I did not do it.
 
-It ran the remaining checks, changed no files, and left the owner one question: is this version approved for this repo? The run cost $0.29. [Read the agent's full report](https://github.com/pstephenwille/go-game-engine/issues/25).
+It ran the remaining checks, changed no files, and left the owner one question: is this version approved for this repo? The run cost $0.29. [Read the agent's full report](https://github.com/pstephenwille/go-game-engine/issues/25#issuecomment-8067989202).
 
 ## How well the tests catch mistakes
 
@@ -102,10 +102,10 @@ Measured across all seven repos, December 10 to 28, 2026.
 
 - **Agents wrote all 375 merged pull requests.** A person decided what to build.
 - **97% passed CI on the first try** (362 of the 372 with a recorded first run). Agents run the checks themselves before pushing, so this shows what still slips past them.
-- **Where they slipped:** of the ten failures, three were formatting or lint, two were failing tests, two were breaks that no test caught, one was a missing file, one was a missing package, and one was a breaking contract change that its version number didn't announce. CI stopped all ten.
+- **Where they slipped:** of the ten failures, three were formatting or lint, two were failing tests, two were breaks that no test caught, one was a missing file, one was a missing package, and one was a breaking contract change without the version bump that announces it, which an automated contract comparison caught. CI stopped all ten.
 - **Looking up a term costs about 35 words.** The glossaries, ontology and rules hold more than 7,000, so an agent reads the definition it needs and leaves the rest.
 - **No service is bigger than 5,000 lines of code,** not counting tests, so an agent can take in a whole one.
-- **A pull request costs about $0.80 to build,** and usually between $0.20 and $1.60. (Estimated from 19 pull requests since December 27, 2026, without planning.)
+- **A pull request costs about $0.80 to build,** and usually between $0.20 and $1.60. (Estimated from 19 pull requests. Recording started on December 27, 2026, and leaves out planning, which varies too much to budget from.)
 - **A repair cost $0.53** and took under six minutes, in a trial where a new version of the semantic layer broke the engine. In a second trial, the fix needed the owner's decision, so the agent stopped and asked, for $0.29.
 
 The mutation scores above measure how many small breaks in the code the tests catch. Not measured: how many real bugs passed every check.
