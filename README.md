@@ -1,8 +1,8 @@
 # go-game-domain
 
-The shared language, decisions and contracts for a website where people play Go, published as `@pstephenwille/go-game-domain` on GitHub Packages.
+The shared language, decisions and contracts for [go.swille.site](https://go.swille.site), a website where people play Go, published as `@pstephenwille/go-game-domain` on GitHub Packages.
 
-The website is also a proving ground for building software with AI agents across several repos. **[How this is built](HOW-THIS-IS-BUILT.md)** shows the whole system and how a shared semantic layer keeps the agents consistent. You can play at [go.swille.site](https://go.swille.site).
+The website is also a proving ground for building software with AI agents across several repos. **[How this is built](HOW-THIS-IS-BUILT.md)** shows the whole system and how a shared semantic layer keeps the agents consistent.
 
 ## Install
 
