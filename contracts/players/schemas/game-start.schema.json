@@ -2,7 +2,7 @@
   "title": "Game start",
   "description": "When a Game's Challenge was accepted, and whether the Game can still be created. Players doesn't know whether Gameplay has created it.",
   "type": "object",
-  "required": ["gameId", "startedAt", "canStillStart"],
+  "required": ["gameId", "startedAt"],
   "additionalProperties": false,
   "properties": {
     "gameId": { "type": "string", "format": "uuid" },
