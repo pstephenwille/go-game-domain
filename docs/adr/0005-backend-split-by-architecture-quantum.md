@@ -23,6 +23,7 @@ The repo boundary is chosen over modules in one repo because it also bounds an a
 - **One Lambda for the whole backend (lambdalith)**: rejected; every agent task loads unrelated code, and nothing stops one context from reaching into another's tables.
 - **Modular monolith, one module per context in one repo**: rejected; lint rules can enforce module boundaries, but an agent can still read across them, so the context window is not bounded.
 - **Split by technical layer**: rejected; every change crosses every layer, and context boundaries are invisible in the code.
+- **A distributed transaction across both services**: rejected. Accepting a Challenge would fail whenever Gameplay is down, or hold locks until it returns. Saving the acceptance and retrying lets an outage pass without the Players doing anything.
 
 ## Consequences
 
