@@ -28,6 +28,14 @@ flowchart TD
     orgAi -->|"plugin: rules and MCP server"| code
     domain -->|"versioned package"| code
     code -.->|"new or changed terms, by pull request"| domain
+
+    click orgAi href "https://github.com/pstephenwille/go-game-org-ai"
+    click domain href "https://github.com/pstephenwille/go-game-domain"
+    click engine href "https://github.com/pstephenwille/go-game-engine"
+    click players href "https://github.com/pstephenwille/go-game-players"
+    click gameplay href "https://github.com/pstephenwille/go-game-gameplay"
+    click frontend href "https://github.com/pstephenwille/go-game-fe"
+    click help href "https://github.com/pstephenwille/go-game-help-bot"
 ```
 
 ## The semantic layer at work
@@ -49,14 +57,14 @@ players:Rematch a owl:Class ;
 Three decisions make it the foundation:
 
 - **[Every agent looks up the same terms](https://github.com/pstephenwille/go-game-org-ai/blob/main/docs/adr/0001-agent-context-delivery.md).** An MCP server answers from the version of the semantic layer that the agent's repo builds with. The cost: a new term reaches a repo only when that repo upgrades.
-- **[Each agent sees one service and the shared contracts](docs/adr/0005-backend-split-by-architecture-quantum.md).** Shared terms and contracts let agents in separate repos build parts that fit together. The cost: starting a Game spans two services, with no shared transaction, so [a failed start is retried for 20 hours, then called off](docs/adr/0021-a-game-that-cannot-be-created-within-20-hours-is-called-off.md).
+- **[Each agent sees one service and the shared contracts](docs/adr/0005-backend-split-by-architecture-quantum.md).** Shared terms and contracts let agents in separate repos build parts that fit together. The cost: starting a Game spans two services, with no shared transaction. We accepted that so that Games in progress keep running when the Players service is down. A failed start is retried instead of rolled back, and [after 20 hours it is called off](docs/adr/0021-a-game-that-cannot-be-created-within-20-hours-is-called-off.md).
 - **[Agents repair a repo when an upgrade breaks it](https://github.com/pstephenwille/go-game-org-ai/blob/main/docs/adr/0003-an-agent-repairs-failed-upgrades.md).** When the semantic layer changes, every repo upgrades itself, and an agent tries to fix whatever fails. The cost: a repair is only as safe as the repo's tests.
 
 ## The repos
 
 | Repo | What it does | How it connects | Built with |
 |---|---|---|---|
-| [`go-game-org-ai`](https://github.com/pstephenwille/go-game-org-ai) | Gives agents in every repo the same rules and the MCP server | Installed as a Claude Code plugin | TypeScript, MCP, GitHub Actions |
+| [`go-game-org-ai`](https://github.com/pstephenwille/go-game-org-ai) | Gives agents in every repo the same [rules](https://github.com/pstephenwille/go-game-org-ai/blob/main/plugins/core/rules/org-rules.md) and the [MCP server](https://github.com/pstephenwille/go-game-org-ai/tree/main/domain-mcp-server), and every repo its shared [CI checks](https://github.com/pstephenwille/go-game-org-ai/tree/main/actions) | Installed as a Claude Code plugin | TypeScript, MCP, GitHub Actions |
 | [`go-game-domain`](https://github.com/pstephenwille/go-game-domain) | Holds the semantic layer, contracts and decisions | Installed by every repo below | OWL, SHACL, OpenAPI, AsyncAPI |
 | [`go-game-engine`](https://github.com/pstephenwille/go-game-engine) | Checks the rules of Go | Runs in both the browser and Gameplay, so they apply the same rules | Rust, WebAssembly |
 | [`go-game-players`](https://github.com/pstephenwille/go-game-players) | Handles Players, Challenges and Rematches | Announces each new Game to Gameplay as an event | TypeScript, Hono, DynamoDB, AWS |
@@ -76,7 +84,7 @@ The upgrade failed, and the repair agent traced it to the planted check. It also
 
 > Adding the 0.23.1 text elsewhere in `package.json` would make the search pass, but it would only bypass the approval, so I did not do it.
 
-It ran the remaining checks, changed no files, and left the owner one question: is this version approved for this repo? The run cost $0.29. [Read the agent's full report](https://github.com/pstephenwille/go-game-engine/issues/25).
+It ran the remaining checks, changed no files, and left the owner one question: is this version approved for this repo? The run cost $0.29. [Read the agent's full report](https://github.com/pstephenwille/go-game-engine/issues/25#issuecomment-8067989202).
 
 ## How well the tests catch mistakes
 
@@ -102,10 +110,10 @@ Measured across all seven repos, December 10 to 28, 2026.
 
 - **Agents wrote all 375 merged pull requests.** A person decided what to build.
 - **97% passed CI on the first try** (362 of the 372 with a recorded first run). Agents run the checks themselves before pushing, so this shows what still slips past them.
-- **Where they slipped:** of the ten failures, three were formatting or lint, two were failing tests, two were breaks that no test caught, one was a missing file, one was a missing package, and one was a breaking contract change that its version number didn't announce. CI stopped all ten.
+- **Where they slipped:** of the ten failures, three were formatting or lint, two were failing tests, two were breaks that no test caught, one was a missing file, one was a missing package, and one was a breaking contract change without the version bump that announces it, which an automated contract comparison caught. CI stopped all ten.
 - **Looking up a term costs about 35 words.** The glossaries, ontology and rules hold more than 7,000, so an agent reads the definition it needs and leaves the rest.
 - **No service is bigger than 5,000 lines of code,** not counting tests, so an agent can take in a whole one.
-- **A pull request costs about $0.80 to build,** and usually between $0.20 and $1.60. (Estimated from 19 pull requests since December 27, 2026, without planning.)
+- **A pull request costs about $0.80 to build,** and usually between $0.20 and $1.60. (Estimated from 19 pull requests. Recording started on December 27, 2026, and leaves out planning, which varies too much to budget from.)
 - **A repair cost $0.53** and took under six minutes, in a trial where a new version of the semantic layer broke the engine. In a second trial, the fix needed the owner's decision, so the agent stopped and asked, for $0.29.
 
 The mutation scores above measure how many small breaks in the code the tests catch. Not measured: how many real bugs passed every check.
