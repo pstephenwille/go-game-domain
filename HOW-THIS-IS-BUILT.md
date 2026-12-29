@@ -28,6 +28,14 @@ flowchart TD
     orgAi -->|"plugin: rules and MCP server"| code
     domain -->|"versioned package"| code
     code -.->|"new or changed terms, by pull request"| domain
+
+    click orgAi href "https://github.com/pstephenwille/go-game-org-ai" _blank
+    click domain href "https://github.com/pstephenwille/go-game-domain" _blank
+    click engine href "https://github.com/pstephenwille/go-game-engine" _blank
+    click players href "https://github.com/pstephenwille/go-game-players" _blank
+    click gameplay href "https://github.com/pstephenwille/go-game-gameplay" _blank
+    click frontend href "https://github.com/pstephenwille/go-game-fe" _blank
+    click help href "https://github.com/pstephenwille/go-game-help-bot" _blank
 ```
 
 ## The semantic layer at work
@@ -49,14 +57,14 @@ players:Rematch a owl:Class ;
 Three decisions make it the foundation:
 
 - **[Every agent looks up the same terms](https://github.com/pstephenwille/go-game-org-ai/blob/main/docs/adr/0001-agent-context-delivery.md).** An MCP server answers from the version of the semantic layer that the agent's repo builds with. The cost: a new term reaches a repo only when that repo upgrades.
-- **[Each agent sees one service and the shared contracts](docs/adr/0005-backend-split-by-architecture-quantum.md).** Shared terms and contracts let agents in separate repos build parts that fit together. The cost: starting a Game spans two services, with no shared transaction, so [a failed start is retried for 20 hours, then called off](docs/adr/0021-a-game-that-cannot-be-created-within-20-hours-is-called-off.md).
+- **[Each agent sees one service and the shared contracts](docs/adr/0005-backend-split-by-architecture-quantum.md).** Shared terms and contracts let agents in separate repos build parts that fit together. The cost: starting a Game spans two services, with no shared transaction. We accepted that so that Games in progress keep running when the Players service is down. A failed start is retried instead of rolled back, and [after 20 hours it is called off](docs/adr/0021-a-game-that-cannot-be-created-within-20-hours-is-called-off.md).
 - **[Agents repair a repo when an upgrade breaks it](https://github.com/pstephenwille/go-game-org-ai/blob/main/docs/adr/0003-an-agent-repairs-failed-upgrades.md).** When the semantic layer changes, every repo upgrades itself, and an agent tries to fix whatever fails. The cost: a repair is only as safe as the repo's tests.
 
 ## The repos
 
 | Repo | What it does | How it connects | Built with |
 |---|---|---|---|
-| [`go-game-org-ai`](https://github.com/pstephenwille/go-game-org-ai) | Gives agents in every repo the same rules and the MCP server | Installed as a Claude Code plugin | TypeScript, MCP, GitHub Actions |
+| [`go-game-org-ai`](https://github.com/pstephenwille/go-game-org-ai) | Gives agents in every repo the same [rules](https://github.com/pstephenwille/go-game-org-ai/blob/main/plugins/core/rules/org-rules.md) and the [MCP server](https://github.com/pstephenwille/go-game-org-ai/tree/main/domain-mcp-server), and every repo its shared [CI checks](https://github.com/pstephenwille/go-game-org-ai/tree/main/actions) | Installed as a Claude Code plugin | TypeScript, MCP, GitHub Actions |
 | [`go-game-domain`](https://github.com/pstephenwille/go-game-domain) | Holds the semantic layer, contracts and decisions | Installed by every repo below | OWL, SHACL, OpenAPI, AsyncAPI |
 | [`go-game-engine`](https://github.com/pstephenwille/go-game-engine) | Checks the rules of Go | Runs in both the browser and Gameplay, so they apply the same rules | Rust, WebAssembly |
 | [`go-game-players`](https://github.com/pstephenwille/go-game-players) | Handles Players, Challenges and Rematches | Announces each new Game to Gameplay as an event | TypeScript, Hono, DynamoDB, AWS |
