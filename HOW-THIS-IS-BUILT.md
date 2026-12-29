@@ -1,6 +1,6 @@
 # How this is built
 
-**[Play it live at go.swille.site](https://go.swille.site)**, with no account needed to try the practice Board, or **[watch how one feature was built](https://youtu.be/dSrdfUkZaJ0)**, in 2 minutes.
+**[Try it live at go.swille.site](https://go.swille.site)** with no login needed, or **[watch how one feature was built](https://youtu.be/dSrdfUkZaJ0)** in the video below.
 
 This is a website for playing Go, and a proving ground for building software with AI agents across several repos. Go suits that because its rules are few and strict: when an agent misunderstands the domain, a test can prove it.
 
