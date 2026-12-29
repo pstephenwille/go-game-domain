@@ -4,6 +4,8 @@ The shared language, decisions and contracts for [go.swille.site](https://go.swi
 
 The website is also a proving ground for building software with AI agents across several repos. **[How this is built](HOW-THIS-IS-BUILT.md)** shows the whole system and how a shared semantic layer keeps the agents consistent.
 
+[![Median and usual range of what a pull request costs to build](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpstephenwille%2Fgo-game-domain%2Fagent-costs%2Fagent-costs.json&color=blue)](HOW-THIS-IS-BUILT.md#what-the-agents-cost-and-how-well-they-do)
+
 ## Install
 
 GitHub Packages needs a token even for public packages. In the consuming repo, add this to `.npmrc`:
