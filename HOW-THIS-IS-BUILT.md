@@ -29,13 +29,13 @@ flowchart TD
     domain -->|"versioned package"| code
     code -.->|"new or changed terms, by pull request"| domain
 
-    click orgAi href "https://github.com/pstephenwille/go-game-org-ai" _blank
-    click domain href "https://github.com/pstephenwille/go-game-domain" _blank
-    click engine href "https://github.com/pstephenwille/go-game-engine" _blank
-    click players href "https://github.com/pstephenwille/go-game-players" _blank
-    click gameplay href "https://github.com/pstephenwille/go-game-gameplay" _blank
-    click frontend href "https://github.com/pstephenwille/go-game-fe" _blank
-    click help href "https://github.com/pstephenwille/go-game-help-bot" _blank
+    click orgAi href "https://github.com/pstephenwille/go-game-org-ai"
+    click domain href "https://github.com/pstephenwille/go-game-domain"
+    click engine href "https://github.com/pstephenwille/go-game-engine"
+    click players href "https://github.com/pstephenwille/go-game-players"
+    click gameplay href "https://github.com/pstephenwille/go-game-gameplay"
+    click frontend href "https://github.com/pstephenwille/go-game-fe"
+    click help href "https://github.com/pstephenwille/go-game-help-bot"
 ```
 
 ## The semantic layer at work
