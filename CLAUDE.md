@@ -11,6 +11,7 @@ Once per clone: `claude plugin install core@go-game-org-ai --scope project`
 - Lint: `pnpm check`
 - Test: `pnpm test`. Check the formal model with an OWL reasoner: `pnpm reason`, which needs Docker running (ADR 0012).
 - Validate the package: in a `go-game-org-ai` clone with `npm ci` run in `domain-checks`, `node domain-checks/src/validate-domain-cli.ts <path to this repo>`. CI runs the same check.
+- Merging: GitHub refuses to merge or push to `main` until `check` has passed on that commit.
 
 ## Where things are
 
