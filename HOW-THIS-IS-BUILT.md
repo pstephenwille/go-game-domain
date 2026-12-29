@@ -47,7 +47,7 @@ players:Rematch a owl:Class ;
 Three decisions make it the foundation:
 
 - **[Every agent looks up the same terms](https://github.com/pstephenwille/go-game-org-ai/blob/main/docs/adr/0001-agent-context-delivery.md).** An MCP server answers from the version of the semantic layer that the agent's repo builds with. The cost: a new term reaches a repo only when that repo upgrades.
-- **[Each agent sees one service and the shared contracts](docs/adr/0005-backend-split-by-architecture-quantum.md).** Shared terms and contracts let agents in separate repos build parts that fit together. The cost: starting a Game spans two services, with no shared transaction.
+- **[Each agent sees one service and the shared contracts](docs/adr/0005-backend-split-by-architecture-quantum.md).** Shared terms and contracts let agents in separate repos build parts that fit together. The cost: starting a Game spans two services, with no shared transaction, so [a failed start is retried for 20 hours, then called off](docs/adr/0021-a-game-that-cannot-be-created-within-20-hours-is-called-off.md).
 - **[Agents repair a repo when an upgrade breaks it](https://github.com/pstephenwille/go-game-org-ai/blob/main/docs/adr/0003-an-agent-repairs-failed-upgrades.md).** When the semantic layer changes, every repo upgrades itself, and an agent tries to fix whatever fails. The cost: a repair is only as safe as the repo's tests.
 
 ## The repos
@@ -80,6 +80,8 @@ It ran the remaining checks, changed no files, and left the owner one question: 
 
 Agents merge their own work once the checks pass, so the tests have to notice when code is wrong. To find out whether they do, a tool makes one small break in the code at a time, such as changing "more than" to "at least", and runs the tests. The **mutation score** is the share of those breaks that made a test fail.
 
+**An uncaught break blocks the merge.** In the five repos below, [a pull request fails if the tests miss a break on a line it changed](https://github.com/pstephenwille/go-game-org-ai/blob/main/docs/adr/0004-surviving-mutants-block-a-merge.md), and GitHub refuses to merge it until that is fixed. The website's tests are slower, so its check tries only a sample of the breaks.
+
 | Repo | Score now |
 |---|---|
 | [`go-game-engine`](https://github.com/pstephenwille/go-game-engine) | [![Mutation score of go-game-engine](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpstephenwille%2Fgo-game-engine%2Fmutation-score%2Fmutation-score.json&color=blue)](https://github.com/pstephenwille/go-game-engine/actions/workflows/mutation-score.yml) |
@@ -94,14 +96,14 @@ Each score updates itself after a release. Select a badge to see its runs, whose
 
 ## What the agents cost, and how well they do
 
-Measured across all seven repos, December 10 to 26, 2026.
+Measured across all seven repos, December 10 to 28, 2026.
 
-- **Agents wrote all 268 merged pull requests.** A person decided what to build.
-- **97% passed CI on the first try** (259 of the 266 with a recorded first run). Agents run the checks themselves before pushing, so this shows what still slips past them.
-- **Where they slipped:** of the seven failures, three were formatting or lint, two were failing tests, one was a missing file, and one was a breaking contract change that its version number didn't announce. CI stopped all seven.
+- **Agents wrote all 375 merged pull requests.** A person decided what to build.
+- **97% passed CI on the first try** (362 of the 372 with a recorded first run). Agents run the checks themselves before pushing, so this shows what still slips past them.
+- **Where they slipped:** of the ten failures, three were formatting or lint, two were failing tests, two were breaks that no test caught, one was a missing file, one was a missing package, and one was a breaking contract change that its version number didn't announce. CI stopped all ten.
 - **Looking up a term costs about 35 words.** The glossaries, ontology and rules hold more than 7,000, so an agent reads the definition it needs and leaves the rest.
 - **No service is bigger than 5,000 lines of code,** not counting tests, so an agent can take in a whole one.
-- **A pull request costs about $0.86 to build,** and usually between $0.30 and $1.60. (Estimated from 11 pull requests since December 27, 2026, without planning.)
+- **A pull request costs about $0.80 to build,** and usually between $0.20 and $1.60. (Estimated from 19 pull requests since December 27, 2026, without planning.)
 - **A repair cost $0.53** and took under six minutes, in a trial where a new version of the semantic layer broke the engine. In a second trial, the fix needed the owner's decision, so the agent stopped and asked, for $0.29.
 
 The mutation scores above measure how many small breaks in the code the tests catch. Not measured: how many real bugs passed every check.
