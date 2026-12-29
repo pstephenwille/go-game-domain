@@ -32,6 +32,14 @@ players:ChallengeShape a sh:NodeShape ;
     sh:message "Only a Player other than its creator can accept a Challenge"
   ] .
 
+players:FailedStartShape a sh:NodeShape ;
+  sh:targetClass players:FailedStart ;
+  sh:property [
+    sh:path players:acceptedBy ;
+    sh:minCount 1 ;
+    sh:message "Only an accepted Challenge can be a Failed Start"
+  ] .
+
 players:CancellationShape a sh:NodeShape ;
   sh:targetClass players:Cancellation ;
   sh:property [

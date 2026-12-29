@@ -718,6 +718,20 @@ gameplay:NoGameBeforeItsChallengeShape a sh:NodeShape ;
     """
   ] .
 
+gameplay:FailedStartNeverBecomesAGameShape a sh:NodeShape ;
+  sh:targetClass gameplay:Game ;
+  sh:sparql [
+    sh:message "A Failed Start never becomes a Game" ;
+    sh:select """
+      PREFIX gameplay: <https://go.swille.site/domain/gameplay#>
+      PREFIX players: <https://go.swille.site/domain/players#>
+      SELECT DISTINCT $this WHERE {
+        $this gameplay:startedBy ?challenge .
+        ?challenge a players:FailedStart .
+      }
+    """
+  ] .
+
 gameplay:GameHistoryHoldsEndedGamesShape a sh:NodeShape ;
   sh:targetClass gameplay:GameHistory ;
   sh:sparql [

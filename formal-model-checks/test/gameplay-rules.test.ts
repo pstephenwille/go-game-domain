@@ -1445,6 +1445,42 @@ describe("A Game started by accepting a Challenge, after Colors are assigned at 
   });
 });
 
+describe("A Challenge a friend has accepted, and the Game it starts", () => {
+  function gameStartedBy(challenge: string) {
+    return statements(`
+      ${challenge}
+      example:game a gameplay:Game ;
+        gameplay:startedBy example:challenge .`);
+  }
+
+  it("can be created, which follows the rules", async () => {
+    assert.deepEqual(
+      await findStatementsBreakingGameplayRules(
+        gameStartedBy(`
+          example:challenge a players:Challenge ;
+            players:acceptedBy example:friend .`),
+      ),
+      [],
+    );
+  });
+
+  it("can't be created any more once the Challenge is a Failed Start", async () => {
+    assert.deepEqual(
+      await findStatementsBreakingGameplayRules(
+        gameStartedBy(`
+          example:challenge a players:FailedStart ;
+            players:acceptedBy example:friend .`),
+      ),
+      [
+        {
+          focus: "https://example.com/gameplay#game",
+          rule: "A Failed Start never becomes a Game",
+        },
+      ],
+    );
+  });
+});
+
 describe("A Game started by accepting a Challenge for a 13×13 Board", () => {
   function gameOnBoardOfSize(boardSize: string) {
     return statements(`

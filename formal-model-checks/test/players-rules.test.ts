@@ -376,3 +376,34 @@ describe("After a Game ends, one of its Players offers their Opponent a Rematch"
     });
   });
 });
+
+describe("After a friend accepts a Challenge, the site can't create the Game within 20 hours", () => {
+  describe("calling it a Failed Start", () => {
+    it("can be right, since the Challenge was accepted", async () => {
+      const acceptedWithoutAGame = players(`
+        example:challenge a players:FailedStart ;
+          players:acceptedBy example:friend .`);
+
+      assert.deepEqual(
+        await findStatementsBreakingPlayersRules(acceptedWithoutAGame),
+        [],
+      );
+    });
+
+    it("can't be right for a Challenge no one accepted, which has no Game to create", async () => {
+      const neverAccepted = players(
+        "example:challenge a players:FailedStart .",
+      );
+
+      assert.deepEqual(
+        await findStatementsBreakingPlayersRules(neverAccepted),
+        [
+          {
+            focus: CHALLENGE,
+            rule: "Only an accepted Challenge can be a Failed Start",
+          },
+        ],
+      );
+    });
+  });
+});

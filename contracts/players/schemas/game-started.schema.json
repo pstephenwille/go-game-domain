@@ -1,6 +1,6 @@
 {
   "title": "Game started",
-  "description": "An accepted Challenge started a game. Carries all that Gameplay needs to create it. The same event may arrive more than once; the game id identifies repeats.",
+  "description": "An accepted Challenge started a game. Carries all that Gameplay needs to create it. The same event may arrive more than once; the game id identifies repeats. Gameplay doesn't create a Game from 20 hours after startedAt, even if the event arrives late.",
   "type": "object",
   "required": [
     "type",
